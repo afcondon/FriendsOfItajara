@@ -2289,20 +2289,55 @@ function osc(msgs) {
 // morph; coarse for a V/oct, where it is about a sixteenth of a semitone.
 const slot = (n) => Math.max(0, Math.min(7, Number(n) | 0));
 
-// DeepStar's HTTP API. Its port is its own `DefaultAPIPort` constant; override
-// with DEEPSTAR_URL if it ever moves. Failure is REPORTED, never silently an
-// empty list — "no calibration tables" and "the rig doctor is not running" look
-// identical in a dropdown and are completely different problems.
-const DEEPSTAR_URL = process.env.DEEPSTAR_URL || "http://127.0.0.1:3027";
+// **What the rig's dashboard cannot learn from Bosun.** Bosun knows whether a
+// daemon's process runs. It does not know whether the daemon answers on its
+// control socket, whether es9-daemon's audio stream is reaching the ES-9, or
+// whether the looper's latency figure was measured with the audio programs
+// that are running now. A page cannot open a socket or list processes, so it
+// asks here. (DeepStar's `/doctor` answered these until it was retired,
+// 2026-11-14.)
+//
+// Each check is { name, status, detail }: status is `ok`, `down` (it is
+// wrong) or `unknown` (it could not be asked). The names are fixed, because
+// the dashboard looks them up: `es9-daemon`, `fh2-daemon`, `ES-9 present`,
+// `looper latency`.
+function socketSay(file, line) {
+  return new Promise((resolve) => {
+    let text = "", done = false;
+    const finish = (answer) => { if (!done) { done = true; c.destroy(); resolve(answer); } };
+    const c = net.createConnection(file, () => c.write(line + "\n"));
+    c.on("data", (d) => { text += d; if (text.includes("\n")) finish(text.trim()); });
+    c.on("end", () => finish(text.trim() || null));
+    c.on("error", () => finish(null));
+    c.setTimeout(800, () => finish(null));
+  });
+}
 
-async function deepstar(path) {
-  try {
-    const r = await fetch(DEEPSTAR_URL + path, { signal: AbortSignal.timeout(8000) });
-    if (!r.ok) return { ok: false, error: `deepstar ${path}: HTTP ${r.status}` };
-    return { ok: true, body: await r.json() };
-  } catch (e) {
-    return { ok: false, error: `deepstar ${path}: ${e.message} (is \`deepstar serve\` up on ${DEEPSTAR_URL}?)` };
-  }
+// The latency judgement lives with the looper (itajara/daemon/scripts), beside
+// us by the same sibling-repo convention as ITAJARA above.
+const latencyCheck = import(path.resolve(path.dirname(ITAJARA), "../../scripts/latency.mjs"))
+  .then((m) => m.check, () => null);
+
+async function rigChecks() {
+  const es9 = path.join(os.homedir(), ".es9", "control.sock");
+  const fh2 = path.join(os.homedir(), ".fh2", "control.sock");
+  const [es9Ping, es9Status, fh2Ping, latency] = await Promise.all([
+    socketSay(es9, "ping"), socketSay(es9, "status"), socketSay(fh2, "ping"),
+    latencyCheck.then((check) => (check ? check() : null)).catch(() => null),
+  ]);
+  const answers = (name, said) => ({
+    name, status: said?.startsWith("OK") ? "ok" : "down",
+    detail: said ?? "its control socket does not answer",
+  });
+  // es9-daemon's own word: `OK live device ES-9 …` while its stream runs, and
+  // `OK lost …` while it looks for the interface. It reopens by itself.
+  const present = es9Status === null
+    ? { name: "ES-9 present", status: "unknown", detail: "es9-daemon does not answer, so nothing can say" }
+    : { name: "ES-9 present", status: es9Status.startsWith("OK live") ? "ok" : "down", detail: es9Status };
+  const looper = latency === null
+    ? { name: "looper latency", status: "unknown", detail: "the latency check could not be run" }
+    : { name: "looper latency", status: latency.ok ? "ok" : latency.measured === undefined ? "unknown" : "down", detail: latency.says };
+  return { ok: true, checks: [answers("es9-daemon", es9Ping), answers("fh2-daemon", fh2Ping), present, looper] };
 }
 
 function cv(body) {
@@ -2887,38 +2922,8 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith("/api/sets/") && req.method === "GET") {
       return json(res, 200, storedSet(decodeURIComponent(url.pathname.slice("/api/sets/".length))));
     }
-    // Calibration tables, relayed from `deepstar serve` (:3027).
-    //
-    // Relayed rather than fetched by the page, and not only because of CORS: it
-    // keeps the ONE address of the rig doctor in this file beside the others,
-    // so a Quadrat served from anywhere reaches whatever this machine calls
-    // DeepStar. The page gets a table once, carries it in the plan, and does
-    // its own inversion (Quadrat.Pitch) — verified to agree with /realise to
-    // 2e-15 V — so a 192-hit transect makes ONE call here, not 192.
-    if (url.pathname === "/api/calibrations" && req.method === "GET") {
-      const r = await deepstar("/calibrations");
-      if (!r.ok) return json(res, 502, { error: r.error });
-      // Summaries only: the list is for choosing, and the tables behind it are
-      // ~21 points each — no reason to ship all 28 to fill a dropdown.
-      return json(res, 200, { ok: true, tables: (r.body ?? []).map((t) => ({
-        label: t.label, module: t.module ?? "", points: t.points ?? 0,
-        loHz: t.lo_hz ?? 0, hiHz: t.hi_hz ?? 0, voltsPerOctave: t.volts_per_octave ?? 0,
-      })) });
-    }
-    if (url.pathname.startsWith("/api/calibrations/") && req.method === "GET") {
-      const label = decodeURIComponent(url.pathname.slice("/api/calibrations/".length));
-      const r = await deepstar("/calibrations/" + encodeURIComponent(label));
-      if (!r.ok) return json(res, 502, { error: r.error });
-      const t = r.body?.table ?? r.body ?? {};
-      const points = (t.points ?? [])
-        .filter((q) => Number.isFinite(Number(q.volts)) && Number.isFinite(Number(q.hz)))
-        .map((q) => ({ volts: Number(q.volts), hz: Number(q.hz) }));
-      // An empty table is reported as an error rather than returned. A pitch
-      // parameter holding no points realises every note as 0 V — one flat
-      // transect, and nothing on the page to say why.
-      if (!points.length) return json(res, 502, { error: `calibration "${label}" has no usable points` });
-      return json(res, 200, { ok: true, label, module: t.module ?? "",
-        coarse: t.coarse_setting ?? "", measuredAt: t.measured_at ?? "", points });
+    if (url.pathname === "/api/rig/checks" && req.method === "GET") {
+      return json(res, 200, await rigChecks());
     }
     if (url.pathname === "/api/library" && req.method === "GET") return json(res, 200, shelves());
     if (url.pathname === "/api/scene" && req.method === "GET") {
