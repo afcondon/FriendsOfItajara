@@ -508,6 +508,7 @@ component = H.mkComponent
       , looperSaveName: Loop.initial.looperSaveName
       , calTab: Calibrate.initial.calTab
       , calLatency: Calibrate.initial.calLatency
+      , calOutputs: Calibrate.initial.calOutputs
       , calLabel: Calibrate.initial.calLabel
       , calModule: Calibrate.initial.calModule
       , calWhere: Calibrate.initial.calWhere

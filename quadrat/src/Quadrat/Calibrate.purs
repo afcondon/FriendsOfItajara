@@ -80,6 +80,7 @@ import Hawser.Fetch as Fetch
 import Hawser.Http (Endpoint)
 import Quadrat.Inventory as Inventory
 import Quadrat.Latency as Latency
+import Quadrat.Outputs as Outputs
 import Quadrat.Layout as PageLayout
 import Quadrat.Rig as Rig
 import Quadrat.Schedule as Schedule
@@ -127,6 +128,8 @@ type Own r =
   -- | (see `Quadrat.Latency`).
   ( calTab :: Tab
   , calLatency :: Latency.State
+  -- | The Outputs tab's own state (see `Quadrat.Outputs`).
+  , calOutputs :: Outputs.State
   -- | The signal path. Realisers look the table up by this, and a table is
   -- | true only for its path.
   , calLabel :: String
@@ -179,11 +182,13 @@ data Tab
   = Oscillators
   -- | An audio device's round trip.
   | LatencyTab
+  -- | What voltage a control-voltage output gives for what it is asked.
+  | OutputsTab
 
 derive instance Eq Tab
 
 initial
-  :: { calTab :: Tab, calLatency :: Latency.State
+  :: { calTab :: Tab, calLatency :: Latency.State, calOutputs :: Outputs.State
      , calLabel :: String, calModule :: String, calWhere :: String, calComment :: String, calCoarse :: String
      , calJack :: Int, calSource :: String, calFrom :: Number, calTo :: Number, calStep :: Number
      , calBusy :: String, calSaid :: String, calBefore :: Maybe Run, calAfter :: Maybe Run, calHeard :: Int, calKept :: String
@@ -191,7 +196,7 @@ initial
      , calPaths :: Array Stored, calModules :: Array Inventory.Module
      }
 initial =
-  { calTab: Oscillators, calLatency: Latency.initial
+  { calTab: Oscillators, calLatency: Latency.initial, calOutputs: Outputs.initial
   , calLabel: "", calModule: "", calWhere: "", calComment: "", calCoarse: ""
   , calJack: 1, calSource: "", calFrom: 0.0, calTo: 5.0, calStep: 0.25
   , calBusy: "", calSaid: "", calBefore: Nothing, calAfter: Nothing, calHeard: 0, calKept: ""
@@ -204,6 +209,7 @@ data Msg
   = Load
   | Show Tab
   | LatencyMsg Latency.Msg
+  | OutputsMsg Outputs.Msg
   -- | A path chosen from the menu, by its label; empty for a new one.
   | Pick String
   | SetLabel String
@@ -454,12 +460,16 @@ handle = case _ of
   Show tab -> do
     H.modify_ _ { calTab = tab }
     when (tab == LatencyTab) (Latency.handle Latency.Refresh)
+    when (tab == OutputsTab) (Outputs.handle Outputs.Refresh)
 
   LatencyMsg msg -> Latency.handle msg
+
+  OutputsMsg msg -> Outputs.handle msg
 
   Load -> do
     st <- H.get
     when (st.calTab == LatencyTab) (Latency.handle Latency.Refresh)
+    when (st.calTab == OutputsTab) (Outputs.handle Outputs.Refresh)
     owned <- liftAff Inventory.modules
     H.modify_ _ { calModules = owned }
     found <- liftAff Tables.curated
@@ -787,11 +797,17 @@ view wrap drawer st = case st.calTab of
       latency = Latency.view (wrap <<< LatencyMsg) st.calLatency
     in
       PageLayout.layout { statement: tabs, main: latency.main, side: latency.side, drawer }
+  OutputsTab ->
+    let
+      outputs = Outputs.view (wrap <<< OutputsMsg) st.calOutputs
+    in
+      PageLayout.layout { statement: tabs, main: outputs.main, side: outputs.side, drawer }
   where
   tabs =
     HH.nav [ cls "q-calibrate-tabs" ]
       ( [ { tab: Oscillators, label: "Oscillators", why: "how an oscillator tracks, and the table that corrects it" }
         , { tab: LatencyTab, label: "Latency", why: "an audio device's round trip, which the looper subtracts" }
+        , { tab: OutputsTab, label: "Outputs", why: "what voltage a control-voltage output gives for what it is asked" }
         ] <#> \offered ->
           HH.button
             [ cls ("q-calibrate-tab" <> if offered.tab == st.calTab then " is-on" else ""), HP.title offered.why

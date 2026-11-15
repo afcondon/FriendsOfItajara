@@ -2445,6 +2445,116 @@ async function latencyKeep() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Outputs: a control-voltage output, measured by patching it into an input
+// ---------------------------------------------------------------------------
+//
+// The Calibration page's outputs tab. The outputs are the ones es9-daemon
+// drives (the ES-9's eight jacks, the ESX-8CV's eight); the inputs are those
+// of whichever device is chosen, read by `itajara levels --json`. The sweep
+// and its judgement are `itajara/daemon/scripts/volts.mjs`.
+//
+// One sweep at a time, held here so a reloaded page finds it. It takes about
+// ten seconds and swings the output across its whole range.
+const voltsModule = import(path.resolve(path.dirname(ITAJARA), "../../scripts/volts.mjs")).catch(() => null);
+const CV_OUTPUTS = [
+  ...Array.from({ length: 8 }, (_, index) => ({ family: "es9", number: index + 1, label: `ES-9 out ${index + 1}`, on: "ES-9" })),
+  ...Array.from({ length: 8 }, (_, index) => ({ family: "esx", number: index + 1, label: `ESX-8CV out ${index + 1}`, on: "ESX-8CV" })),
+];
+// ES-9 buses 8 to 15 are panel jacks 1 to 8; ESX slots count from zero.
+const sendTo = (output) => async (value) => {
+  osc([output.family === "esx"
+    ? oscMsg("/esx", [{ t: "i", v: output.number - 1 }, { t: "f", v: level(value) }])
+    : oscMsg("/cv", [{ t: "i", v: bus(output.number + 7) }, { t: "f", v: level(value) }])]);
+};
+let voltsRun = null;
+
+async function voltsState() {
+  const m = await latencyModule, v = await voltsModule;
+  if (!m || !v) return { ok: false, error: "the scripts are not beside the looper (itajara/daemon/scripts)" };
+  const engine = await m.engineNow();
+  let found = [], kept = [], trouble = "";
+  try { found = m.devices(ITAJARA); } catch (error) { trouble = `the devices could not be listed: ${error.message}`; }
+  try { kept = await v.records(); } catch (error) { trouble = trouble || `the store did not answer, so no record could be read: ${error.message}`; }
+  const es9 = await socketSay(path.join(os.homedir(), ".es9", "control.sock"), "status").catch(() => null);
+  const devices = found.filter((device) => device.in > 0).map((device) => ({
+    name: device.name, transport: device.transport ?? "", engine: engine?.device === device.name,
+    ins: Array.from({ length: device.in }, (_, channel) => m.socket(device, true, channel)),
+  }));
+  // Newest first, so the first of an output is the one that stands.
+  const records = kept.reverse().map((record) => ({
+    hash: record.hash, measuredAt: record.measured_at ?? "", out: record.output?.label ?? "", in: record.input?.label ?? "",
+    gain: record.gain, offsetVolts: record.offset_volts, worstVolts: record.worst_volts,
+  }));
+  const run = voltsRun && {
+    out: voltsRun.output.label, in: voltsRun.inLabel(), running: voltsRun.running,
+    steps: voltsRun.steps.map((step) => ({
+      askedVolts: step.sent * v.VOLTS_PER_LEVEL, measuredVolts: step.measured * v.VOLTS_PER_LEVEL,
+      spreadVolts: step.spread * v.VOLTS_PER_LEVEL, clipped: step.clipped,
+      // How far the step sits from the fitted line, once there is one.
+      offVolts: voltsRun.result ? step.measured * v.VOLTS_PER_LEVEL - (voltsRun.result.gain * step.sent * v.VOLTS_PER_LEVEL + voltsRun.result.offset_volts) : 0,
+    })),
+    result: voltsRun.result && { gain: voltsRun.result.gain, offsetVolts: voltsRun.result.offset_volts, worstVolts: voltsRun.result.worst_volts, restVolts: voltsRun.result.rest_volts },
+    problems: voltsRun.problems, error: voltsRun.error, kept: voltsRun.kept,
+  };
+  return {
+    ok: true, trouble, devices, records, run,
+    outputs: CV_OUTPUTS.map(({ family, number, label, on }) => ({ family, number, label, on })),
+    sender: es9 === null ? "es9-daemon does not answer, so no voltage can be sent" : es9.startsWith("OK live") ? "" : `es9-daemon says: ${es9}`,
+  };
+}
+
+// `{ family, number, device, in? }`: `in` is a channel of the device from
+// zero; without it the input is whichever moves when the output does.
+async function voltsMeasure(body) {
+  const m = await latencyModule, v = await voltsModule;
+  if (!m || !v) return { ok: false, error: "the scripts are not beside the looper" };
+  if (voltsRun?.running) return { ok: false, error: `already measuring ${voltsRun.output.label}` };
+  const output = CV_OUTPUTS.find((one) => one.family === body.family && one.number === Number(body.number));
+  if (!output) return { ok: false, error: "choose the output the cable is in" };
+  const input = body.in === undefined || body.in === null ? null : Number(body.in);
+  let device;
+  try { device = m.devices(ITAJARA).find((candidate) => candidate.name === String(body.device ?? "")); } catch (error) { return { ok: false, error: `the devices could not be listed: ${error.message}` }; }
+  if (!device) return { ok: false, error: `${body.device || "that device"} is not here` };
+  if (input !== null && (!Number.isInteger(input) || input < 0 || input >= device.in)) return { ok: false, error: "that input is not on the device" };
+  const named = (channel) => m.socket(device, true, channel);
+  const run = {
+    output, running: true, stopping: false, steps: [], result: null, problems: [], error: "", kept: "",
+    chosen: input, inLabel: () => (run.result ? named(run.result.in_ch).label : input === null ? "" : named(input).label),
+  };
+  voltsRun = run;
+  const meter = v.meter(ITAJARA, device.name);
+  v.sweep({ send: sendTo(output), read: meter.read, input, onStep: (step) => run.steps.push(step), stopped: () => run.stopping }).then(
+    (found) => {
+      const { interface: on, number, own } = named(found.in_ch);
+      run.result = { ...found, kind: v.KIND, output: { family: output.family, number: output.number, label: output.label },
+        input: { interface: on, number, own, label: named(found.in_ch).label }, through: device.name,
+        measured_at: new Date().toISOString().replace(/\.\d+Z$/, "Z"), measured_by: "quadrat outputs" };
+      run.problems = v.problems(run.result);
+    },
+    (error) => {
+      run.error = Number.isInteger(error.elsewhere)
+        ? `nothing moved on ${named(input).label}; the voltage arrived on ${named(error.elsewhere).label}`
+        : error.message;
+    },
+  ).finally(() => { run.running = false; meter.stop(); });
+  return { ok: true };
+}
+
+async function voltsKeep() {
+  const v = await voltsModule;
+  const run = voltsRun;
+  if (!v || !run?.result) return { ok: false, error: "there is no measurement to keep" };
+  if (run.problems.length) return { ok: false, error: `not kept: ${run.problems[0]}` };
+  if (run.kept) return { ok: true, hash: run.kept };
+  try {
+    run.kept = await v.keep(run.result);
+    return { ok: true, hash: run.kept };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
+
 // Stop the looper and start it again, through Bosun, which owns it. Its loops
 // go: the page says so on the button.
 async function restartLooper() {
@@ -3075,6 +3185,13 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === "/api/latency/keep" && req.method === "POST") return json(res, 200, await latencyKeep());
     if (url.pathname === "/api/latency/restart-looper" && req.method === "POST") return json(res, 200, await restartLooper());
+    if (url.pathname === "/api/volts" && req.method === "GET") return json(res, 200, await voltsState());
+    if (url.pathname === "/api/volts/measure" && req.method === "POST") return json(res, 200, await voltsMeasure(await readBody(req)));
+    if (url.pathname === "/api/volts/stop" && req.method === "POST") {
+      if (voltsRun) voltsRun.stopping = true;
+      return json(res, 200, { ok: true });
+    }
+    if (url.pathname === "/api/volts/keep" && req.method === "POST") return json(res, 200, await voltsKeep());
     if (url.pathname === "/api/library" && req.method === "GET") return json(res, 200, shelves());
     if (url.pathname === "/api/scene" && req.method === "GET") {
       const dir = resolveIn(url.searchParams.get("lib"), url.searchParams.get("path"));

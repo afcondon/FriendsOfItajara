@@ -1869,3 +1869,5 @@ select.q-slot { field-sizing: content; }
 .q-latency-interfaces th, .q-latency-interfaces td { text-align: left; }
 .q-latency-interfaces th:nth-last-child(-n+3), .q-latency-interfaces td.is-number { text-align: right; }
 .q-latency-records th:nth-child(n+4), .q-latency-records td:nth-child(n+4) { text-align: left; }
+.q-outputs-records th:first-child, .q-outputs-records td:first-child,
+.q-outputs-records th:nth-child(n+5), .q-outputs-records td:nth-child(n+5) { text-align: left; }
