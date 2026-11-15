@@ -2392,18 +2392,33 @@ async function latencyState() {
   };
 }
 
+// `out` and `in` are channels of the device, counted from zero. Without `in`
+// every input is listened to and the loudest is taken.
 async function latencyMeasure(body) {
   const m = await latencyModule;
   if (!m) return { ok: false, error: "the latency script is not beside the looper" };
   if (latencyRun?.running) return { ok: false, error: `already measuring ${latencyRun.device}` };
-  const device = String(body.device ?? ""), out = Number(body.out ?? 0);
-  if (!device || !Number.isInteger(out) || out < 0) return { ok: false, error: "name a device and one of its outputs" };
-  const run = { device, out, running: true, steps: [], result: null, problems: [], error: "", kept: "", said: "", stop: () => {} };
+  const name = String(body.device ?? ""), out = Number(body.out ?? -1);
+  const input = body.in === undefined || body.in === null ? null : Number(body.in);
+  let device;
+  try { device = m.devices(ITAJARA).find((candidate) => candidate.name === name); } catch (error) { return { ok: false, error: `the devices could not be listed: ${error.message}` }; }
+  if (!device) return { ok: false, error: `${name || "that device"} is not here` };
+  if (!Number.isInteger(out) || out < 0 || out >= device.out) return { ok: false, error: "choose the output the cable is in" };
+  if (input !== null && (!Number.isInteger(input) || input < 0 || input >= device.in)) return { ok: false, error: "that input is not on the device" };
+  const run = {
+    device: name, out, running: true, steps: [], result: null, problems: [], error: "", kept: "", said: "", stop: () => {},
+    outLabel: m.socket(device, false, out).label,
+    inLabel: input === null ? "" : m.socket(device, true, input).label,
+    heardOn: (channel) => (Number.isInteger(channel) ? m.socket(device, true, channel).label : ""),
+  };
   latencyRun = run;
-  const live = m.measureLive(ITAJARA, device, out, (step) => run.steps.push(step));
+  const live = m.measureLive(ITAJARA, name, out, (step) => run.steps.push(step), input);
   run.stop = live.stop;
   live.record.then(
-    (record) => { run.result = record; run.problems = m.problems(record); run.running = false; },
+    // The path is written into the record in words, as the device stood when
+    // it was measured: an aggregate rebuilt in another order moves the
+    // channel numbers, and the record should still say which sockets it was.
+    (record) => { run.result = { ...record, path: m.pathOf(record, device) ?? undefined }; run.problems = m.problems(record); run.running = false; },
     (error) => { run.error = error.message === "stopped" ? "stopped before it finished" : error.message; run.running = false; },
   );
   return { ok: true };
@@ -3050,6 +3065,16 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/rig/checks" && req.method === "GET") {
       return json(res, 200, await rigChecks());
     }
+    if (url.pathname === "/api/latency" && req.method === "GET") return json(res, 200, await latencyState());
+    if (url.pathname === "/api/latency/measure" && req.method === "POST") {
+      return json(res, 200, await latencyMeasure(await readBody(req)));
+    }
+    if (url.pathname === "/api/latency/stop" && req.method === "POST") {
+      latencyRun?.stop();
+      return json(res, 200, { ok: true });
+    }
+    if (url.pathname === "/api/latency/keep" && req.method === "POST") return json(res, 200, await latencyKeep());
+    if (url.pathname === "/api/latency/restart-looper" && req.method === "POST") return json(res, 200, await restartLooper());
     if (url.pathname === "/api/library" && req.method === "GET") return json(res, 200, shelves());
     if (url.pathname === "/api/scene" && req.method === "GET") {
       const dir = resolveIn(url.searchParams.get("lib"), url.searchParams.get("path"));
