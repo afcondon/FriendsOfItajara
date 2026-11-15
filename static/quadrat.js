@@ -128,10 +128,10 @@
   };
   var applySecond = function(dictApply) {
     var apply13 = apply(dictApply);
-    var map60 = map(dictApply.Functor0());
+    var map61 = map(dictApply.Functor0());
     return function(a2) {
       return function(b2) {
-        return apply13(map60($$const(identity2))(a2))(b2);
+        return apply13(map61($$const(identity2))(a2))(b2);
       };
     };
   };
@@ -430,10 +430,10 @@
             eqRecord: function(v) {
               return function(ra) {
                 return function(rb) {
-                  var tail = eqRecord1($$Proxy.value)(ra)(rb);
+                  var tail2 = eqRecord1($$Proxy.value)(ra)(rb);
                   var key2 = reflectSymbol2($$Proxy.value);
                   var get6 = unsafeGet(key2);
-                  return eq32(get6(ra))(get6(rb)) && tail;
+                  return eq32(get6(ra))(get6(rb)) && tail2;
                 };
               };
             }
@@ -1540,10 +1540,10 @@
   var $$try = function(dictMonadError) {
     var catchError1 = catchError(dictMonadError);
     var Monad0 = dictMonadError.MonadThrow0().Monad0();
-    var map60 = map(Monad0.Bind1().Apply0().Functor0());
+    var map61 = map(Monad0.Bind1().Apply0().Functor0());
     var pure28 = pure(Monad0.Applicative0());
     return function(a2) {
-      return catchError1(map60(Right.create)(a2))(function($52) {
+      return catchError1(map61(Right.create)(a2))(function($52) {
         return pure28(Left.create($52));
       });
     };
@@ -1583,6 +1583,32 @@
       };
     };
   };
+  function newSTRef(val) {
+    return function() {
+      return { value: val };
+    };
+  }
+  var read2 = function(ref3) {
+    return function() {
+      return ref3.value;
+    };
+  };
+  var modifyImpl2 = function(f) {
+    return function(ref3) {
+      return function() {
+        var t = f(ref3.value);
+        ref3.value = t.state;
+        return t.value;
+      };
+    };
+  };
+  var write2 = function(a2) {
+    return function(ref3) {
+      return function() {
+        return ref3.value = a2;
+      };
+    };
+  };
 
   // output/Control.Monad.ST.Internal/index.js
   var $runtime_lazy2 = function(name19, moduleName, init3) {
@@ -1596,6 +1622,16 @@
       state4 = 2;
       return val;
     };
+  };
+  var modify$prime2 = modifyImpl2;
+  var modify3 = function(f) {
+    return modify$prime2(function(s) {
+      var s$prime = f(s);
+      return {
+        state: s$prime,
+        value: s$prime
+      };
+    });
   };
   var functorST = {
     map: map_
@@ -2118,7 +2154,7 @@
       };
     }
     return function(apply8) {
-      return function(map60) {
+      return function(map61) {
         return function(pure28) {
           return function(f) {
             return function(array) {
@@ -2127,14 +2163,14 @@
                   case 0:
                     return pure28([]);
                   case 1:
-                    return map60(array1)(f(array[bot]));
+                    return map61(array1)(f(array[bot]));
                   case 2:
-                    return apply8(map60(array2)(f(array[bot])))(f(array[bot + 1]));
+                    return apply8(map61(array2)(f(array[bot])))(f(array[bot + 1]));
                   case 3:
-                    return apply8(apply8(map60(array3)(f(array[bot])))(f(array[bot + 1])))(f(array[bot + 2]));
+                    return apply8(apply8(map61(array3)(f(array[bot])))(f(array[bot + 1])))(f(array[bot + 2]));
                   default:
                     var pivot = bot + Math.floor((top3 - bot) / 4) * 2;
-                    return apply8(map60(concat2)(go2(bot, pivot)))(go2(pivot, top3));
+                    return apply8(map61(concat2)(go2(bot, pivot)))(go2(pivot, top3));
                 }
               }
               return go2(0, array.length);
@@ -2933,8 +2969,8 @@
       var root = EMPTY;
       function kill2(error4, par2, cb2) {
         var step5 = par2;
-        var head3 = null;
-        var tail = null;
+        var head4 = null;
+        var tail2 = null;
         var count = 0;
         var kills2 = {};
         var tmp, kid;
@@ -2953,15 +2989,15 @@
                   };
                 });
               }
-              if (head3 === null) {
+              if (head4 === null) {
                 break loop;
               }
-              step5 = head3._2;
-              if (tail === null) {
-                head3 = null;
+              step5 = head4._2;
+              if (tail2 === null) {
+                head4 = null;
               } else {
-                head3 = tail._1;
-                tail = tail._2;
+                head4 = tail2._1;
+                tail2 = tail2._2;
               }
               break;
             case MAP:
@@ -2969,10 +3005,10 @@
               break;
             case APPLY:
             case ALT:
-              if (head3) {
-                tail = new Aff2(CONS, head3, tail);
+              if (head4) {
+                tail2 = new Aff2(CONS, head4, tail2);
               }
-              head3 = step5;
+              head4 = step5;
               step5 = step5._1;
               break;
           }
@@ -2988,7 +3024,7 @@
         }
         return kills2;
       }
-      function join5(result, head3, tail) {
+      function join5(result, head4, tail2) {
         var fail2, step5, lhs, rhs, tmp, kid;
         if (util.isLeft(result)) {
           fail2 = result;
@@ -3005,38 +3041,38 @@
           if (interrupt !== null) {
             return;
           }
-          if (head3 === null) {
+          if (head4 === null) {
             cb(fail2 || step5)();
             return;
           }
-          if (head3._3 !== EMPTY) {
+          if (head4._3 !== EMPTY) {
             return;
           }
-          switch (head3.tag) {
+          switch (head4.tag) {
             case MAP:
               if (fail2 === null) {
-                head3._3 = util.right(head3._1(util.fromRight(step5)));
-                step5 = head3._3;
+                head4._3 = util.right(head4._1(util.fromRight(step5)));
+                step5 = head4._3;
               } else {
-                head3._3 = fail2;
+                head4._3 = fail2;
               }
               break;
             case APPLY:
-              lhs = head3._1._3;
-              rhs = head3._2._3;
+              lhs = head4._1._3;
+              rhs = head4._2._3;
               if (fail2) {
-                head3._3 = fail2;
+                head4._3 = fail2;
                 tmp = true;
                 kid = killId++;
-                kills[kid] = kill2(early, fail2 === lhs ? head3._2 : head3._1, function() {
+                kills[kid] = kill2(early, fail2 === lhs ? head4._2 : head4._1, function() {
                   return function() {
                     delete kills[kid];
                     if (tmp) {
                       tmp = false;
-                    } else if (tail === null) {
+                    } else if (tail2 === null) {
                       join5(fail2, null, null);
                     } else {
-                      join5(fail2, tail._1, tail._2);
+                      join5(fail2, tail2._1, tail2._2);
                     }
                   };
                 });
@@ -3048,32 +3084,32 @@
                 return;
               } else {
                 step5 = util.right(util.fromRight(lhs)(util.fromRight(rhs)));
-                head3._3 = step5;
+                head4._3 = step5;
               }
               break;
             case ALT:
-              lhs = head3._1._3;
-              rhs = head3._2._3;
+              lhs = head4._1._3;
+              rhs = head4._2._3;
               if (lhs === EMPTY && util.isLeft(rhs) || rhs === EMPTY && util.isLeft(lhs)) {
                 return;
               }
               if (lhs !== EMPTY && util.isLeft(lhs) && rhs !== EMPTY && util.isLeft(rhs)) {
                 fail2 = step5 === lhs ? rhs : lhs;
                 step5 = null;
-                head3._3 = fail2;
+                head4._3 = fail2;
               } else {
-                head3._3 = step5;
+                head4._3 = step5;
                 tmp = true;
                 kid = killId++;
-                kills[kid] = kill2(early, step5 === lhs ? head3._2 : head3._1, function() {
+                kills[kid] = kill2(early, step5 === lhs ? head4._2 : head4._1, function() {
                   return function() {
                     delete kills[kid];
                     if (tmp) {
                       tmp = false;
-                    } else if (tail === null) {
+                    } else if (tail2 === null) {
                       join5(step5, null, null);
                     } else {
-                      join5(step5, tail._1, tail._2);
+                      join5(step5, tail2._1, tail2._2);
                     }
                   };
                 });
@@ -3084,11 +3120,11 @@
               }
               break;
           }
-          if (tail === null) {
-            head3 = null;
+          if (tail2 === null) {
+            head4 = null;
           } else {
-            head3 = tail._1;
-            tail = tail._2;
+            head4 = tail2._1;
+            tail2 = tail2._2;
           }
         }
       }
@@ -3104,8 +3140,8 @@
       function run3() {
         var status3 = CONTINUE;
         var step5 = par;
-        var head3 = null;
-        var tail = null;
+        var head4 = null;
+        var tail2 = null;
         var tmp, fid;
         loop: while (true) {
           tmp = null;
@@ -3114,31 +3150,31 @@
             case CONTINUE:
               switch (step5.tag) {
                 case MAP:
-                  if (head3) {
-                    tail = new Aff2(CONS, head3, tail);
+                  if (head4) {
+                    tail2 = new Aff2(CONS, head4, tail2);
                   }
-                  head3 = new Aff2(MAP, step5._1, EMPTY, EMPTY);
+                  head4 = new Aff2(MAP, step5._1, EMPTY, EMPTY);
                   step5 = step5._2;
                   break;
                 case APPLY:
-                  if (head3) {
-                    tail = new Aff2(CONS, head3, tail);
+                  if (head4) {
+                    tail2 = new Aff2(CONS, head4, tail2);
                   }
-                  head3 = new Aff2(APPLY, EMPTY, step5._2, EMPTY);
+                  head4 = new Aff2(APPLY, EMPTY, step5._2, EMPTY);
                   step5 = step5._1;
                   break;
                 case ALT:
-                  if (head3) {
-                    tail = new Aff2(CONS, head3, tail);
+                  if (head4) {
+                    tail2 = new Aff2(CONS, head4, tail2);
                   }
-                  head3 = new Aff2(ALT, EMPTY, step5._2, EMPTY);
+                  head4 = new Aff2(ALT, EMPTY, step5._2, EMPTY);
                   step5 = step5._1;
                   break;
                 default:
                   fid = fiberId++;
                   status3 = RETURN;
                   tmp = step5;
-                  step5 = new Aff2(FORKED, fid, new Aff2(CONS, head3, tail), EMPTY);
+                  step5 = new Aff2(FORKED, fid, new Aff2(CONS, head4, tail2), EMPTY);
                   tmp = Fiber(util, supervisor, tmp);
                   tmp.onComplete({
                     rethrow: false,
@@ -3151,22 +3187,22 @@
               }
               break;
             case RETURN:
-              if (head3 === null) {
+              if (head4 === null) {
                 break loop;
               }
-              if (head3._1 === EMPTY) {
-                head3._1 = step5;
+              if (head4._1 === EMPTY) {
+                head4._1 = step5;
                 status3 = CONTINUE;
-                step5 = head3._2;
-                head3._2 = EMPTY;
+                step5 = head4._2;
+                head4._2 = EMPTY;
               } else {
-                head3._2 = step5;
-                step5 = head3;
-                if (tail === null) {
-                  head3 = null;
+                head4._2 = step5;
+                step5 = head4;
+                if (tail2 === null) {
+                  head4 = null;
                 } else {
-                  head3 = tail._1;
-                  tail = tail._2;
+                  head4 = tail2._1;
+                  tail2 = tail2._2;
                 }
               }
           }
@@ -4296,14 +4332,14 @@
   };
   var replicateImpl = typeof Array.prototype.fill === "function" ? replicateFill : replicatePolyfill;
   var fromFoldableImpl = /* @__PURE__ */ (function() {
-    function Cons2(head3, tail) {
-      this.head = head3;
-      this.tail = tail;
+    function Cons2(head4, tail2) {
+      this.head = head4;
+      this.tail = tail2;
     }
     var emptyList = {};
-    function curryCons(head3) {
-      return function(tail) {
-        return new Cons2(head3, tail);
+    function curryCons(head4) {
+      return function(tail2) {
+        return new Cons2(head4, tail2);
       };
     }
     function listToArray(list2) {
@@ -4323,8 +4359,8 @@
   var length3 = function(xs) {
     return xs.length;
   };
-  var unconsImpl = function(empty8, next, xs) {
-    return xs.length === 0 ? empty8({}) : next(xs[0])(xs.slice(1));
+  var unconsImpl = function(empty8, next2, xs) {
+    return xs.length === 0 ? empty8({}) : next2(xs[0])(xs.slice(1));
   };
   var indexImpl = function(just, nothing2, xs, i2) {
     return i2 < 0 || i2 >= xs.length ? nothing2 : just(xs[i2]);
@@ -4510,6 +4546,87 @@
   };
   var push = /* @__PURE__ */ runSTFn2(pushImpl);
 
+  // output/Data.Array.ST.Iterator/index.js
+  var map8 = /* @__PURE__ */ map(functorST);
+  var not2 = /* @__PURE__ */ not(heytingAlgebraBoolean);
+  var $$void4 = /* @__PURE__ */ $$void(functorST);
+  var Iterator = /* @__PURE__ */ (function() {
+    function Iterator2(value0, value1) {
+      this.value0 = value0;
+      this.value1 = value1;
+    }
+    ;
+    Iterator2.create = function(value0) {
+      return function(value1) {
+        return new Iterator2(value0, value1);
+      };
+    };
+    return Iterator2;
+  })();
+  var peek = function(v) {
+    return function __do4() {
+      var i2 = read2(v.value1)();
+      return v.value0(i2);
+    };
+  };
+  var next = function(v) {
+    return function __do4() {
+      var i2 = read2(v.value1)();
+      modify3(function(v1) {
+        return v1 + 1 | 0;
+      })(v.value1)();
+      return v.value0(i2);
+    };
+  };
+  var pushWhile = function(p2) {
+    return function(iter) {
+      return function(array) {
+        return function __do4() {
+          var $$break = newSTRef(false)();
+          while (map8(not2)(read2($$break))()) {
+            (function __do5() {
+              var mx = peek(iter)();
+              if (mx instanceof Just && p2(mx.value0)) {
+                push(mx.value0)(array)();
+                return $$void4(next(iter))();
+              }
+              ;
+              return $$void4(write2(true)($$break))();
+            })();
+          }
+          ;
+          return {};
+        };
+      };
+    };
+  };
+  var iterator = function(f) {
+    return map8(Iterator.create(f))(newSTRef(0));
+  };
+  var iterate = function(iter) {
+    return function(f) {
+      return function __do4() {
+        var $$break = newSTRef(false)();
+        while (map8(not2)(read2($$break))()) {
+          (function __do5() {
+            var mx = next(iter)();
+            if (mx instanceof Just) {
+              return f(mx.value0)();
+            }
+            ;
+            if (mx instanceof Nothing) {
+              return $$void4(write2(true)($$break))();
+            }
+            ;
+            throw new Error("Failed pattern match at Data.Array.ST.Iterator (line 42, column 5 - line 44, column 47): " + [mx.constructor.name]);
+          })();
+        }
+        ;
+        return {};
+      };
+    };
+  };
+
   // output/Data.Function.Uncurried/foreign.js
   var runFn2 = function(fn) {
     return function(a2) {
@@ -4553,10 +4670,10 @@
   };
 
   // output/Data.Array/index.js
-  var $$void4 = /* @__PURE__ */ $$void(functorST);
+  var $$void5 = /* @__PURE__ */ $$void(functorST);
   var intercalate1 = /* @__PURE__ */ intercalate(foldableArray);
   var apply2 = /* @__PURE__ */ apply(applyMaybe);
-  var map8 = /* @__PURE__ */ map(functorMaybe);
+  var map9 = /* @__PURE__ */ map(functorMaybe);
   var map12 = /* @__PURE__ */ map(functorArray);
   var map22 = /* @__PURE__ */ map(functorST);
   var fromJust2 = /* @__PURE__ */ fromJust();
@@ -4661,7 +4778,7 @@
     return index2(xs)(length3(xs) - 1 | 0);
   };
   var unsnoc2 = function(xs) {
-    return apply2(map8(function(v) {
+    return apply2(map9(function(v) {
       return function(v1) {
         return {
           init: v,
@@ -4770,7 +4887,7 @@
                   return snd($183($184));
                 };
               })())(unsafeFreeze(result))();
-              return when2(notEq2(comp(lst)(v1.value1))(EQ.value))($$void4(push(v1)(result)))();
+              return when2(notEq2(comp(lst)(v1.value1))(EQ.value))($$void5(push(v1)(result)))();
             };
           })();
           return unsafeFreeze(result)();
@@ -4782,6 +4899,26 @@
   };
   var nub2 = function(dictOrd) {
     return nubBy2(compare(dictOrd));
+  };
+  var groupBy2 = function(op) {
+    return function(xs) {
+      return (function __do4() {
+        var result = newSTArray();
+        var iter = iterator(function(v) {
+          return index2(xs)(v);
+        })();
+        iterate(iter)(function(x) {
+          return $$void5(function __do5() {
+            var sub1 = newSTArray();
+            push(x)(sub1)();
+            pushWhile(op(x))(iter)(sub1)();
+            var grp = unsafeFreeze(sub1)();
+            return push(grp)(result)();
+          });
+        })();
+        return unsafeFreeze(result)();
+      })();
+    };
   };
   var fromFoldable2 = function(dictFoldable) {
     return runFn2(fromFoldableImpl)(foldr(dictFoldable));
@@ -4798,7 +4935,7 @@
   })();
   var find2 = function(f) {
     return function(xs) {
-      return map8(unsafeIndex1(xs))(findIndex2(f)(xs));
+      return map9(unsafeIndex1(xs))(findIndex2(f)(xs));
     };
   };
   var filter2 = /* @__PURE__ */ runFn2(filterImpl);
@@ -4879,7 +5016,7 @@
                 return !$194($195);
               };
             })())(unsafeFreeze(arr))();
-            return when2(e)($$void4(push(x)(arr)))();
+            return when2(e)($$void5(push(x)(arr)))();
           };
         })();
         return unsafeFreeze(arr)();
@@ -5867,7 +6004,7 @@
       return val;
     };
   };
-  var map9 = /* @__PURE__ */ map(functorMaybe);
+  var map10 = /* @__PURE__ */ map(functorMaybe);
   var Leaf = /* @__PURE__ */ (function() {
     function Leaf2() {
     }
@@ -6104,7 +6241,7 @@
     return function(k) {
       return function(m) {
         var v = unsafeSplit(compare2, k, m);
-        return map9(function(a2) {
+        return map10(function(a2) {
           return new Tuple(a2, unsafeJoinNodes(v.value1, v.value2));
         })(v.value0);
       };
@@ -6904,7 +7041,7 @@
   };
 
   // output/Foreign.LooperSocket/index.js
-  var map10 = /* @__PURE__ */ map(functorEffect);
+  var map11 = /* @__PURE__ */ map(functorEffect);
   var Armed = /* @__PURE__ */ (function() {
     function Armed2() {
     }
@@ -7031,8 +7168,8 @@
     ;
     throw new Error("Failed pattern match at Foreign.LooperSocket (line 85, column 13 - line 91, column 17): " + [v.constructor.name]);
   };
-  var latestPeaks = /* @__PURE__ */ map10(toMaybe)(latestPeaksImpl);
-  var latest = /* @__PURE__ */ map10(toMaybe)(latestImpl);
+  var latestPeaks = /* @__PURE__ */ map11(toMaybe)(latestPeaksImpl);
+  var latest = /* @__PURE__ */ map11(toMaybe)(latestImpl);
   var isWriting = function(st) {
     var v = phaseOf(st);
     if (v instanceof RecordingFirst) {
@@ -7088,9 +7225,9 @@
   }
 
   // output/Web.DOM.ParentNode/index.js
-  var map11 = /* @__PURE__ */ map(functorEffect);
+  var map13 = /* @__PURE__ */ map(functorEffect);
   var querySelector = function(qs) {
-    var $2 = map11(toMaybe);
+    var $2 = map13(toMaybe);
     var $3 = _querySelector(qs);
     return function($4) {
       return $2($3($4));
@@ -7211,11 +7348,11 @@
   };
 
   // output/Web.HTML.HTMLDocument/index.js
-  var map13 = /* @__PURE__ */ map(functorEffect);
+  var map14 = /* @__PURE__ */ map(functorEffect);
   var toParentNode = unsafeCoerce2;
   var toDocument = unsafeCoerce2;
   var readyState = function(doc) {
-    return map13((function() {
+    return map14((function() {
       var $4 = fromMaybe(Loading.value);
       return function($5) {
         return $4(parse($5));
@@ -7291,7 +7428,7 @@
   var pure4 = /* @__PURE__ */ pure(applicativeAff);
   var bindFlipped1 = /* @__PURE__ */ bindFlipped(bindMaybe);
   var pure1 = /* @__PURE__ */ pure(applicativeEffect);
-  var map14 = /* @__PURE__ */ map(functorEffect);
+  var map15 = /* @__PURE__ */ map(functorEffect);
   var discard3 = /* @__PURE__ */ discard(discardUnit);
   var throwError2 = /* @__PURE__ */ throwError(monadThrowAff);
   var selectElement = function(query2) {
@@ -7309,7 +7446,7 @@
     return function __do4() {
       var rs = bindFlipped4(readyState)(bindFlipped4(document2)(windowImpl))();
       if (rs instanceof Loading) {
-        var et = map14(toEventTarget)(windowImpl)();
+        var et = map15(toEventTarget)(windowImpl)();
         var listener = eventListener(function(v) {
           return callback(new Right(unit));
         })();
@@ -7568,8 +7705,8 @@
   });
 
   // output/Halogen.VDom.Types/index.js
-  var map15 = /* @__PURE__ */ map(functorArray);
-  var map16 = /* @__PURE__ */ map(functorTuple);
+  var map16 = /* @__PURE__ */ map(functorArray);
+  var map17 = /* @__PURE__ */ map(functorTuple);
   var Text = /* @__PURE__ */ (function() {
     function Text2(value0) {
       this.value0 = value0;
@@ -7681,11 +7818,11 @@
       }
       ;
       if (v2 instanceof Elem) {
-        return new Elem(v2.value0, v2.value1, v.value0(v2.value2), map15(go2)(v2.value3));
+        return new Elem(v2.value0, v2.value1, v.value0(v2.value2), map16(go2)(v2.value3));
       }
       ;
       if (v2 instanceof Keyed) {
-        return new Keyed(v2.value0, v2.value1, v.value0(v2.value2), map15(map16(go2))(v2.value3));
+        return new Keyed(v2.value0, v2.value1, v.value0(v2.value2), map16(map17(go2))(v2.value3));
       }
       ;
       if (v2 instanceof Widget) {
@@ -8208,7 +8345,7 @@
 
   // output/Foreign.Object/index.js
   var bindFlipped5 = /* @__PURE__ */ bindFlipped(bindST);
-  var $$void5 = /* @__PURE__ */ $$void(functorST);
+  var $$void6 = /* @__PURE__ */ $$void(functorST);
   var thawST = _copyST;
   var singleton8 = function(k) {
     return function(v) {
@@ -8238,7 +8375,7 @@
       return runST(function __do4() {
         var s = newImpl();
         foreach(fromFoldable12(l))(function(v) {
-          return $$void5(poke2(v.value0)(v.value1)(s));
+          return $$void6(poke2(v.value0)(v.value1)(s));
         })();
         return s;
       });
@@ -9187,7 +9324,7 @@
   var unsafeRefEq = reallyUnsafeRefEq;
 
   // output/Halogen.Subscription/index.js
-  var $$void6 = /* @__PURE__ */ $$void(functorEffect);
+  var $$void7 = /* @__PURE__ */ $$void(functorEffect);
   var coerce5 = /* @__PURE__ */ coerce();
   var bind5 = /* @__PURE__ */ bind(bindEffect);
   var append5 = /* @__PURE__ */ append(semigroupArray);
@@ -9199,7 +9336,7 @@
   var subscribe = function(v) {
     return function(k) {
       return v(function($76) {
-        return $$void6(k($76));
+        return $$void7(k($76));
       });
     };
   };
@@ -9544,7 +9681,7 @@
   // output/Halogen.Component/index.js
   var voidLeft2 = /* @__PURE__ */ voidLeft(functorHalogenM);
   var traverse_3 = /* @__PURE__ */ traverse_(applicativeHalogenM)(foldableMaybe);
-  var map17 = /* @__PURE__ */ map(functorHalogenM);
+  var map18 = /* @__PURE__ */ map(functorHalogenM);
   var pure6 = /* @__PURE__ */ pure(applicativeHalogenM);
   var lookup4 = /* @__PURE__ */ lookup2();
   var pop3 = /* @__PURE__ */ pop2();
@@ -9591,7 +9728,7 @@
       ;
       if (v instanceof Query) {
         return unCoyoneda(function(g) {
-          var $45 = map17(maybe(v.value1(unit))(g));
+          var $45 = map18(maybe(v.value1(unit))(g));
           return function($46) {
             return $45(args.handleQuery($46));
           };
@@ -9671,6 +9808,7 @@
   var li_ = /* @__PURE__ */ li([]);
   var nav = /* @__PURE__ */ element2("nav");
   var ol = /* @__PURE__ */ element2("ol");
+  var optgroup = /* @__PURE__ */ element2("optgroup");
   var option = /* @__PURE__ */ element2("option");
   var p = /* @__PURE__ */ element2("p");
   var p_ = /* @__PURE__ */ p([]);
@@ -9823,7 +9961,7 @@
   var click2 = "click";
 
   // output/Halogen.HTML.Events/index.js
-  var map19 = /* @__PURE__ */ map(functorMaybe);
+  var map20 = /* @__PURE__ */ map(functorMaybe);
   var composeKleisli2 = /* @__PURE__ */ composeKleisli(bindMaybe);
   var composeKleisliFlipped3 = /* @__PURE__ */ composeKleisliFlipped(/* @__PURE__ */ bindExceptT(monadIdentity));
   var readProp2 = /* @__PURE__ */ readProp(monadIdentity);
@@ -9833,7 +9971,7 @@
   var handler$prime = function(et) {
     return function(f) {
       return handler(et)(function(ev) {
-        return map19(Action.create)(f(ev));
+        return map20(Action.create)(f(ev));
       });
     };
   };
@@ -10014,7 +10152,7 @@
   var fork3 = /* @__PURE__ */ fork2(monadForkAff);
   var parSequence_3 = /* @__PURE__ */ parSequence_(parallelAff)(applicativeParAff)(foldableList);
   var pure8 = /* @__PURE__ */ pure(applicativeAff);
-  var map20 = /* @__PURE__ */ map(functorCoyoneda);
+  var map21 = /* @__PURE__ */ map(functorCoyoneda);
   var parallel3 = /* @__PURE__ */ parallel(parallelAff);
   var map110 = /* @__PURE__ */ map(functorAff);
   var sequential2 = /* @__PURE__ */ sequential(parallelAff);
@@ -10088,7 +10226,7 @@
     return function(ref3) {
       return function(q2) {
         return bind12(liftEffect5(read(ref3)))(function(v) {
-          return evalM(render8)(ref3)(v["component"]["eval"](new Query(map20(Just.create)(liftCoyoneda(q2)), $$const(Nothing.value))));
+          return evalM(render8)(ref3)(v["component"]["eval"](new Query(map21(Just.create)(liftCoyoneda(q2)), $$const(Nothing.value))));
         });
       };
     };
@@ -10298,11 +10436,11 @@
   var parSequence_4 = /* @__PURE__ */ parSequence_(parallelAff)(applicativeParAff)(foldableList);
   var liftEffect6 = /* @__PURE__ */ liftEffect(monadEffectAff);
   var pure9 = /* @__PURE__ */ pure(applicativeEffect);
-  var map21 = /* @__PURE__ */ map(functorEffect);
+  var map24 = /* @__PURE__ */ map(functorEffect);
   var pure12 = /* @__PURE__ */ pure(applicativeAff);
   var when3 = /* @__PURE__ */ when(applicativeEffect);
   var renderStateX2 = /* @__PURE__ */ renderStateX(functorEffect);
-  var $$void7 = /* @__PURE__ */ $$void(functorAff);
+  var $$void8 = /* @__PURE__ */ $$void(functorAff);
   var foreachSlot2 = /* @__PURE__ */ foreachSlot(applicativeEffect);
   var renderStateX_2 = /* @__PURE__ */ renderStateX_(applicativeEffect);
   var tailRecM3 = /* @__PURE__ */ tailRecM(monadRecEffect);
@@ -10396,7 +10534,7 @@
               return function(childrenOutRef) {
                 return unComponentSlot(function(slot4) {
                   return function __do4() {
-                    var childrenIn = map21(slot4.pop)(read(childrenInRef))();
+                    var childrenIn = map24(slot4.pop)(read(childrenInRef))();
                     var $$var2 = (function() {
                       if (childrenIn instanceof Just) {
                         write(childrenIn.value0.value1)(childrenInRef)();
@@ -10426,7 +10564,7 @@
                       ;
                       throw new Error("Failed pattern match at Halogen.Aff.Driver (line 213, column 14 - line 222, column 98): " + [childrenIn.constructor.name]);
                     })();
-                    var isDuplicate = map21(function($69) {
+                    var isDuplicate = map24(function($69) {
                       return isJust(slot4.get($69));
                     })(read(childrenOutRef))();
                     when3(isDuplicate)(warn("Halogen: Duplicate slot address was detected during rendering, unexpected results may occur"))();
@@ -10452,7 +10590,7 @@
           return function($$var2) {
             return function __do4() {
               var v = read($$var2)();
-              var shouldProcessHandlers = map21(isNothing)(read(v.pendingHandlers))();
+              var shouldProcessHandlers = map24(isNothing)(read(v.pendingHandlers))();
               when3(shouldProcessHandlers)(write(new Just(Nil.value))(v.pendingHandlers))();
               write(empty4)(v.childrenOut)();
               write(v.children)(v.childrenIn)();
@@ -10460,7 +10598,7 @@
                 var $70 = queueOrRun(v.pendingHandlers);
                 var $71 = evalF(render8)(v.selfRef);
                 return function($72) {
-                  return $70($$void7($71($72)));
+                  return $70($$void8($71($72)));
                 };
               })();
               var childHandler = (function() {
@@ -10645,15 +10783,15 @@
   }
 
   // output/Web.DOM.Node/index.js
-  var map24 = /* @__PURE__ */ map(functorEffect);
+  var map25 = /* @__PURE__ */ map(functorEffect);
   var parentNode2 = /* @__PURE__ */ (function() {
-    var $6 = map24(toMaybe);
+    var $6 = map25(toMaybe);
     return function($7) {
       return $6(_parentNode($7));
     };
   })();
   var nextSibling = /* @__PURE__ */ (function() {
-    var $15 = map24(toMaybe);
+    var $15 = map25(toMaybe);
     return function($16) {
       return $15(_nextSibling($16));
     };
@@ -10672,26 +10810,26 @@
       return val;
     };
   };
-  var $$void8 = /* @__PURE__ */ $$void(functorEffect);
+  var $$void9 = /* @__PURE__ */ $$void(functorEffect);
   var pure10 = /* @__PURE__ */ pure(applicativeEffect);
   var traverse_6 = /* @__PURE__ */ traverse_(applicativeEffect)(foldableMaybe);
   var unwrap4 = /* @__PURE__ */ unwrap();
   var when4 = /* @__PURE__ */ when(applicativeEffect);
-  var not2 = /* @__PURE__ */ not(/* @__PURE__ */ heytingAlgebraFunction(/* @__PURE__ */ heytingAlgebraFunction(heytingAlgebraBoolean)));
+  var not3 = /* @__PURE__ */ not(/* @__PURE__ */ heytingAlgebraFunction(/* @__PURE__ */ heytingAlgebraFunction(heytingAlgebraBoolean)));
   var identity10 = /* @__PURE__ */ identity(categoryFn);
   var bind14 = /* @__PURE__ */ bind(bindAff);
   var liftEffect7 = /* @__PURE__ */ liftEffect(monadEffectAff);
-  var map25 = /* @__PURE__ */ map(functorEffect);
+  var map26 = /* @__PURE__ */ map(functorEffect);
   var bindFlipped8 = /* @__PURE__ */ bindFlipped(bindEffect);
   var substInParent = function(v) {
     return function(v1) {
       return function(v2) {
         if (v1 instanceof Just && v2 instanceof Just) {
-          return $$void8(insertBefore(v)(v1.value0)(v2.value0));
+          return $$void9(insertBefore(v)(v1.value0)(v2.value0));
         }
         ;
         if (v1 instanceof Nothing && v2 instanceof Just) {
-          return $$void8(appendChild(v)(v2.value0));
+          return $$void9(appendChild(v)(v2.value0));
         }
         ;
         return pure10(unit);
@@ -10788,7 +10926,7 @@
                   var spec = mkSpec(handler3)(renderChildRef)(document3);
                   var machine = buildVDom(spec)(v);
                   var node = extract2(machine);
-                  $$void8(appendChild(node)(toNode(container)))();
+                  $$void9(appendChild(node)(toNode(container)))();
                   return {
                     machine,
                     node,
@@ -10804,7 +10942,7 @@
                   var nextSib = nextSibling(v1.value0.node)();
                   var machine$prime = step2(v1.value0.machine, v);
                   var newNode = extract2(machine$prime);
-                  when4(not2(unsafeRefEq)(v1.value0.node)(newNode))(substInParent(newNode)(nextSib)(parent2))();
+                  when4(not3(unsafeRefEq)(v1.value0.node)(newNode))(substInParent(newNode)(nextSib)(parent2))();
                   return {
                     machine: machine$prime,
                     node: newNode,
@@ -10829,7 +10967,7 @@
   var runUI2 = function(component3) {
     return function(i2) {
       return function(element3) {
-        return bind14(liftEffect7(map25(toDocument)(bindFlipped8(document2)(windowImpl))))(function(document3) {
+        return bind14(liftEffect7(map26(toDocument)(bindFlipped8(document2)(windowImpl))))(function(document3) {
           return runUI(renderSpec(document3)(element3))(component3)(i2);
         });
       };
@@ -10930,7 +11068,7 @@
   };
 
   // output/Halogen.Widgets.Style/index.js
-  var map26 = /* @__PURE__ */ map(functorArray);
+  var map27 = /* @__PURE__ */ map(functorArray);
   var surfaceAlt = "var(--hw-surface-alt, #f4f3f0)";
   var surface = "var(--hw-surface, #ffffff)";
   var sty = /* @__PURE__ */ attr2("style");
@@ -10939,7 +11077,7 @@
   var inkSoft = "var(--hw-ink-soft, #7a7a7a)";
   var ink = "var(--hw-ink, #2b2b2b)";
   var clss = function(names2) {
-    return classes(map26(ClassName)(names2));
+    return classes(map27(ClassName)(names2));
   };
   var cls = function(s) {
     return class_(s);
@@ -10966,7 +11104,7 @@
   var show5 = /* @__PURE__ */ show(showBoolean);
   var show12 = /* @__PURE__ */ show(showNumber);
   var pure11 = /* @__PURE__ */ pure(applicativeEffect);
-  var map27 = /* @__PURE__ */ map(functorEffect);
+  var map28 = /* @__PURE__ */ map(functorEffect);
   var discard6 = /* @__PURE__ */ discard(discardUnit);
   var max7 = /* @__PURE__ */ max(ordNumber);
   var append12 = /* @__PURE__ */ append(semigroupArray);
@@ -10978,7 +11116,7 @@
   var pure13 = /* @__PURE__ */ pure(applicativeHalogenM);
   var modify_3 = /* @__PURE__ */ modify_2(monadStateHalogenM);
   var modify5 = /* @__PURE__ */ modify2(monadStateHalogenM);
-  var $$void9 = /* @__PURE__ */ $$void(functorHalogenM);
+  var $$void10 = /* @__PURE__ */ $$void(functorHalogenM);
   var SetOpen = /* @__PURE__ */ (function() {
     function SetOpen2(value0, value1) {
       this.value0 = value0;
@@ -11225,7 +11363,7 @@
       var upFn = eventListener(function(v) {
         return emit(StopDrag.value);
       })();
-      var target7 = map27(toEventTarget)(windowImpl)();
+      var target7 = map28(toEventTarget)(windowImpl)();
       addEventListener("mousemove")(moveFn)(false)(target7)();
       addEventListener("mouseup")(upFn)(false)(target7)();
       return function __do5() {
@@ -11526,10 +11664,10 @@
                 ;
                 $148.version = s.version + 1 | 0;
                 return $148;
-              }))(function(next) {
-                return $$void9(fork(discard23(liftAff2(delay(st.input.debounce)))(function() {
+              }))(function(next2) {
+                return $$void10(fork(discard23(liftAff2(delay(st.input.debounce)))(function() {
                   return bind15(get2)(function(s$prime) {
-                    return when5(s$prime.version === next.version)(raise(v1.value0));
+                    return when5(s$prime.version === next2.version)(raise(v1.value0));
                   });
                 })));
               });
@@ -11706,7 +11844,7 @@
 
   // output/Halogen.Widgets.Statement/index.js
   var append6 = /* @__PURE__ */ append(semigroupArray);
-  var map28 = /* @__PURE__ */ map(functorArray);
+  var map29 = /* @__PURE__ */ map(functorArray);
   var statement = function(c) {
     var region = function(name19) {
       return function(body3) {
@@ -11728,7 +11866,7 @@
       }
       ;
       return [c.class_];
-    })()))])(append6(region("hw-statement-gauge")(c.gauge))(append6([div3([cls("hw-statement-say")])(map28(p([cls("hw-statement-line")]))(c.sentences))])(append6(region("hw-statement-detail")(c.detail))(append6(region("hw-statement-warn")(c.warnings))(region("hw-statement-report")(c.report))))));
+    })()))])(append6(region("hw-statement-gauge")(c.gauge))(append6([div3([cls("hw-statement-say")])(map29(p([cls("hw-statement-line")]))(c.sentences))])(append6(region("hw-statement-detail")(c.detail))(append6(region("hw-statement-warn")(c.warnings))(region("hw-statement-report")(c.report))))));
   };
   var reading = function(r) {
     return span4([clss(append6(["hw-statement-reading"])((function() {
@@ -12725,7 +12863,7 @@
   };
 
   // output/Hawser.Message/index.js
-  var map29 = /* @__PURE__ */ map(functorEither);
+  var map30 = /* @__PURE__ */ map(functorEither);
   var mapFlipped3 = /* @__PURE__ */ mapFlipped(functorMaybe);
   var mapFlipped12 = /* @__PURE__ */ mapFlipped(functorEither);
   var append8 = /* @__PURE__ */ append(semigroupArray);
@@ -12749,7 +12887,7 @@
           wrong: v.wrong,
           toJson: v.toJson,
           fromJson: (function() {
-            var $68 = map29(f);
+            var $68 = map30(f);
             return function($69) {
               return $68(v.fromJson($69));
             };
@@ -12811,8 +12949,8 @@
                 },
                 extent: function(at4) {
                   return function(packet) {
-                    return bind8(v2.extent(at4)(packet))(function(next) {
-                      return v3.extent(next)(packet);
+                    return bind8(v2.extent(at4)(packet))(function(next2) {
+                      return v3.extent(next2)(packet);
                     });
                   };
                 },
@@ -12979,11 +13117,11 @@
                 extent: layout3.extent,
                 read: function(at4) {
                   return function(packet) {
-                    return bind17(note("wrong-length")(layout3.extent(at4)(packet)))(function(next) {
-                      return bind17(note(layout3.unreadable)(layout3.fromBytes(slice2(at4)(next)(packet))))(function(read6) {
+                    return bind17(note("wrong-length")(layout3.extent(at4)(packet)))(function(next2) {
+                      return bind17(note(layout3.unreadable)(layout3.fromBytes(slice2(at4)(next2)(packet))))(function(read6) {
                         return pure15({
                           value: read6,
-                          next
+                          next: next2
                         });
                       });
                     });
@@ -12998,7 +13136,7 @@
   };
 
   // output/Hawser.Value/index.js
-  var map30 = /* @__PURE__ */ map(functorArray);
+  var map31 = /* @__PURE__ */ map(functorArray);
   var fromFoldable7 = /* @__PURE__ */ fromFoldable5(foldableArray);
   var composeKleisli4 = /* @__PURE__ */ composeKleisli(bindMaybe);
   var traverse2 = /* @__PURE__ */ traverse(traversableArray)(applicativeMaybe);
@@ -13204,7 +13342,7 @@
     return {
       says: "array of " + v.says,
       toJson: (function() {
-        var $91 = map30(v.toJson);
+        var $91 = map31(v.toJson);
         return function($92) {
           return id3($91($92));
         };
@@ -13212,7 +13350,7 @@
       fromJson: composeKleisli4(toArray)(traverse2(v.fromJson)),
       check: findMap3(v.check),
       osc: Nothing.value,
-      wrong: append13([id3("x")])(map30(function($93) {
+      wrong: append13([id3("x")])(map31(function($93) {
         return id3(singleton5($93));
       })(take3(1)(v.wrong))),
       schema: id3(fromFoldable7([new Tuple("type", id3("array")), new Tuple("items", v.schema)]))
@@ -13220,13 +13358,13 @@
   };
 
   // output/Amphora.Api/index.js
-  var map31 = /* @__PURE__ */ map(functorShape);
+  var map32 = /* @__PURE__ */ map(functorShape);
   var apply4 = /* @__PURE__ */ apply(applyShape);
   var map113 = /* @__PURE__ */ map(functorRequest);
   var applySecond2 = /* @__PURE__ */ applySecond(applyRequest);
   var apply12 = /* @__PURE__ */ apply(applyRequest);
   var identity11 = /* @__PURE__ */ identity(categoryFn);
-  var problem = /* @__PURE__ */ recordOf("a problem")(/* @__PURE__ */ map31(function(v) {
+  var problem = /* @__PURE__ */ recordOf("a problem")(/* @__PURE__ */ map32(function(v) {
     return {
       error: v
     };
@@ -13234,7 +13372,7 @@
     return v.error;
   })(string)("what was wrong, for a person")));
   var moment = /* @__PURE__ */ named("time or null")(/* @__PURE__ */ nullable2(string));
-  var identified = /* @__PURE__ */ recordOf("the new label's identifier")(/* @__PURE__ */ map31(function(v) {
+  var identified = /* @__PURE__ */ recordOf("the new label's identifier")(/* @__PURE__ */ map32(function(v) {
     return {
       id: v
     };
@@ -13242,7 +13380,7 @@
     return v.id;
   })(string)("the label's identifier")));
   var hash2 = /* @__PURE__ */ named("hash")(string);
-  var label6 = /* @__PURE__ */ recordOf("label")(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ map31(function(v) {
+  var label6 = /* @__PURE__ */ recordOf("label")(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ map32(function(v) {
     return function(v1) {
       return function(v2) {
         return function(v3) {
@@ -13298,7 +13436,7 @@
       return v.hash;
     })("only labels of this content"))))(json(arrayOf(label6)))([]);
   })();
-  var labelInput = /* @__PURE__ */ recordOf("label to add")(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ map31(function(v) {
+  var labelInput = /* @__PURE__ */ recordOf("label to add")(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ map32(function(v) {
     return function(v1) {
       return function(v2) {
         return function(v3) {
@@ -13335,7 +13473,7 @@
   })(string)("a chord")))(/* @__PURE__ */ optional("tags")(function(v) {
     return v.tags;
   })(/* @__PURE__ */ arrayOf(string))("tags; none if left out")));
-  var moveBody = /* @__PURE__ */ recordOf("where to move the ref")(/* @__PURE__ */ apply4(/* @__PURE__ */ map31(function(v) {
+  var moveBody = /* @__PURE__ */ recordOf("where to move the ref")(/* @__PURE__ */ apply4(/* @__PURE__ */ map32(function(v) {
     return function(v1) {
       return {
         to: v,
@@ -13347,7 +13485,7 @@
   })(hash2)("the content it should point at")))(/* @__PURE__ */ optional("expected")(function(v) {
     return v.expected;
   })(hash2)("the content the writer believes it points at now; left out to create it")));
-  var ref2 = /* @__PURE__ */ recordOf("ref")(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ map31(function(v) {
+  var ref2 = /* @__PURE__ */ recordOf("ref")(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ map32(function(v) {
     return function(v1) {
       return function(v2) {
         return {
@@ -13364,7 +13502,7 @@
   })(hash2)("the content it points at")))(/* @__PURE__ */ field("movedAt")(function(v) {
     return v.movedAt;
   })(moment)("when it last moved")));
-  var stale = /* @__PURE__ */ recordOf("a stale move")(/* @__PURE__ */ apply4(/* @__PURE__ */ map31(function(v) {
+  var stale = /* @__PURE__ */ recordOf("a stale move")(/* @__PURE__ */ apply4(/* @__PURE__ */ map32(function(v) {
     return function(v1) {
       return {
         error: v,
@@ -13394,7 +13532,7 @@
       };
     })(moveBody)))(json(ref2))([failure(400)("the body does not say where to move the ref")(problem), failure(404)("no content has the hash to move to")(problem), failure(409)("the ref did not point where the writer expected")(stale)]);
   })();
-  var saved = /* @__PURE__ */ recordOf("saved")(/* @__PURE__ */ apply4(/* @__PURE__ */ map31(function(v) {
+  var saved = /* @__PURE__ */ recordOf("saved")(/* @__PURE__ */ apply4(/* @__PURE__ */ map32(function(v) {
     return function(v1) {
       return {
         hash: v,
@@ -13415,7 +13553,7 @@
       return v.name;
     })("the ref's name"))))(json(ref2))([failure(404)("there is no such ref")(problem)]);
   })();
-  var favorite = /* @__PURE__ */ recordOf("favourite")(/* @__PURE__ */ apply4(/* @__PURE__ */ map31(function(v) {
+  var favorite = /* @__PURE__ */ recordOf("favourite")(/* @__PURE__ */ apply4(/* @__PURE__ */ map32(function(v) {
     return function(v1) {
       return {
         contentHash: v,
@@ -13436,14 +13574,14 @@
       return v.collection;
     })("only this collection"))))(json(arrayOf(favorite)))([]);
   })();
-  var done = /* @__PURE__ */ recordOf('`{"ok": true}`')(/* @__PURE__ */ map31(function(v) {
+  var done = /* @__PURE__ */ recordOf('`{"ok": true}`')(/* @__PURE__ */ map32(function(v) {
     return {
       ok: v
     };
   })(/* @__PURE__ */ field("ok")(function(v) {
     return v.ok;
   })($$boolean)("true")));
-  var contentInput = /* @__PURE__ */ recordOf("content to save")(/* @__PURE__ */ apply4(/* @__PURE__ */ map31(function(v) {
+  var contentInput = /* @__PURE__ */ recordOf("content to save")(/* @__PURE__ */ apply4(/* @__PURE__ */ map32(function(v) {
     return function(v1) {
       return {
         kind: v,
@@ -13458,7 +13596,7 @@
   var putContent = /* @__PURE__ */ (function() {
     return endpoint("putContent")("Save content. The same payload twice is saved once.")(Post.value)(applySecond2(literal("content"))(body2(identity11)(contentInput)))(json(saved))([failure(400)("the body is not content to save")(problem)]);
   })();
-  var content3 = /* @__PURE__ */ recordOf("content")(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ map31(function(v) {
+  var content3 = /* @__PURE__ */ recordOf("content")(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ apply4(/* @__PURE__ */ map32(function(v) {
     return function(v1) {
       return function(v2) {
         return function(v3) {
@@ -13698,7 +13836,7 @@
   var sortWith2 = /* @__PURE__ */ sortWith(ordNumber);
   var mapFlipped4 = /* @__PURE__ */ mapFlipped(functorArray);
   var apply5 = /* @__PURE__ */ apply(applyShape);
-  var map32 = /* @__PURE__ */ map(functorShape);
+  var map33 = /* @__PURE__ */ map(functorShape);
   var voltsPerOctave = function(kept) {
     var sorted = sortWith2(function(v2) {
       return v2.volts;
@@ -13722,7 +13860,7 @@
       })
     };
   };
-  var point = /* @__PURE__ */ recordOf("one measured step")(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ map32(function(agreementCents) {
+  var point = /* @__PURE__ */ recordOf("one measured step")(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ map33(function(agreementCents) {
     return function(errCents) {
       return function(hz) {
         return function(octaveShift) {
@@ -13760,7 +13898,7 @@
     return v.volts;
   })(number)("the voltage applied")));
   var kind2 = "calibration-table";
-  var stored = /* @__PURE__ */ recordOf("a calibration table")(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ map32(function(baseNote) {
+  var stored = /* @__PURE__ */ recordOf("a calibration table")(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ apply5(/* @__PURE__ */ map33(function(baseNote) {
     return function(baseOffsetCents) {
       return function(bus) {
         return function(channel2) {
@@ -13778,7 +13916,7 @@
                                 return function(probe) {
                                   return function(refHzAt0V) {
                                     return function(resolutionCents) {
-                                      return function(role2) {
+                                      return function(role3) {
                                         return function(sampleRate) {
                                           return function(stimulus) {
                                             return function(usableHz) {
@@ -13800,7 +13938,7 @@
                                                 probe,
                                                 refHzAt0V,
                                                 resolutionCents,
-                                                role: role2,
+                                                role: role3,
                                                 sampleRate,
                                                 stimulus,
                                                 usableHz
@@ -14071,7 +14209,8 @@
   var texts = (values) => (values ?? []).map(text7);
   var noRun = {
     device: "",
-    out: 0,
+    out: "",
+    input: "",
     running: false,
     steps: [],
     finished: false,
@@ -14083,6 +14222,12 @@
     kept: "",
     said: ""
   };
+  var socket = (one3) => ({
+    channel: number2(one3.channel),
+    interface: text7(one3.interface),
+    number: number2(one3.number),
+    own: text7(one3.own)
+  });
   var nothing = (trouble) => ({
     ok: false,
     trouble,
@@ -14107,23 +14252,30 @@
         name: text7(device.name),
         inputs: number2(device.in),
         outputs: number2(device.out),
+        transport: text7(device.transport),
         engine: !!device.engine,
-        members: (device.members ?? []).map((member4) => ({
-          name: text7(member4.name),
-          inputs: number2(member4.in),
-          firstInput: number2(member4.firstIn),
-          outputs: number2(member4.out),
-          firstOutput: number2(member4.firstOut),
-          absent: !!member4.absent
+        interfaces: (device.interfaces ?? []).map((one3) => ({
+          name: text7(one3.name),
+          maker: text7(one3.maker),
+          transport: text7(one3.transport),
+          inputs: number2(one3.inputs),
+          outputs: number2(one3.outputs),
+          absent: !!one3.absent,
+          clock: !!one3.clock,
+          resampled: !!one3.resampled,
+          alone: !!one3.alone,
+          reported: number2(one3.reported)
         })),
+        outs: (device.outs ?? []).map(socket),
+        ins: (device.ins ?? []).map(socket),
         records: (device.records ?? []).map((kept) => ({
           hash: text7(kept.hash),
           measuredAt: text7(kept.measuredAt),
           residualSamples: number2(kept.residualSamples),
           residualMs: number2(kept.residualMs),
           slopeBuffers: number2(kept.slopeBuffers),
-          out: number2(kept.out),
-          heardOn: number2(kept.heardOn ?? -1),
+          out: text7(kept.out),
+          input: text7(kept.in),
           clients: texts(kept.clients),
           sameClients: !!kept.sameClients
         }))
@@ -14131,12 +14283,13 @@
       hasRun: !!d.run,
       run: !d.run ? noRun : {
         device: text7(d.run.device),
-        out: number2(d.run.out),
+        out: text7(d.run.out),
+        input: text7(d.run.in),
         running: !!d.run.running,
         steps: (d.run.steps ?? []).map((step5) => ({
           buffer: number2(step5.buffer),
           heard: !!step5.heard,
-          channel: number2(step5.channel ?? -1),
+          on: text7(step5.on),
           samples: number2(step5.samples),
           spreadMs: number2(step5.spreadMs),
           why: text7(step5.why)
@@ -14154,6 +14307,18 @@
   }).catch((error4) => nothing(text7(error4.message ?? error4)));
   var postImpl = (path) => (body3) => () => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: body3 }).then((answer) => answer.json()).then((d) => ({ ok: !!d.ok, error: text7(d.error) })).catch((error4) => ({ ok: false, error: text7(error4.message ?? error4) }));
 
+  // output/Data.Array.NonEmpty/index.js
+  var fromJust3 = /* @__PURE__ */ fromJust();
+  var toArray2 = function(v) {
+    return v;
+  };
+  var adaptMaybe = function(f) {
+    return function($126) {
+      return fromJust3(f(toArray2($126)));
+    };
+  };
+  var head3 = /* @__PURE__ */ adaptMaybe(head);
+
   // output/Quadrat.Latency/index.js
   var $runtime_lazy10 = function(name19, moduleName, init3) {
     var state4 = 0;
@@ -14167,19 +14332,21 @@
       return val;
     };
   };
+  var show7 = /* @__PURE__ */ show(showInt);
   var modify_4 = /* @__PURE__ */ modify_2(monadStateHalogenM);
   var bind18 = /* @__PURE__ */ bind(bindHalogenM);
   var discard7 = /* @__PURE__ */ discard(discardUnit)(bindHalogenM);
   var gets2 = /* @__PURE__ */ gets(monadStateHalogenM);
   var when6 = /* @__PURE__ */ when(applicativeHalogenM);
-  var show7 = /* @__PURE__ */ show(showString);
-  var show32 = /* @__PURE__ */ show(showInt);
-  var map33 = /* @__PURE__ */ map(functorArray);
-  var mapFlipped7 = /* @__PURE__ */ mapFlipped(functorArray);
-  var append14 = /* @__PURE__ */ append(semigroupArray);
-  var bind19 = /* @__PURE__ */ bind(bindMaybe);
+  var show32 = /* @__PURE__ */ show(showString);
   var value13 = /* @__PURE__ */ value12(isPropString);
+  var map34 = /* @__PURE__ */ map(functorArray);
+  var append14 = /* @__PURE__ */ append(semigroupArray);
+  var mapFlipped7 = /* @__PURE__ */ mapFlipped(functorArray);
   var eq13 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqInt));
+  var bind19 = /* @__PURE__ */ bind(bindMaybe);
+  var mapFlipped15 = /* @__PURE__ */ mapFlipped(functorMaybe);
+  var nub3 = /* @__PURE__ */ nub2(ordString);
   var Refresh = /* @__PURE__ */ (function() {
     function Refresh2() {
     }
@@ -14187,15 +14354,15 @@
     Refresh2.value = new Refresh2();
     return Refresh2;
   })();
-  var ChooseDevice = /* @__PURE__ */ (function() {
-    function ChooseDevice2(value0) {
+  var ChooseThrough = /* @__PURE__ */ (function() {
+    function ChooseThrough2(value0) {
       this.value0 = value0;
     }
     ;
-    ChooseDevice2.create = function(value0) {
-      return new ChooseDevice2(value0);
+    ChooseThrough2.create = function(value0) {
+      return new ChooseThrough2(value0);
     };
-    return ChooseDevice2;
+    return ChooseThrough2;
   })();
   var ChooseOut = /* @__PURE__ */ (function() {
     function ChooseOut2(value0) {
@@ -14206,6 +14373,16 @@
       return new ChooseOut2(value0);
     };
     return ChooseOut2;
+  })();
+  var ChooseIn = /* @__PURE__ */ (function() {
+    function ChooseIn2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    ChooseIn2.create = function(value0) {
+      return new ChooseIn2(value0);
+    };
+    return ChooseIn2;
   })();
   var Measure = /* @__PURE__ */ (function() {
     function Measure2() {
@@ -14236,13 +14413,70 @@
     return RestartLooper2;
   })();
   var whole2 = /* @__PURE__ */ toStringWith(/* @__PURE__ */ fixed2(0));
+  var socketOwn = function(isInput) {
+    return function(socket2) {
+      return socket2["interface"] + ((function() {
+        if (isInput) {
+          return " in ";
+        }
+        ;
+        return " out ";
+      })() + (show7(socket2.number) + (function() {
+        var $65 = trim(socket2.own) === "" || trim(socket2.own) === show7(socket2.number);
+        if ($65) {
+          return "";
+        }
+        ;
+        return " (" + (trim(socket2.own) + ")");
+      })()));
+    };
+  };
   var show22 = /* @__PURE__ */ toStringWith(/* @__PURE__ */ fixed2(2));
   var show13 = /* @__PURE__ */ toStringWith(/* @__PURE__ */ fixed2(1));
+  var role2 = function($$interface) {
+    if ($$interface.absent) {
+      return "not switched on";
+    }
+    ;
+    if ($$interface.alone) {
+      return "";
+    }
+    ;
+    if ($$interface.clock) {
+      return "the clock";
+    }
+    ;
+    if ($$interface.resampled) {
+      return "resampled to the clock";
+    }
+    ;
+    return "not resampled";
+  };
+  var kind3 = function(v) {
+    if (v === "usb") {
+      return "USB";
+    }
+    ;
+    if (v === "built-in") {
+      return "built in";
+    }
+    ;
+    if (v === "virtual") {
+      return "virtual";
+    }
+    ;
+    if (v === "aggregate") {
+      return "aggregate";
+    }
+    ;
+    return v;
+  };
   var initial = /* @__PURE__ */ (function() {
     return {
       seen: Nothing.value,
-      device: "",
+      through: "",
       out: Nothing.value,
+      input: Nothing.value,
       said: "",
       watching: false
     };
@@ -14251,51 +14485,51 @@
     var liftAff2 = liftAff(monadAffHalogenM(dictMonadAff));
     var change2 = function(f) {
       return modify_4(function(st) {
-        var $58 = {};
-        for (var $59 in st) {
-          if ({}.hasOwnProperty.call(st, $59)) {
-            $58[$59] = st[$59];
+        var $71 = {};
+        for (var $72 in st) {
+          if ({}.hasOwnProperty.call(st, $72)) {
+            $71[$72] = st[$72];
           }
           ;
         }
         ;
-        $58.calLatency = f(st.calLatency);
-        return $58;
+        $71.calLatency = f(st.calLatency);
+        return $71;
       });
     };
     var refresh = bind18(liftAff2(toAffE(seenImpl)))(function(seen) {
       return change2(function(st) {
-        var $62 = {};
-        for (var $63 in st) {
-          if ({}.hasOwnProperty.call(st, $63)) {
-            $62[$63] = st[$63];
+        var $75 = {};
+        for (var $76 in st) {
+          if ({}.hasOwnProperty.call(st, $76)) {
+            $75[$76] = st[$76];
           }
           ;
         }
         ;
-        $62.seen = new Just(seen);
-        $62.device = (function() {
-          var $61 = st.device === "" && seen.hasEngine;
-          if ($61) {
+        $75.seen = new Just(seen);
+        $75.through = (function() {
+          var $74 = st.through === "" && seen.hasEngine;
+          if ($74) {
             return seen.engine.device;
           }
           ;
-          return st.device;
+          return st.through;
         })();
-        return $62;
+        return $75;
       });
     });
     var watch = discard7(change2(function(v) {
-      var $65 = {};
-      for (var $66 in v) {
-        if ({}.hasOwnProperty.call(v, $66)) {
-          $65[$66] = v[$66];
+      var $78 = {};
+      for (var $79 in v) {
+        if ({}.hasOwnProperty.call(v, $79)) {
+          $78[$79] = v[$79];
         }
         ;
       }
       ;
-      $65.watching = true;
-      return $65;
+      $78.watching = true;
+      return $78;
     }))(function() {
       var $lazy_again = $runtime_lazy10("again", "Quadrat.Latency", function() {
         return discard7(liftAff2(delay(400)))(function() {
@@ -14305,24 +14539,24 @@
             }))(function(seen) {
               return when6(maybe(false)(function(latest2) {
                 return latest2.hasRun && latest2.run.running;
-              })(seen))($lazy_again(220));
+              })(seen))($lazy_again(268));
             });
           });
         });
       });
-      var again = $lazy_again(216);
+      var again = $lazy_again(264);
       return discard7(again)(function() {
         return change2(function(v) {
-          var $68 = {};
-          for (var $69 in v) {
-            if ({}.hasOwnProperty.call(v, $69)) {
-              $68[$69] = v[$69];
+          var $81 = {};
+          for (var $82 in v) {
+            if ({}.hasOwnProperty.call(v, $82)) {
+              $81[$82] = v[$82];
             }
             ;
           }
           ;
-          $68.watching = false;
-          return $68;
+          $81.watching = false;
+          return $81;
         });
       });
     });
@@ -14339,36 +14573,53 @@
         });
       }
       ;
-      if (v instanceof ChooseDevice) {
+      if (v instanceof ChooseThrough) {
         return change2(function(v1) {
-          var $72 = {};
-          for (var $73 in v1) {
-            if ({}.hasOwnProperty.call(v1, $73)) {
-              $72[$73] = v1[$73];
+          var $85 = {};
+          for (var $86 in v1) {
+            if ({}.hasOwnProperty.call(v1, $86)) {
+              $85[$86] = v1[$86];
             }
             ;
           }
           ;
-          $72.device = v.value0;
-          $72.out = Nothing.value;
-          $72.said = "";
-          return $72;
+          $85.through = v.value0;
+          $85.out = Nothing.value;
+          $85.input = Nothing.value;
+          $85.said = "";
+          return $85;
         });
       }
       ;
       if (v instanceof ChooseOut) {
         return change2(function(v1) {
-          var $76 = {};
-          for (var $77 in v1) {
-            if ({}.hasOwnProperty.call(v1, $77)) {
-              $76[$77] = v1[$77];
+          var $89 = {};
+          for (var $90 in v1) {
+            if ({}.hasOwnProperty.call(v1, $90)) {
+              $89[$90] = v1[$90];
             }
             ;
           }
           ;
-          $76.out = fromString2(v.value0);
-          $76.said = "";
-          return $76;
+          $89.out = fromString2(v.value0);
+          $89.said = "";
+          return $89;
+        });
+      }
+      ;
+      if (v instanceof ChooseIn) {
+        return change2(function(v1) {
+          var $93 = {};
+          for (var $94 in v1) {
+            if ({}.hasOwnProperty.call(v1, $94)) {
+              $93[$94] = v1[$94];
+            }
+            ;
+          }
+          ;
+          $93.input = fromString2(v.value0);
+          $93.said = "";
+          return $93;
         });
       }
       ;
@@ -14378,33 +14629,35 @@
         }))(function(st) {
           if (st.out instanceof Nothing) {
             return change2(function(v1) {
-              var $81 = {};
-              for (var $82 in v1) {
-                if ({}.hasOwnProperty.call(v1, $82)) {
-                  $81[$82] = v1[$82];
+              var $98 = {};
+              for (var $99 in v1) {
+                if ({}.hasOwnProperty.call(v1, $99)) {
+                  $98[$99] = v1[$99];
                 }
                 ;
               }
               ;
-              $81.said = "choose the output the cable is in";
-              return $81;
+              $98.said = "choose the output the cable is in";
+              return $98;
             });
           }
           ;
           if (st.out instanceof Just) {
-            return bind18(liftAff2(toAffE(postImpl("/api/latency/measure")('{"device":' + (show7(st.device) + (',"out":' + (show32(st.out.value0) + "}")))))))(function(answer) {
+            return bind18(liftAff2(toAffE(postImpl("/api/latency/measure")('{"device":' + (show32(st.through) + (',"out":' + (show7(st.out.value0) + (maybe("")(function(input3) {
+              return ',"in":' + show7(input3);
+            })(st.input) + "}"))))))))(function(answer) {
               if (answer.ok) {
                 return discard7(change2(function(v1) {
-                  var $85 = {};
-                  for (var $86 in v1) {
-                    if ({}.hasOwnProperty.call(v1, $86)) {
-                      $85[$86] = v1[$86];
+                  var $102 = {};
+                  for (var $103 in v1) {
+                    if ({}.hasOwnProperty.call(v1, $103)) {
+                      $102[$103] = v1[$103];
                     }
                     ;
                   }
                   ;
-                  $85.said = "";
-                  return $85;
+                  $102.said = "";
+                  return $102;
                 }))(function() {
                   return discard7(refresh)(function() {
                     return watch;
@@ -14413,21 +14666,21 @@
               }
               ;
               return change2(function(v1) {
-                var $88 = {};
-                for (var $89 in v1) {
-                  if ({}.hasOwnProperty.call(v1, $89)) {
-                    $88[$89] = v1[$89];
+                var $105 = {};
+                for (var $106 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $106)) {
+                    $105[$106] = v1[$106];
                   }
                   ;
                 }
                 ;
-                $88.said = answer.error;
-                return $88;
+                $105.said = answer.error;
+                return $105;
               });
             });
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Latency (line 174, column 5 - line 183, column 46): " + [st.out.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Latency (line 219, column 5 - line 231, column 46): " + [st.out.constructor.name]);
         });
       }
       ;
@@ -14440,22 +14693,22 @@
       if (v instanceof Keep) {
         return bind18(liftAff2(toAffE(postImpl("/api/latency/keep")("{}"))))(function(answer) {
           return discard7(change2(function(v1) {
-            var $93 = {};
-            for (var $94 in v1) {
-              if ({}.hasOwnProperty.call(v1, $94)) {
-                $93[$94] = v1[$94];
+            var $110 = {};
+            for (var $111 in v1) {
+              if ({}.hasOwnProperty.call(v1, $111)) {
+                $110[$111] = v1[$111];
               }
               ;
             }
             ;
-            $93.said = (function() {
+            $110.said = (function() {
               if (answer.ok) {
                 return "";
               }
               ;
               return answer.error;
             })();
-            return $93;
+            return $110;
           }))(function() {
             return refresh;
           });
@@ -14464,36 +14717,36 @@
       ;
       if (v instanceof RestartLooper) {
         return discard7(change2(function(v1) {
-          var $96 = {};
-          for (var $97 in v1) {
-            if ({}.hasOwnProperty.call(v1, $97)) {
-              $96[$97] = v1[$97];
+          var $113 = {};
+          for (var $114 in v1) {
+            if ({}.hasOwnProperty.call(v1, $114)) {
+              $113[$114] = v1[$114];
             }
             ;
           }
           ;
-          $96.said = "restarting the looper\u2026";
-          return $96;
+          $113.said = "restarting the looper\u2026";
+          return $113;
         }))(function() {
           return bind18(liftAff2(toAffE(postImpl("/api/latency/restart-looper")("{}"))))(function(answer) {
             return discard7(liftAff2(delay(1500)))(function() {
               return discard7(change2(function(v1) {
-                var $100 = {};
-                for (var $101 in v1) {
-                  if ({}.hasOwnProperty.call(v1, $101)) {
-                    $100[$101] = v1[$101];
+                var $117 = {};
+                for (var $118 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $118)) {
+                    $117[$118] = v1[$118];
                   }
                   ;
                 }
                 ;
-                $100.said = (function() {
+                $117.said = (function() {
                   if (answer.ok) {
                     return "";
                   }
                   ;
                   return answer.error;
                 })();
-                return $100;
+                return $117;
               }))(function() {
                 return refresh;
               });
@@ -14502,108 +14755,114 @@
         });
       }
       ;
-      throw new Error("Failed pattern match at Quadrat.Latency (line 162, column 10 - line 200, column 12): " + [v.constructor.name]);
+      throw new Error("Failed pattern match at Quadrat.Latency (line 204, column 10 - line 248, column 12): " + [v.constructor.name]);
     };
   };
-  var cls2 = function($137) {
-    return class_(ClassName($137));
-  };
-  var channelName = function(isInput) {
-    return function(device) {
-      return function(channel2) {
-        var number3 = channel2 + 1 | 0;
-        var owner = find2(function(member4) {
-          var first = (function() {
-            if (isInput) {
-              return member4.firstInput;
-            }
-            ;
-            return member4.firstOutput;
-          })();
-          var count = (function() {
-            if (isInput) {
-              return member4.inputs;
-            }
-            ;
-            return member4.outputs;
-          })();
-          return !member4.absent && (number3 >= first && number3 < (first + count | 0));
-        })(device.members);
-        if (owner instanceof Just) {
-          return trim(owner.value0.name) + (" " + show32((number3 - (function() {
-            if (isInput) {
-              return owner.value0.firstInput;
-            }
-            ;
-            return owner.value0.firstOutput;
-          })() | 0) + 1 | 0));
-        }
-        ;
-        if (owner instanceof Nothing) {
-          return show32(number3);
-        }
-        ;
-        throw new Error("Failed pattern match at Quadrat.Latency (line 254, column 5 - line 256, column 29): " + [owner.constructor.name]);
-      };
-    };
+  var cls2 = function($164) {
+    return class_(ClassName($164));
   };
   var view = function(wrap4) {
     return function(st) {
+      var throughOptions = function(seen) {
+        var option2 = function(device) {
+          return option([value13(device.name), selected2(device.name === st.through)])([text5(trim(device.name) + (function() {
+            if (device.engine) {
+              return " (what the looper opens)";
+            }
+            ;
+            var $121 = device.transport === "aggregate";
+            if ($121) {
+              return " (aggregate)";
+            }
+            ;
+            return "";
+          })())]);
+        };
+        var group4 = function(label11) {
+          return function(devices) {
+            var $122 = $$null2(devices);
+            if ($122) {
+              return [];
+            }
+            ;
+            return [optgroup([attr2("label")(label11)])(map34(option2)(devices))];
+          };
+        };
+        var able = filter2(function(device) {
+          return device.inputs > 0 && device.outputs > 0;
+        })(seen.devices);
+        return append14(group4("Hardware")(filter2(function(device) {
+          return device.transport !== "virtual";
+        })(able)))(group4("Virtual: no round trip to measure")(filter2(function(device) {
+          return device.transport === "virtual";
+        })(able)));
+      };
+      var socketOptions = function(isInput) {
+        return function(picked) {
+          return function(sockets) {
+            return mapFlipped7(groupBy2(function(one3) {
+              return function(other) {
+                return one3["interface"] === other["interface"];
+              };
+            })(sockets))(function(group4) {
+              return optgroup([attr2("label")(head3(group4)["interface"])])(mapFlipped7(toArray2(group4))(function(socket2) {
+                return option([value13(show7(socket2.channel)), selected2(eq13(picked)(new Just(socket2.channel)))])([text5(socketOwn(isInput)(socket2))]);
+              }));
+            });
+          };
+        };
+      };
       var running = function(seen) {
         return seen.hasRun && seen.run.running;
       };
       var progress2 = function(seen) {
-        var $108 = !seen.hasRun;
-        if ($108) {
+        var $123 = !seen.hasRun;
+        if ($123) {
           return text5("");
         }
         ;
-        var device = find2(function(candidate) {
-          return candidate.name === seen.run.device;
-        })(seen.devices);
-        var heardOn = function(channel2) {
-          return maybe(show32(channel2 + 1 | 0))(function(found) {
-            return channelName(true)(found)(channel2);
-          })(device);
-        };
-        var outName = maybe(show32(seen.run.out + 1 | 0))(function(found) {
-          return channelName(false)(found)(seen.run.out);
-        })(device);
-        return section([cls2("q-latency-run")])([h3([cls2("q-latency-heading")])([text5(trim(seen.run.device) + (", output " + (outName + (function() {
+        return section([cls2("q-latency-run")])([h3([cls2("q-latency-heading")])([text5(seen.run.out + ((function() {
+          var $124 = seen.run.input === "";
+          if ($124) {
+            return "";
+          }
+          ;
+          return " to " + seen.run.input;
+        })() + (", through " + (trim(seen.run.device) + (function() {
           if (seen.run.running) {
             return ": measuring\u2026";
           }
           ;
           return "";
-        })())))]), table([cls2("q-calibrate-steps")])([thead_([tr_(map33(function(heading) {
+        })()))))]), table([cls2("q-calibrate-steps")])([thead_([tr_(map34(function(heading) {
           return th_([text5(heading)]);
-        })(["buffer", "heard on input", "samples", "spread, ms"]))]), tbody_(mapFlipped7(seen.run.steps)(function(step5) {
+        })(["buffer", "heard on", "samples", "spread, ms"]))]), tbody_(mapFlipped7(seen.run.steps)(function(step5) {
           if (step5.heard) {
             return tr([cls2((function() {
-              var $111 = step5.spreadMs > 0.5;
-              if ($111) {
+              var $127 = step5.spreadMs > 0.5;
+              if ($127) {
                 return "is-suspect";
               }
               ;
               return "";
-            })())])([td_([text5(show32(step5.buffer))]), td_([text5(heardOn(step5.channel))]), td_([text5(show13(step5.samples))]), td_([text5(toStringWith(fixed2(3))(step5.spreadMs))])]);
+            })())])([td_([text5(show7(step5.buffer))]), td_([text5(step5.on)]), td_([text5(show13(step5.samples))]), td_([text5(toStringWith(fixed2(3))(step5.spreadMs))])]);
           }
           ;
-          return tr([cls2("is-suspect")])([td_([text5(show32(step5.buffer))]), td([colSpan2(3), cls2("q-latency-why")])([text5(step5.why)])]);
+          return tr([cls2("is-suspect")])([td_([text5(show7(step5.buffer))]), td([colSpan2(3), cls2("q-latency-why")])([text5(step5.why)])]);
         }))]), (function() {
-          var $112 = seen.run.error !== "";
-          if ($112) {
+          var $128 = seen.run.error !== "";
+          if ($128) {
             return p([cls2("q-calibrate-said")])([text5("No result: " + (seen.run.error + ". Is the cable in?"))]);
           }
           ;
-          var $113 = !seen.run.finished;
-          if ($113) {
+          var $129 = !seen.run.finished;
+          if ($129) {
             return text5("");
           }
           ;
           return div3([cls2("q-latency-result")])(append14([p([cls2("q-latency-figure")])([text5(whole2(seen.run.residualSamples)), span4([cls2("q-calibrate-cents")])([text5(" samples")])]), p_([text5(show22(seen.run.residualMs) + (" ms, with a slope of " + (show22(seen.run.slopeBuffers) + " buffers. Two buffers is the bookkeeping this measurement expects; the residual is what is left.")))])])((function() {
-            var $114 = seen.run.kept !== "";
-            if ($114) {
+            var $130 = seen.run.kept !== "";
+            if ($130) {
               return [p([cls2("q-calibrate-said")])([text5(seen.run.said)])];
             }
             ;
@@ -14618,17 +14877,28 @@
               })])([text5("Keep")])])];
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Latency (line 366, column 28 - line 371, column 28): " + [v.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Latency (line 459, column 28 - line 464, column 28): " + [v.constructor.name]);
           })()));
         })()]);
       };
+      var looperDevice = function(seen) {
+        return find2(function(v) {
+          return v.engine;
+        })(seen.devices);
+      };
+      var measured = function(seen) {
+        return maybe(false)(function(device) {
+          return !$$null2(device.records);
+        })(looperDevice(seen));
+      };
+      var newestFor = function(seen) {
+        return bind19(looperDevice(seen))(function(device) {
+          return head(device.records);
+        });
+      };
       var needsRestart = function(seen) {
         return seen.hasEngine && (function() {
-          var v = bind19(find2(function(v1) {
-            return v1.engine;
-          })(seen.devices))(function(device) {
-            return head(device.records);
-          });
+          var v = newestFor(seen);
           if (v instanceof Just) {
             return round2(v.value0.residualSamples) !== round2(seen.engine.samples);
           }
@@ -14637,36 +14907,45 @@
             return false;
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Latency (line 298, column 41 - line 300, column 21): " + [v.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Latency (line 356, column 41 - line 358, column 21): " + [v.constructor.name]);
         })();
-      };
-      var measured = function(seen) {
-        return maybe(false)(function(device) {
-          return !$$null2(device.records);
-        })(find2(function(v) {
-          return v.engine;
-        })(seen.devices));
       };
       var inForce = function(seen) {
         return section([cls2("q-latency-force")])((function() {
-          var $119 = !seen.hasEngine;
-          if ($119) {
+          var $135 = !seen.hasEngine;
+          if ($135) {
             return [p_([text5("The looper is not running, so no figure is in force.")])];
           }
           ;
           return append14([p([cls2("q-latency-figure")])([text5(whole2(seen.engine.samples)), span4([cls2("q-calibrate-cents")])([text5(" samples")])]), p_([text5("The looper has " + (seen.engine.device + (" open and is using " + (whole2(seen.engine.samples) + (" samples, from " + (seen.engine.from + ("." + (function() {
-            var $120 = measured(seen);
-            if ($120) {
+            var $136 = measured(seen);
+            if ($136) {
               return "";
             }
             ;
             return " This device has never been measured.";
           })())))))))])])(append14((function() {
-            var $121 = measured(seen);
-            if ($121) {
+            var $137 = needsRestart(seen);
+            if ($137) {
+              return [];
+            }
+            ;
+            return maybe([])(function(newest) {
+              return [p_([text5("That was measured from " + (newest.out + ((function() {
+                var $138 = newest.input === "";
+                if ($138) {
+                  return "";
+                }
+                ;
+                return " to " + newest.input;
+              })() + ".")))])];
+            })(newestFor(seen));
+          })())(append14((function() {
+            var $139 = measured(seen);
+            if ($139) {
               return [p([cls2((function() {
-                var $122 = needsRestart(seen);
-                if ($122) {
+                var $140 = needsRestart(seen);
+                if ($140) {
                   return "q-calibrate-said";
                 }
                 ;
@@ -14676,64 +14955,163 @@
             ;
             return [];
           })())((function() {
-            var $123 = needsRestart(seen);
-            if ($123) {
+            var $141 = needsRestart(seen);
+            if ($141) {
               return [button([cls2("q-pill q-calibrate-declare"), title2("the looper reads the figure when it starts; its loops are lost"), disabled10(running(seen)), onClick(function(v) {
                 return wrap4(RestartLooper.value);
               })])([text5("Restart the looper to take the record (its loops are lost)")])];
             }
             ;
             return [];
-          })()));
+          })())));
         })());
       };
       var chosen = function(seen) {
         return find2(function(device) {
-          return device.name === st.device;
+          return device.name === st.through;
         })(seen.devices);
       };
-      var measuring = function(seen) {
-        return section([cls2("q-calibrate-controls")])([p([cls2("q-latency-sentence")])([text5("Measure "), select3([cls2("q-slot"), disabled10(running(seen)), onValueChange(function($138) {
-          return wrap4(ChooseDevice.create($138));
-        })])(append14([option([value13(""), selected2(st.device === "")])([text5("\u2014")])])(mapFlipped7(filter2(function(device) {
-          return device.inputs > 0 && device.outputs > 0;
-        })(seen.devices))(function(device) {
-          return option([value13(device.name), selected2(device.name === st.device)])([text5(trim(device.name) + (function() {
-            if (device.engine) {
-              return " (the looper's)";
+      var clockName = function(seen) {
+        return maybe("the clock")(function($$interface) {
+          return $$interface.name + "\u2019s clock";
+        })(bind19(chosen(seen))(function(device) {
+          return find2(function(v) {
+            return v.clock;
+          })(device.interfaces);
+        }));
+      };
+      var endsResampled = function(seen) {
+        var v = chosen(seen);
+        if (v instanceof Nothing) {
+          return [];
+        }
+        ;
+        if (v instanceof Just) {
+          var at4 = function(sockets) {
+            return function(picked) {
+              return bind19(picked)(function(channel2) {
+                return mapFlipped15(find2(function(socket2) {
+                  return socket2.channel === channel2;
+                })(sockets))(function(v1) {
+                  return v1["interface"];
+                });
+              });
+            };
+          };
+          var ends = nub3(catMaybes2([at4(v.value0.outs)(st.out), at4(v.value0.ins)(st.input)]));
+          return filter2(function(name19) {
+            return maybe(false)(function(v1) {
+              return v1.resampled;
+            })(find2(function($$interface) {
+              return $$interface.name === name19;
+            })(v.value0.interfaces));
+          })(ends);
+        }
+        ;
+        throw new Error("Failed pattern match at Quadrat.Latency (line 418, column 24 - line 425, column 131): " + [v.constructor.name]);
+      };
+      var made = function(seen) {
+        var v = chosen(seen);
+        if (v instanceof Nothing) {
+          return text5("");
+        }
+        ;
+        if (v instanceof Just) {
+          var aggregate = v.value0.transport === "aggregate";
+          return section([cls2("q-latency-run")])([h3([cls2("q-latency-heading")])([text5((function() {
+            if (aggregate) {
+              return trim(v.value0.name) + " is made of";
+            }
+            ;
+            return "The interface";
+          })())]), table([cls2("q-calibrate-steps q-latency-interfaces")])([thead_([tr_(map34(function(heading) {
+            return th_([text5(heading)]);
+          })(append14(["interface", "maker", "kind"])(append14((function() {
+            if (aggregate) {
+              return ["clock"];
+            }
+            ;
+            return [];
+          })())(["in", "out", "claims, samples"]))))]), tbody_(mapFlipped7(v.value0.interfaces)(function($$interface) {
+            return tr([cls2((function() {
+              if ($$interface.absent) {
+                return "is-suspect";
+              }
+              ;
+              return "";
+            })())])(append14([td_([text5($$interface.name)]), td_([text5($$interface.maker)]), td_([text5(kind3($$interface.transport))])])(append14((function() {
+              if (aggregate) {
+                return [td_([text5(role2($$interface))])];
+              }
+              ;
+              return [];
+            })())([td([cls2("is-number")])([text5(show7($$interface.inputs))]), td([cls2("is-number")])([text5(show7($$interface.outputs))]), td([cls2("is-number")])([text5((function() {
+              var $149 = $$interface.inputs > 0 && ($$interface.outputs > 0 && $$interface.reported > 0);
+              if ($149) {
+                return whole2($$interface.reported);
+              }
+              ;
+              return "";
+            })())])])));
+          }))]), p([cls2("q-latency-check")])([text5("The last column is the round trip an interface reports for itself, opened alone. It is shown to compare with a measurement, and is not used." + (function() {
+            if (aggregate) {
+              return " An aggregate runs on one member\u2019s clock and resamples the others to follow it.";
             }
             ;
             return "";
-          })())]);
-        }))), text5(" from output "), select3([cls2("q-slot"), disabled10(running(seen)), onValueChange(function($139) {
-          return wrap4(ChooseOut.create($139));
-        })])(append14([option([value13(""), selected2(eq13(st.out)(Nothing.value))])([text5("\u2014")])])((function() {
-          var v = chosen(seen);
-          if (v instanceof Nothing) {
-            return [];
+          })())])]);
+        }
+        ;
+        throw new Error("Failed pattern match at Quadrat.Latency (line 470, column 15 - line 499, column 12): " + [v.constructor.name]);
+      };
+      var measuring = function(seen) {
+        return section([cls2("q-calibrate-controls")])([p([cls2("q-latency-sentence")])([text5("Measure from "), select3([cls2("q-slot"), disabled10(running(seen)), onValueChange(function($165) {
+          return wrap4(ChooseOut.create($165));
+        })])(append14([option([value13(""), selected2(eq13(st.out)(Nothing.value))])([text5("an output")])])(maybe([])(function(device) {
+          return socketOptions(false)(st.out)(device.outs);
+        })(chosen(seen)))), text5(" to "), select3([cls2("q-slot"), disabled10(running(seen)), onValueChange(function($166) {
+          return wrap4(ChooseIn.create($166));
+        })])(append14([option([value13(""), selected2(eq13(st.input)(Nothing.value))])([text5("whichever input hears it")])])(maybe([])(function(device) {
+          return socketOptions(true)(st.input)(device.ins);
+        })(chosen(seen)))), text5(".")]), p([cls2("q-latency-through")])([text5("Through "), select3([cls2("q-slot is-small"), disabled10(running(seen)), onValueChange(function($167) {
+          return wrap4(ChooseThrough.create($167));
+        })])(append14([option([value13(""), selected2(st.through === "")])([text5("\u2014")])])(throughOptions(seen))), text5((function() {
+          var $152 = maybe(false)(function(v) {
+            return v.engine;
+          })(chosen(seen));
+          if ($152) {
+            return ", so the figure is the one the looper needs.";
           }
           ;
-          if (v instanceof Just) {
-            return mapFlipped7(range2(0)(v.value0.outputs - 1 | 0))(function(channel2) {
-              return option([value13(show32(channel2)), selected2(eq13(st.out)(new Just(channel2)))])([text5(channelName(false)(v.value0)(channel2))]);
-            });
+          return ".";
+        })())]), p([cls2("q-latency-check")])([text5("Patch a cable between the two sockets. It clicks on the output for about half a minute.")]), (function() {
+          var v = endsResampled(seen);
+          if (v.length === 0) {
+            return text5("");
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Latency (line 315, column 22 - line 318, column 145): " + [v.constructor.name]);
-        })())), text5(".")]), p([cls2("q-latency-check")])([text5("Patch a cable from that output to any input of the same device. Every input is listened to, and the loudest is taken. It clicks on that output for about half a minute.")]), div3([cls2("q-calibrate-acts")])([(function() {
-          var $127 = running(seen);
-          if ($127) {
+          return p([cls2("q-latency-check")])([text5(joinWith(" and ")(v) + ((function() {
+            var $154 = length3(v) === 1;
+            if ($154) {
+              return " is";
+            }
+            ;
+            return " are";
+          })() + (" resampled to follow " + (clockName(seen) + ", which adds to the round trip. The figure is true of this path through this device, and of no other."))))]);
+        })(), div3([cls2("q-calibrate-acts")])([(function() {
+          var $155 = running(seen);
+          if ($155) {
             return button([cls2("q-pill"), onClick(function(v) {
               return wrap4(Stop.value);
             })])([text5("Stop")]);
           }
           ;
-          return button([cls2("q-pill"), disabled10(st.device === "" || eq13(st.out)(Nothing.value)), onClick(function(v) {
+          return button([cls2("q-pill"), disabled10(st.through === "" || eq13(st.out)(Nothing.value)), onClick(function(v) {
             return wrap4(Measure.value);
           })])([text5("Measure")]);
         })()]), (function() {
-          var $128 = st.said === "";
-          if ($128) {
+          var $156 = st.said === "";
+          if ($156) {
             return text5("");
           }
           ;
@@ -14747,23 +15125,16 @@
         }
         ;
         if (v instanceof Just) {
-          return section([cls2("q-latency-run")])([h3([cls2("q-latency-heading")])([text5("On record for " + trim(v.value0.name))]), (function() {
-            var $130 = $$null2(v.value0.records);
-            if ($130) {
+          return section([cls2("q-latency-run")])([h3([cls2("q-latency-heading")])([text5("On record through " + trim(v.value0.name))]), (function() {
+            var $158 = $$null2(v.value0.records);
+            if ($158) {
               return p([cls2("q-latency-check")])([text5("Never measured.")]);
             }
             ;
-            return table([cls2("q-calibrate-steps q-latency-records")])([thead_([tr_(map33(function(heading) {
+            return table([cls2("q-calibrate-steps q-latency-records")])([thead_([tr_(map34(function(heading) {
               return th_([text5(heading)]);
-            })(["measured", "samples", "ms", "output", "input", "programs running then"]))]), tbody_(mapFlipped7(v.value0.records)(function(kept) {
-              return tr_([td_([text5(replace("T")(" ")(take4(16)(kept.measuredAt)))]), td_([text5(whole2(kept.residualSamples))]), td_([text5(show22(kept.residualMs))]), td_([text5(channelName(false)(v.value0)(kept.out))]), td_([text5((function() {
-                var $131 = kept.heardOn < 0;
-                if ($131) {
-                  return "";
-                }
-                ;
-                return channelName(true)(v.value0)(kept.heardOn);
-              })())]), td([cls2("q-latency-why")])([text5(joinWith(", ")(kept.clients) + (function() {
+            })(["measured", "samples", "ms", "from", "to", "programs running then"]))]), tbody_(mapFlipped7(v.value0.records)(function(kept) {
+              return tr_([td_([text5(replace("T")(" ")(take4(16)(kept.measuredAt)))]), td_([text5(whole2(kept.residualSamples))]), td_([text5(show22(kept.residualMs))]), td_([text5(kept.out)]), td_([text5(kept.input)]), td([cls2("q-latency-why")])([text5(joinWith(", ")(kept.clients) + (function() {
                 if (kept.sameClients) {
                   return "";
                 }
@@ -14774,9 +15145,9 @@
           })(), p([cls2("q-latency-check")])([text5("Running now: " + (joinWith(", ")(seen.clientsNow) + "."))])]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Latency (line 375, column 18 - line 398, column 10): " + [v.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Latency (line 501, column 18 - line 524, column 10): " + [v.constructor.name]);
       };
-      var about2 = [div3([cls2("q-calibrate-about")])([p_([text5("The residual is the samples a sound takes to leave a device and come back, beyond what the buffers account for. The looper subtracts it when it places an overdub.")]), p_([text5("A record belongs to one device. The looper takes the record for the device it has open, when it starts.")]), p_([text5("The figure moves when another audio program opens the device, so each record lists the programs that were running. If they differ from the ones running now, measure again.")]), p_([text5("On a device made of several (an aggregate), measure with the output and the input the looper uses: the figure is for that path.")])])];
+      var about2 = [div3([cls2("q-calibrate-about")])([p_([text5("The residual is the samples a sound takes to leave one socket and come back on another, beyond what the buffers account for. The looper subtracts it when it places an overdub.")]), p_([text5("A measurement is of a path: two sockets, and the device they are reached through. The same sockets give a different figure through an aggregate than opened alone, because an aggregate resamples every interface but its clock.")]), p_([text5("So measure the sockets the looper plays and records on, through the device the looper opens. It takes the newest record for that device when it starts.")]), p_([text5("The figure also moves when another audio program opens the device, so each record lists the programs that were running. If they differ from the ones running now, measure again.")])])];
       if (st.seen instanceof Nothing) {
         return {
           main: [p([cls2("q-calibrate-said")])([text5("asking what audio devices are here\u2026")])],
@@ -14793,12 +15164,12 @@
       ;
       if (st.seen instanceof Just) {
         return {
-          main: [inForce(st.seen.value0), measuring(st.seen.value0), progress2(st.seen.value0), records(st.seen.value0)],
+          main: [inForce(st.seen.value0), measuring(st.seen.value0), progress2(st.seen.value0), made(st.seen.value0), records(st.seen.value0)],
           side: about2
         };
       }
       ;
-      throw new Error("Failed pattern match at Quadrat.Latency (line 260, column 16 - line 263, column 100): " + [st.seen.constructor.name]);
+      throw new Error("Failed pattern match at Quadrat.Latency (line 313, column 16 - line 316, column 111): " + [st.seen.constructor.name]);
     };
   };
 
@@ -14936,7 +15307,7 @@
   };
 
   // output/Quadrat.Schedule/index.js
-  var map34 = /* @__PURE__ */ map(functorArray);
+  var map35 = /* @__PURE__ */ map(functorArray);
   var sub3 = /* @__PURE__ */ sub(ringNumber);
   var sort2 = /* @__PURE__ */ sort(ordNumber);
   var div6 = /* @__PURE__ */ div(euclideanRingInt);
@@ -14951,7 +15322,7 @@
           }
           ;
           if (otherwise) {
-            var edges = map34(function(m) {
+            var edges = map35(function(m) {
               return m - lead;
             })(marks3);
             var gaps = zipWith2(sub3)(drop3(1)(edges))(edges);
@@ -14963,7 +15334,7 @@
               ;
               return 1;
             })();
-            var tail = (function() {
+            var tail2 = (function() {
               var $21 = lastGap > 0;
               if ($21) {
                 return lastGap;
@@ -14974,11 +15345,11 @@
             var ends = snoc2(drop3(1)(edges))((function() {
               var v = last2(edges);
               if (v instanceof Just) {
-                return v.value0 + tail;
+                return v.value0 + tail2;
               }
               ;
               if (v instanceof Nothing) {
-                return tail;
+                return tail2;
               }
               ;
               throw new Error("Failed pattern match at Quadrat.Schedule (line 125, column 19 - line 127, column 36): " + [v.constructor.name]);
@@ -15574,8 +15945,8 @@
   var sort3 = /* @__PURE__ */ sort(ordNumber);
   var identity12 = /* @__PURE__ */ identity(categoryFn);
   var minimum2 = /* @__PURE__ */ minimum(ordNumber)(foldableArray);
-  var map35 = /* @__PURE__ */ map(functorArray);
-  var mapFlipped15 = /* @__PURE__ */ mapFlipped(functorArray);
+  var map36 = /* @__PURE__ */ map(functorArray);
+  var mapFlipped16 = /* @__PURE__ */ mapFlipped(functorArray);
   var TooFewPoints = /* @__PURE__ */ (function() {
     function TooFewPoints2(value0) {
       this.value0 = value0;
@@ -15777,7 +16148,7 @@
     return {
       median,
       spreadCents: abs(centsBetween(at4(0))(at4(count - 1 | 0))),
-      agreementCents: fromMaybe(0)(minimum2(map35(function(reading2) {
+      agreementCents: fromMaybe(0)(minimum2(map36(function(reading2) {
         return abs(centsBetween(median)(reading2));
       })(others)))
     };
@@ -15806,7 +16177,7 @@
         }
         ;
         var scale = pow(2)(octaves);
-        var moved = mapFlipped15(table3.points)(function(point2) {
+        var moved = mapFlipped16(table3.points)(function(point2) {
           return {
             agreementCents: point2.agreementCents,
             errCents: point2.errCents,
@@ -15899,14 +16270,14 @@
   })(string)("the take of the same pitches through the table")));
   var read4 = /* @__PURE__ */ fromText(notes);
   var write4 = /* @__PURE__ */ toText(notes);
-  var kind3 = "calibration-notes";
+  var kind4 = "calibration-notes";
 
   // output/Quadrat.Calibrate/index.js
   var mapFlipped9 = /* @__PURE__ */ mapFlipped(functorMaybe);
   var bind20 = /* @__PURE__ */ bind(bindMaybe);
-  var mapFlipped16 = /* @__PURE__ */ mapFlipped(functorArray);
+  var mapFlipped17 = /* @__PURE__ */ mapFlipped(functorArray);
   var maximum2 = /* @__PURE__ */ maximum(ordNumber)(foldableArray);
-  var map36 = /* @__PURE__ */ map(functorArray);
+  var map37 = /* @__PURE__ */ map(functorArray);
   var bind111 = /* @__PURE__ */ bind(bindAff);
   var liftEffect8 = /* @__PURE__ */ liftEffect(monadEffectAff);
   var pure19 = /* @__PURE__ */ pure(applicativeAff);
@@ -15914,7 +16285,7 @@
   var bind22 = /* @__PURE__ */ bind(bindHalogenM);
   var get3 = /* @__PURE__ */ get(monadStateHalogenM);
   var map114 = /* @__PURE__ */ map(functorMaybe);
-  var $$void10 = /* @__PURE__ */ $$void(functorHalogenM);
+  var $$void11 = /* @__PURE__ */ $$void(functorHalogenM);
   var pure110 = /* @__PURE__ */ pure(applicativeHalogenM);
   var discard8 = /* @__PURE__ */ discard(discardUnit);
   var discard12 = /* @__PURE__ */ discard8(bindHalogenM);
@@ -15933,7 +16304,7 @@
   var unless2 = /* @__PURE__ */ unless(applicativeAff);
   var void1 = /* @__PURE__ */ $$void(functorAff);
   var map212 = /* @__PURE__ */ map(functorAff);
-  var map37 = /* @__PURE__ */ map(functorEither);
+  var map38 = /* @__PURE__ */ map(functorEither);
   var for_1 = /* @__PURE__ */ for_(applicativeAff)(foldableEither);
   var for_22 = /* @__PURE__ */ for_(applicativeHalogenM);
   var for_32 = /* @__PURE__ */ for_22(foldableEither);
@@ -16289,7 +16660,7 @@
           return [];
         }
         ;
-        return mapFlipped16(range2(0)(floor2((to - from2) / step5 + 1e-9)))(function(index4) {
+        return mapFlipped17(range2(0)(floor2((to - from2) / step5 + 1e-9)))(function(index4) {
           return round((from2 + toNumber(index4) * step5) * 1e6) / 1e6;
         });
       };
@@ -16305,7 +16676,7 @@
     return 0;
   };
   var points = function(run3) {
-    return mapFlipped16(run3.steps)(function(step5) {
+    return mapFlipped17(run3.steps)(function(step5) {
       return {
         volts: step5.volts,
         hz: round(step5.hz * 1e3) / 1e3,
@@ -16318,7 +16689,7 @@
     });
   };
   var worst = function(run3) {
-    return fromMaybe(0)(maximum2(map36(function($445) {
+    return fromMaybe(0)(maximum2(map37(function($445) {
       return abs(errorOf($445));
     })(filter2(function(v) {
       return v.reached;
@@ -16363,7 +16734,7 @@
             });
             var bus = busOf(st.calJack);
             var set = function(volts) {
-              return $$void10(liftAff2(attempt(toAffE(setCv({
+              return $$void11(liftAff2(attempt(toAffE(setCv({
                 set: [{
                   bus,
                   level: volts / 10
@@ -16435,7 +16806,7 @@
                                   $195.calBusy = "reading the pitches";
                                   return $195;
                                 }))(function() {
-                                  var regions = mapFlipped16(v)(function(step5) {
+                                  var regions = mapFlipped17(v)(function(step5) {
                                     return {
                                       start: step5.at + settleSecs,
                                       end: step5.at + how.holdMs / 1e3 - guardSecs
@@ -16604,7 +16975,7 @@
           ;
           throw new Error("Failed pattern match at Quadrat.Calibrate (line 918, column 11 - line 932, column 10): " + [v.constructor.name]);
         })();
-        var tabs2 = nav([cls4("q-calibrate-tabs")])(mapFlipped16([{
+        var tabs2 = nav([cls4("q-calibrate-tabs")])(mapFlipped17([{
           tab: Oscillators.value,
           label: "Oscillators",
           why: "how an oscillator tracks, and the table that corrects it"
@@ -16630,7 +17001,7 @@
           }
           ;
           if (st.calBefore instanceof Just) {
-            return table([cls4("q-calibrate-steps")])([thead_([tr_(map36(function(heading) {
+            return table([cls4("q-calibrate-steps")])([thead_([tr_(map37(function(heading) {
               return th_([text8(heading)]);
             })(["V", "Hz", "cents off", "readings", "agreement", "after: cents off"]))]), tbody_(mapWithIndex2(function(index4) {
               return function(step5) {
@@ -16666,7 +17037,7 @@
         var sourceChoice = select3([cls4("q-slot"), onValueChange(function($447) {
           return wrap4(SetSource.create($447));
         })])(append15([option([value14(""), selected2(st.calSource === "")])([text8("\u2014")])])(maybe([])(function(rig) {
-          return mapFlipped16(filter2(function(v) {
+          return mapFlipped17(filter2(function(v) {
             return v.available;
           })(rig.sources))(function(source2) {
             return option([value14(source2.name), selected2(source2.name === st.calSource)])([text8(source2.name + (": " + source2.from))]);
@@ -16709,7 +17080,7 @@
           return wrap4(Pick.create($448));
         })])(append15([option([value14(""), selected2(!any2(function(kept) {
           return kept.label === st.calLabel;
-        })(st.calPaths))])([text8("a new path")])])(mapFlipped16(st.calPaths)(function(kept) {
+        })(st.calPaths))])([text8("a new path")])])(mapFlipped17(st.calPaths)(function(kept) {
           return option([value14(kept.label), selected2(kept.label === st.calLabel)])([text8(kept.label + maybe("")(function(named2) {
             return " (" + (named2 + ")");
           })(kept.module))]);
@@ -16755,7 +17126,7 @@
             var svg2 = function(name19) {
               return function(attributes) {
                 return function(children2) {
-                  return elementNS("http://www.w3.org/2000/svg")(name19)(map36(function(pair) {
+                  return elementNS("http://www.w3.org/2000/svg")(name19)(map37(function(pair) {
                     return attr2(pair.name)(pair.value);
                   })(attributes))(children2);
                 };
@@ -16764,11 +17135,11 @@
             var shown = asked2(st)(st.calBefore.value0);
             var runs = append15([shown])(maybe([])(singleton5)(st.calAfter));
             var errors = concatMap(function(run3) {
-              return map36(errorOf)(filter2(function(v) {
+              return map37(errorOf)(filter2(function(v) {
                 return v.reached;
               })(run3.steps));
             })(runs);
-            var reach = max9(5)(fromMaybe(5)(maximum2(map36(abs)(errors))));
+            var reach = max9(5)(fromMaybe(5)(maximum2(map37(abs)(errors))));
             var y = function(cents) {
               return 110 - 95 * cents / reach;
             };
@@ -16807,7 +17178,7 @@
         var choice = function(current) {
           return function(options2) {
             return function(pick) {
-              return select3([cls4("q-slot"), onValueChange(pick)])(mapFlipped16(options2)(function(option2) {
+              return select3([cls4("q-slot"), onValueChange(pick)])(mapFlipped17(options2)(function(option2) {
                 return option([value14(option2), selected2(option2 === current)])([text8((function() {
                   var $228 = option2 === "";
                   if ($228) {
@@ -16825,7 +17196,7 @@
           gauge: defaultStatement.gauge,
           report: defaultStatement.report,
           class_: "q-say is-calibrate",
-          sentences: [[text8("Sweep jack "), choice(show10(st.calJack))(map36(show10)(range2(1)(8)))(function(chosen) {
+          sentences: [[text8("Sweep jack "), choice(show10(st.calJack))(map37(show10)(range2(1)(8)))(function(chosen) {
             return wrap4(new SetJack(fromMaybe(1)(fromString2(chosen))));
           }), text8(" from "), number3(st.calFrom)(SetFrom.create), text8(" V to "), number3(st.calTo)(SetTo.create), text8(" V in steps of "), number3(st.calStep)(SetStep.create), text8(" V, heard on "), sourceChoice, text8(".")], [text8("That is " + (show10(length3(grid(st.calFrom)(st.calTo)(st.calStep))) + (" steps and one more at each end, " + (show23(holdMs / 1e3) + (" s each, each read " + (show10(readings) + (" times." + maybe("")(function(midi) {
             return " " + (show23(st.calFrom) + (" V is " + (noteName(midi) + ".")));
@@ -16853,7 +17224,7 @@
         };
         var controls3 = section([cls4("q-calibrate-controls")])([div3([cls4("q-calibrate-names")])([pathChoice, field2("Signal path")(st.calLabel)(SetLabel.create)("what realisers look it up by, e.g. plaits-es9-jack1"), label4([cls4("q-field")])([span4([cls4("q-field-name")])([text8("Module")]), input2([cls4("q-field-input"), value14(st.calModule), placeholder3("choose from what you own, or type one that is not listed"), attr2("list")("q-calibrate-modules"), onValueInput(function($451) {
           return wrap4(SetModule.create($451));
-        })]), datalist([id2("q-calibrate-modules")])(mapFlipped16(st.calModules)(function(owned) {
+        })]), datalist([id2("q-calibrate-modules")])(mapFlipped17(st.calModules)(function(owned) {
           return option([value14(said(owned))])([]);
         }))]), field2("Where")(st.calWhere)(SetWhere.create)("which case, which row"), field2("Coarse setting")(st.calCoarse)(SetCoarse.create)("the front panel as it stands: a table is true only for this"), field2("Notes")(st.calComment)(SetComment.create)("anything worth knowing later")]), div3([cls4("q-calibrate-acts")])([button3("Find the input")("nudge the jack by a volt and see which input's pitch moves by an octave")(true)(FindInput.value), (function() {
           if (st.calTuning) {
@@ -16969,7 +17340,7 @@
                           return pure19(new Right(unit));
                         }
                         ;
-                        return map212(map37($$const(unit)))(ask3(addFavorite)({
+                        return map212(map38($$const(unit)))(ask3(addFavorite)({
                           contentHash: v2.value0.hash,
                           collection
                         }));
@@ -16995,7 +17366,7 @@
                           });
                           var refName = refFor(table3.label);
                           return bind111(ask3(putContent)({
-                            kind: kind3,
+                            kind: kind4,
                             payload: written
                           }))(function(noted) {
                             return bind111(ask3(getRef2)({
@@ -17083,7 +17454,7 @@
     return function(run3) {
       return {
         take: run3.take,
-        steps: mapFlipped16(run3.steps)(function(step5) {
+        steps: mapFlipped17(run3.steps)(function(step5) {
           return {
             agreementCents: step5.agreementCents,
             at: step5.at,
@@ -17477,7 +17848,7 @@
           }
           ;
           if (v1 instanceof Just) {
-            return discard12($$void10(liftAff2(attempt(toAffE(setCv({
+            return discard12($$void11(liftAff2(attempt(toAffE(setCv({
               set: [{
                 bus: busOf(st.calJack),
                 level: st.calFrom / 10
@@ -17490,7 +17861,7 @@
                     return v2.monitor;
                   })($457);
                 })(st.looper);
-                return discard12(when7(monitored)($$void10(liftEffect12(verb(new Monitor(true))))))(function() {
+                return discard12(when7(monitored)($$void11(liftEffect12(verb(new Monitor(true))))))(function() {
                   return modify_5(function(v2) {
                     var $332 = {};
                     for (var $333 in v2) {
@@ -17518,8 +17889,8 @@
       if (v instanceof StopTuning) {
         return bind22(get3)(function(st) {
           return bind22(liftEffect12(verb(new Tune(0))))(function() {
-            return discard12(when7(st.calMonitored)($$void10(liftEffect12(verb(new Monitor(false))))))(function() {
-              return discard12($$void10(liftAff2(attempt(toAffE(setCv({
+            return discard12(when7(st.calMonitored)($$void11(liftEffect12(verb(new Monitor(false))))))(function() {
+              return discard12($$void11(liftAff2(attempt(toAffE(setCv({
                 set: [{
                   bus: busOf(st.calJack),
                   level: 0
@@ -17579,7 +17950,7 @@
           })(st.looper);
           var bus = busOf(st.calJack);
           var set = function(volts) {
-            return $$void10(liftAff2(attempt(toAffE(setCv({
+            return $$void11(liftAff2(attempt(toAffE(setCv({
               set: [{
                 bus,
                 level: volts / 10
@@ -17744,7 +18115,7 @@
                   }
                   ;
                   if (result instanceof Right) {
-                    return patchVerdict(high2 - st.calFrom)(map36(function(v2) {
+                    return patchVerdict(high2 - st.calFrom)(map37(function(v2) {
                       return v2.hz;
                     })(result.value0.steps));
                   }
@@ -17827,7 +18198,7 @@
             $377.calKept = "";
             return $377;
           }))(function() {
-            return bind22(record1("calibrate-before")(sweeping)(mapFlipped16(voltages)(function(volts) {
+            return bind22(record1("calibrate-before")(sweeping)(mapFlipped17(voltages)(function(volts) {
               return {
                 volts,
                 target: 0,
@@ -17890,7 +18261,7 @@
                         return "swept " + (show10(length3(before.steps)) + (" steps, one wider at each end than asked, from " + (noteAt(asked2(st)(before)) + ". Now play it back through the table to see what is left.")));
                       }
                       ;
-                      return "this sweep would not be kept: " + joinWith("; ")(map36(problemText)(v3));
+                      return "this sweep would not be kept: " + joinWith("; ")(map37(problemText)(v3));
                     })();
                     return $391;
                   });
@@ -17936,7 +18307,7 @@
                 $399.calHeard = 0;
                 return $399;
               })())(now)(st.calBefore.value0));
-              var wanted = mapFlipped16(asked2(st)(st.calBefore.value0).steps)(function(step5) {
+              var wanted = mapFlipped17(asked2(st)(st.calBefore.value0).steps)(function(step5) {
                 return {
                   volts: realise(table3)(step5.target),
                   target: step5.target,
@@ -18066,7 +18437,7 @@
                     ;
                   }
                   ;
-                  $426.calSaid = "not kept: " + joinWith("; ")(map36(problemText)(v1));
+                  $426.calSaid = "not kept: " + joinWith("; ")(map37(problemText)(v1));
                   return $426;
                 });
               }
@@ -18139,7 +18510,7 @@
             ;
             return st.calBefore;
           })())(function(run3) {
-            return liftEffect12(playImpl(run3.take)(mapFlipped16(run3.steps)(function(step5) {
+            return liftEffect12(playImpl(run3.take)(mapFlipped17(run3.steps)(function(step5) {
               return {
                 at: step5.at + settleSecs,
                 hz: step5.target,
@@ -18258,7 +18629,7 @@
   var bind21 = /* @__PURE__ */ bind(bindAff);
   var pure20 = /* @__PURE__ */ pure(applicativeAff);
   var throwError3 = /* @__PURE__ */ throwError(monadThrowAff);
-  var map38 = /* @__PURE__ */ map(functorAff);
+  var map39 = /* @__PURE__ */ map(functorAff);
   var parTraverse3 = /* @__PURE__ */ parTraverse(parallelAff)(applicativeParAff)(traversableArray);
   var bind112 = /* @__PURE__ */ bind(bindMaybe);
   var fetchDeclared = /* @__PURE__ */ bind21(/* @__PURE__ */ liftEffect(monadEffectAff)(storeBase2))(function(base3) {
@@ -18283,7 +18654,7 @@
     return bind21(ask4(listFavorites)({
       collection: new Just("triggerfish-clips")
     }))(function(favourites) {
-      return map38(catMaybes2)(parTraverse3(function(v) {
+      return map39(catMaybes2)(parTraverse3(function(v) {
         return bind21(ask4(getContent)({
           hash: v.contentHash
         }))(function(content4) {
@@ -18831,7 +19202,7 @@
   }).then(j).then((d) => ({ ok: !!d.ok, output: String(d.output ?? "") })).catch((e) => ({ ok: false, output: String(e.message ?? e) }));
 
   // output/Quadrat.JamView/index.js
-  var map39 = /* @__PURE__ */ map(functorMaybe);
+  var map40 = /* @__PURE__ */ map(functorMaybe);
   var show16 = /* @__PURE__ */ show(showNumber);
   var show17 = /* @__PURE__ */ show(showInt);
   var append17 = /* @__PURE__ */ append(semigroupArray);
@@ -18886,7 +19257,7 @@
         ;
         throw new Error("Failed pattern match at Quadrat.JamView (line 110, column 3 - line 112, column 35): " + [s.constructor.name]);
       };
-      return map39(function(v) {
+      return map40(function(v) {
         return v + 1 | 0;
       })(findIndex2(wanted)(rig.sources));
     };
@@ -18931,7 +19302,7 @@
     ;
     var v2 = stripPrefix("bars:")(v);
     if (v2 instanceof Just) {
-      return map39(ForBars.create)(fromString2(v2.value0));
+      return map40(ForBars.create)(fromString2(v2.value0));
     }
     ;
     if (v2 instanceof Nothing) {
@@ -19143,7 +19514,7 @@
   };
 
   // output/Data.Looper.Duty/index.js
-  var map40 = /* @__PURE__ */ map(functorMaybe);
+  var map41 = /* @__PURE__ */ map(functorMaybe);
   var show18 = /* @__PURE__ */ show(showInt);
   var Focused = /* @__PURE__ */ (function() {
     function Focused2() {
@@ -20247,7 +20618,7 @@
   };
   var rungWord = function(rungs) {
     return function(v) {
-      return map40(function(v1) {
+      return map41(function(v1) {
         return v1.word;
       })(find2(function(r) {
         return onRung(r.value)(v);
@@ -21101,7 +21472,7 @@
   var bind24 = /* @__PURE__ */ bind(bindMaybe);
   var div7 = /* @__PURE__ */ div(euclideanRingInt);
   var mod7 = /* @__PURE__ */ mod(euclideanRingInt);
-  var map41 = /* @__PURE__ */ map(functorArray);
+  var map42 = /* @__PURE__ */ map(functorArray);
   var append18 = /* @__PURE__ */ append(semigroupArray);
   var Tap = /* @__PURE__ */ (function() {
     function Tap2() {
@@ -21316,7 +21687,7 @@
     };
   };
   var own = function(v) {
-    return map41(function(n) {
+    return map42(function(n) {
       return alsoDouble(Undo2.value)(only(new SelectLoop(n)));
     })(switchLoops);
   };
@@ -21352,7 +21723,7 @@
   var show20 = /* @__PURE__ */ show(showInt);
   var elem6 = /* @__PURE__ */ elem2(eqInt);
   var append19 = /* @__PURE__ */ append(semigroupArray);
-  var map42 = /* @__PURE__ */ map(functorArray);
+  var map43 = /* @__PURE__ */ map(functorArray);
   var Command = /* @__PURE__ */ (function() {
     function Command2(value0) {
       this.value0 = value0;
@@ -21682,9 +22053,9 @@
         }
         ;
         if (v instanceof StopAll) {
-          return append19(map42(function(n) {
+          return append19(map43(function(n) {
             return new Command(cmd(n)(Record.value));
-          })(writing(rig)))(map42(function(n) {
+          })(writing(rig)))(map43(function(n) {
             return new Command(cmd(n)(new Sounding(false)));
           })(sounding(rig)));
         }
@@ -21744,7 +22115,7 @@
             }
             ;
             if (otherwise) {
-              return map42(function(j2) {
+              return map43(function(j2) {
                 return new Command(cmd(i2)(new LayerOn(j2, j2 === v.value0)));
               })(range2(1)(v1.value0.layers));
             }
@@ -21837,24 +22208,24 @@
         }
         ;
         if (v instanceof StepChance) {
-          var next = stepChance(maybe(1)(function(v12) {
+          var next2 = stepChance(maybe(1)(function(v12) {
             return v12.chance;
           })(loopAt(rig)(i2)));
-          return append19(perform(rig)(subject)(new Chance2(next)))([new Handled("loop " + (show20(i2 + 1 | 0) + (" plays " + chanceWord(next))))]);
+          return append19(perform(rig)(subject)(new Chance2(next2)))([new Handled("loop " + (show20(i2 + 1 | 0) + (" plays " + chanceWord(next2))))]);
         }
         ;
         if (v instanceof StepFade) {
-          var next = stepFade(maybe(0)(function(v12) {
+          var next2 = stepFade(maybe(0)(function(v12) {
             return v12.fadeMs;
           })(loopAt(rig)(i2)));
-          return append19(perform(rig)(subject)(new Fade2(next)))([new Handled("loop " + (show20(i2 + 1 | 0) + (" wraps " + fadeWord(next))))]);
+          return append19(perform(rig)(subject)(new Fade2(next2)))([new Handled("loop " + (show20(i2 + 1 | 0) + (" wraps " + fadeWord(next2))))]);
         }
         ;
         if (v instanceof StepDecay) {
-          var next = stepDecay(maybe(0)(function(v12) {
+          var next2 = stepDecay(maybe(0)(function(v12) {
             return v12.decayDb;
           })(loopAt(rig)(i2)));
-          return append19(perform(rig)(subject)(new Decay2(next)))([new Handled("loop " + (show20(i2 + 1 | 0) + (" decays " + decayWord(next))))]);
+          return append19(perform(rig)(subject)(new Decay2(next2)))([new Handled("loop " + (show20(i2 + 1 | 0) + (" decays " + decayWord(next2))))]);
         }
         ;
         if (v instanceof ClaimPast2) {
@@ -21878,7 +22249,7 @@
         }
         ;
         if (v instanceof ClearAll) {
-          return map42(function(n) {
+          return map43(function(n) {
             return new Command(cmd(n)(Clear.value));
           })(range2(0)(length3(rig.loops) - 1 | 0));
         }
@@ -22275,7 +22646,7 @@
   };
 
   // output/Data.Looper.Press/index.js
-  var map43 = /* @__PURE__ */ map(functorArray);
+  var map44 = /* @__PURE__ */ map(functorArray);
   var rigFrom = function(snap) {
     return function(focus3) {
       return {
@@ -22299,7 +22670,7 @@
           return v.launchQ;
         })(snap),
         sources: maybe([])((function() {
-          var $15 = map43(function(v) {
+          var $15 = map44(function(v) {
             return v.name;
           });
           return function($16) {
@@ -22479,19 +22850,19 @@
         ws.send(JSON.stringify({ t: "send", port: id4, data: Array.from(data), delayMs }));
       }
     });
-    const update2 = (map60, listed, make) => {
+    const update2 = (map61, listed, make) => {
       const ids = new Set(listed.map((p2) => p2.id));
-      for (const [id4, port3] of Array.from(map60.entries())) {
+      for (const [id4, port3] of Array.from(map61.entries())) {
         if (!ids.has(id4)) {
-          map60.delete(id4);
+          map61.delete(id4);
           port3.state = "disconnected";
           fire(port3);
         }
       }
       for (const p2 of listed) {
-        if (!map60.has(p2.id)) {
+        if (!map61.has(p2.id)) {
           const port3 = make(p2.id, p2.name);
-          map60.set(p2.id, port3);
+          map61.set(p2.id, port3);
           fire(port3);
         }
       }
@@ -22545,10 +22916,10 @@
           console.error("Helm hub: " + m.text);
         }
       };
-      const socket = ws;
+      const socket2 = ws;
       let ended2 = false;
       const lost = () => {
-        if (ended2 || socket !== ws) return;
+        if (ended2 || socket2 !== ws) return;
         ended2 = true;
         dropAll();
         if (!failed) setTimeout(connect3, 1e3);
@@ -22579,7 +22950,7 @@
   var onSentImpl = (access2, k) => listen2(access2 && access2.onSent, (port3, data) => k(port3)(data)());
 
   // output/Helm.WebMIDI/index.js
-  var map44 = /* @__PURE__ */ map(functorEffect);
+  var map45 = /* @__PURE__ */ map(functorEffect);
   var Exactly = /* @__PURE__ */ (function() {
     function Exactly2(value0) {
       this.value0 = value0;
@@ -22640,7 +23011,7 @@
   };
   var findOutput = function(access2) {
     return function(m) {
-      return map44(toMaybe)(function() {
+      return map45(toMaybe)(function() {
         return findOutputImpl(access2, matchRecord(m));
       });
     };
@@ -22663,7 +23034,7 @@
   };
 
   // output/Data.Looper.Twister/index.js
-  var map45 = /* @__PURE__ */ map(functorMaybe);
+  var map46 = /* @__PURE__ */ map(functorMaybe);
   var negate2 = /* @__PURE__ */ negate(ringNumber);
   var clamp5 = /* @__PURE__ */ clamp(ordInt);
   var append11 = /* @__PURE__ */ append(semigroupArray);
@@ -23075,7 +23446,7 @@
     throw new Error("Failed pattern match at Data.Looper.Twister (line 422, column 10 - line 429, column 22): " + [v.constructor.name]);
   };
   var swatchNamed = function(n) {
-    return map45(swatch)(find2(function(t) {
+    return map46(swatch)(find2(function(t) {
       return toneName(t) === n;
     })(tones));
   };
@@ -23412,7 +23783,7 @@
     };
     var entry = function(ph) {
       var st = probe(ph);
-      return map45(function(t) {
+      return map46(function(t) {
         return {
           phase: phaseName(ph),
           tone: toneName(t)
@@ -24045,9 +24416,9 @@
               return new Just("take it in hand");
             }
             ;
-            return map45(dutyName)(c.press);
+            return map46(dutyName)(c.press);
           })(),
-          turn: map45(function(p2) {
+          turn: map46(function(p2) {
             return paramLabel(p2) + (" \u2014 " + paramRange(p2));
           })(c.turn),
           shows: new Just("colour is what it is doing; the ring is the value under your hand"),
@@ -24068,7 +24439,7 @@
                   ;
                   return paramLabel(c.turn.value0);
                 })(),
-                press: map45(function(d) {
+                press: map46(function(d) {
                   return (function() {
                     if (c.home) {
                       return "back to ";
@@ -24278,7 +24649,7 @@
   var max13 = /* @__PURE__ */ max(ordInt);
   var div13 = /* @__PURE__ */ div(euclideanRingInt);
   var mod9 = /* @__PURE__ */ mod(euclideanRingInt);
-  var map46 = /* @__PURE__ */ map(functorArray);
+  var map47 = /* @__PURE__ */ map(functorArray);
   var append20 = /* @__PURE__ */ append(semigroupArray);
   var show27 = /* @__PURE__ */ show(showNumber);
   var show110 = /* @__PURE__ */ show(showInt);
@@ -24332,7 +24703,7 @@
         var arena = function(c) {
           return start4 + mod9(div13(c * span6 | 0)(n) + st.rot | 0)(span6) | 0;
         };
-        return map46(function($32) {
+        return map47(function($32) {
           return bucket(arena($32));
         })(range2(0)(n - 1 | 0));
       }
@@ -24541,7 +24912,7 @@
               ;
               return "";
             })())))));
-            var head3 = (function() {
+            var head4 = (function() {
               if (v.layer instanceof Just && windowed) {
                 return winI + mod10(lp.pos)(max14(1)(winO - winI | 0)) | 0;
               }
@@ -24583,7 +24954,7 @@
               picFrom: -n | 0,
               picTo: len + n | 0,
               showStart: false,
-              head: head3,
+              head: head4,
               drag: new Just({
                 loop: v.focus,
                 layer: v.layer,
@@ -24772,14 +25143,14 @@
   };
 
   // output/Itajara.Surface.Looper.Board/index.js
-  var map47 = /* @__PURE__ */ map(functorArray);
+  var map48 = /* @__PURE__ */ map(functorArray);
   var notEq4 = /* @__PURE__ */ notEq(eqDuty);
   var show29 = /* @__PURE__ */ show(showInt);
   var append111 = /* @__PURE__ */ append(semigroupArray);
   var header2 = function(name19) {
     return div3([class_("board-sim-head")])([span4([class_("board-sim-name")])([text5(name19)]), span4([class_("board-sim-hint")])([text5("clicking sends what the MC6 sends")])]);
   };
-  var fs3xBoxes = /* @__PURE__ */ map47(/* @__PURE__ */ map47(function(v) {
+  var fs3xBoxes = /* @__PURE__ */ map48(/* @__PURE__ */ map48(function(v) {
     return v + mc6OwnSwitches | 0;
   }))([[0, 1, 2], [3, 4, 5]]);
   var extra = function(press) {
@@ -24822,7 +25193,7 @@
   var row = function(press) {
     return function(slot4) {
       return function(ixs) {
-        return div3([class_("board-sim-row")])(map47($$switch(press)(slot4))(ixs));
+        return div3([class_("board-sim-row")])(map48($$switch(press)(slot4))(ixs));
       };
     };
   };
@@ -24834,7 +25205,7 @@
       }
       ;
       if (v instanceof Just) {
-        return div3([class_("board-sim")])([header2(slotName(v.value0)), div3([class_("board-sim-rows")])(append111(map47(row(press)(v.value0))(boardRows))([div3([class_("board-sim-fs3x")])(map47(row(press)(v.value0))(fs3xBoxes))]))]);
+        return div3([class_("board-sim")])([header2(slotName(v.value0)), div3([class_("board-sim-rows")])(append111(map48(row(press)(v.value0))(boardRows))([div3([class_("board-sim-fs3x")])(map48(row(press)(v.value0))(fs3xBoxes))]))]);
       }
       ;
       throw new Error("Failed pattern match at Itajara.Surface.Looper.Board (line 62, column 19 - line 75, column 8): " + [v.constructor.name]);
@@ -24853,7 +25224,7 @@
   var max16 = /* @__PURE__ */ max(ordNumber);
   var append112 = /* @__PURE__ */ append(semigroupArray);
   var type_23 = /* @__PURE__ */ type_17(isPropInputType);
-  var map48 = /* @__PURE__ */ map(functorArray);
+  var map49 = /* @__PURE__ */ map(functorArray);
   var elem7 = /* @__PURE__ */ elem2(eqInt);
   var map117 = /* @__PURE__ */ map(functorMaybe);
   var join3 = /* @__PURE__ */ join(bindArray);
@@ -25359,7 +25730,7 @@
             }
             ;
             return " is parked";
-          })())), onChecked(onLayer(i2 + 1 | 0))])])(map48(block)(range2(0)(blocks - 1 | 0))));
+          })())), onChecked(onLayer(i2 + 1 | 0))])])(map49(block)(range2(0)(blocks - 1 | 0))));
         };
       };
     };
@@ -25412,7 +25783,7 @@
                 }
                 ;
                 return show112(st.layers) + plural(st.layers)(" layer");
-              })())])]), track2(intents.onLayer(idx))(top3)(st), mix(top3)(st), div3([class_("loop-foot")])([span_([text5(lengthWord(top3)(st))]), span4([class_("loop-marks")])(map48(mark3)(marks2(st)))])]);
+              })())])]), track2(intents.onLayer(idx))(top3)(st), mix(top3)(st), div3([class_("loop-foot")])([span_([text5(lengthWord(top3)(st))]), span4([class_("loop-marks")])(map49(mark3)(marks2(st)))])]);
             };
           };
         };
@@ -25483,7 +25854,7 @@
   // output/Itajara.Surface.Looper.Statement/index.js
   var show31 = /* @__PURE__ */ show(showNumber);
   var show113 = /* @__PURE__ */ show(showInt);
-  var map49 = /* @__PURE__ */ map(functorArray);
+  var map50 = /* @__PURE__ */ map(functorArray);
   var elem8 = /* @__PURE__ */ elem2(eqInt);
   var append113 = /* @__PURE__ */ append(semigroupArray);
   var sort5 = /* @__PURE__ */ sort(ordInt);
@@ -25659,7 +26030,7 @@
           return new Choice({
             label: "what a launch waits for (rig-wide)",
             value: show113(q2),
-            options: map49(function(n) {
+            options: map50(function(n) {
               return {
                 value: show113(n),
                 text: launchPhrase(n),
@@ -25725,7 +26096,7 @@
               }
               ;
               return [];
-            })())(map49(function(b2) {
+            })())(map50(function(b2) {
               return {
                 value: show113(b2),
                 text: barsPhrase(b2),
@@ -25843,7 +26214,7 @@
 
   // output/Itajara.Surface.Looper.TwisterMap/index.js
   var show33 = /* @__PURE__ */ show(showInt);
-  var map50 = /* @__PURE__ */ map(functorArray);
+  var map51 = /* @__PURE__ */ map(functorArray);
   var append114 = /* @__PURE__ */ append(semigroupArray);
   var tab = function(showing) {
     return function(goTo) {
@@ -25862,7 +26233,7 @@
   };
   var tabs = function(showing) {
     return function(goTo) {
-      return div3([class_("twister-tabs")])(map50(tab(showing)(goTo))(pages));
+      return div3([class_("twister-tabs")])(map51(tab(showing)(goTo))(pages));
     };
   };
   var status2 = function(v) {
@@ -25888,7 +26259,7 @@
     };
     var heldKey = span4([class_("twister-phase")])([span4([class_("twister-swatch tone-teal")])([]), text5("held at zero")]);
     var empty8 = span4([class_("twister-phase")])([span4([class_("twister-swatch tone-off")])([]), text5("empty")]);
-    return div3([class_("twister-phases")])([h4_([text5("A loop's colour, on page 1")]), div3([class_("twister-phase-row")])(append114(map50(one3)(phaseKey))([heldKey, empty8]))]);
+    return div3([class_("twister-phases")])([h4_([text5("A loop's colour, on page 1")]), div3([class_("twister-phase-row")])(append114(map51(one3)(phaseKey))([heldKey, empty8]))]);
   })();
   var cell = function(c) {
     if (c.name === "") {
@@ -25959,7 +26330,7 @@
             }
             ;
             if (v instanceof Just) {
-              return append114([p([class_("twister-page-note")])([text5(v.value0.note)]), div3([class_("twister-grid")])(map50(cell)(v.value0.cells))])((function() {
+              return append114([p([class_("twister-page-note")])([text5(v.value0.note)]), div3([class_("twister-grid")])(map51(cell)(v.value0.cells))])((function() {
                 var $31 = v.value0.bank === 0;
                 if ($31) {
                   return [phases];
@@ -25983,7 +26354,7 @@
   var type_24 = /* @__PURE__ */ type_17(isPropInputType);
   var value17 = /* @__PURE__ */ value12(isPropString);
   var append115 = /* @__PURE__ */ append(semigroupArray);
-  var map51 = /* @__PURE__ */ map(functorArray);
+  var map52 = /* @__PURE__ */ map(functorArray);
   var div16 = /* @__PURE__ */ div(euclideanRingInt);
   var parts = function(h) {
     return function(ports2) {
@@ -26034,7 +26405,7 @@
             })()));
           };
           var recipeCard = function(r) {
-            return div3([class_("recipe")])(append115([h4_([text5(r.name)]), p([class_("recipe-why")])([text5(r.why)]), ol([class_("recipe-steps")])(map51(recipeStep)(r.steps))])((function() {
+            return div3([class_("recipe")])(append115([h4_([text5(r.name)]), p([class_("recipe-why")])([text5(r.why)]), ol([class_("recipe-steps")])(map52(recipeStep)(r.steps))])((function() {
               if (r.note instanceof Nothing) {
                 return [];
               }
@@ -26191,7 +26562,7 @@
             }
             ;
             if (state4.looperPanel instanceof Just && state4.looperPanel.value0 instanceof PanelRecipes) {
-              return modal("")("Recipes \u2014 what to press, and what should happen")([div3([class_("recipes")])(append115([p([class_("recipes-preamble")])([text5(preamble)])])(map51(recipeCard)(recipes)))]);
+              return modal("")("Recipes \u2014 what to press, and what should happen")([div3([class_("recipes")])(append115([p([class_("recipes-preamble")])([text5(preamble)])])(map52(recipeCard)(recipes)))]);
             }
             ;
             throw new Error("Failed pattern match at Itajara.Surface.Looper.Page (line 251, column 11 - line 283, column 10): " + [state4.looperPanel.constructor.name]);
@@ -26243,7 +26614,7 @@
               return p([class_("looper-log-empty")])([text5("Nothing pressed yet.")]);
             }
             ;
-            return ol([class_("looper-log")])(map51(logLine)(state4.looperLog));
+            return ol([class_("looper-log")])(map52(logLine)(state4.looperLog));
           })()]);
           var twisterCard = div3([class_("looper-side-card")])(append115([cardHead("The Twister, live")(new Just(new Tuple(PanelTwister.value, "what each encoder does")))])(extras.twisterCard));
           var boardCard = div3([class_("looper-side-card is-board")])([cardHead("The MC6")(new Just(new Tuple(PanelBoard.value, "the board, full size"))), render3(h.simulate)(face(state4.looperBankShown))]);
@@ -26298,7 +26669,7 @@
 
   // output/Itajara.Surface.Looper.TwisterCard/index.js
   var bind28 = /* @__PURE__ */ bind(bindMaybe);
-  var map52 = /* @__PURE__ */ map(functorArray);
+  var map53 = /* @__PURE__ */ map(functorArray);
   var render6 = function(page) {
     var cell2 = function(c) {
       return div3([class_("twister-card-cell" + (function() {
@@ -26320,7 +26691,7 @@
     }
     ;
     if (v instanceof Just) {
-      return div3([class_("twister-card")])([div3([class_("twister-card-title")])([text5(v.value0.name)]), div3([class_("twister-card-grid")])(map52(cell2)(v.value0.cells))]);
+      return div3([class_("twister-card")])([div3([class_("twister-card-title")])([text5(v.value0.name)]), div3([class_("twister-card-grid")])(map53(cell2)(v.value0.cells))]);
     }
     ;
     throw new Error("Failed pattern match at Itajara.Surface.Looper.TwisterCard (line 32, column 15 - line 38, column 8): " + [v.constructor.name]);
@@ -26329,7 +26700,7 @@
   // output/Quadrat.Loop/index.js
   var type_25 = /* @__PURE__ */ type_17(isPropInputType);
   var value18 = /* @__PURE__ */ value12(isPropString);
-  var map53 = /* @__PURE__ */ map(functorArray);
+  var map54 = /* @__PURE__ */ map(functorArray);
   var append116 = /* @__PURE__ */ append(semigroupArray);
   var bind29 = /* @__PURE__ */ bind(bindAff);
   var applySecond4 = /* @__PURE__ */ applySecond(applyAff);
@@ -26340,21 +26711,21 @@
   var log4 = /* @__PURE__ */ log3(monadEffectEffect);
   var show35 = /* @__PURE__ */ show(showInt);
   var bind113 = /* @__PURE__ */ bind(bindHalogenM);
-  var $$void11 = /* @__PURE__ */ $$void(functorHalogenM);
+  var $$void12 = /* @__PURE__ */ $$void(functorHalogenM);
   var get4 = /* @__PURE__ */ get(monadStateHalogenM);
   var traverse_7 = /* @__PURE__ */ traverse_(applicativeHalogenM)(foldableArray);
   var pure111 = /* @__PURE__ */ pure(applicativeHalogenM);
   var pure24 = /* @__PURE__ */ pure(applicativeEffect);
   var for_5 = /* @__PURE__ */ for_(applicativeHalogenM);
   var for_12 = /* @__PURE__ */ for_5(foldableMaybe);
-  var insert7 = /* @__PURE__ */ insert(ordString);
+  var insert8 = /* @__PURE__ */ insert(ordString);
   var when8 = /* @__PURE__ */ when(applicativeHalogenM);
   var map118 = /* @__PURE__ */ map(functorHalogenM);
   var $$for2 = /* @__PURE__ */ $$for(applicativeHalogenM)(traversableArray);
   var voidRight3 = /* @__PURE__ */ voidRight(functorHalogenM);
   var for_23 = /* @__PURE__ */ for_5(foldableArray);
   var bind210 = /* @__PURE__ */ bind(bindMaybe);
-  var $$delete4 = /* @__PURE__ */ $$delete(ordString);
+  var $$delete5 = /* @__PURE__ */ $$delete(ordString);
   var eqRec2 = /* @__PURE__ */ eqRec();
   var eqRowCons2 = /* @__PURE__ */ eqRowCons(eqRowNil)();
   var notEq1 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqRec2(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons2({
@@ -26833,7 +27204,7 @@
           }
           ;
           if (v instanceof Choice) {
-            return select3([class_("q-slot"), title2(v.value0.label), onValueChange(v.value0.intent)])(map53(function(o) {
+            return select3([class_("q-slot"), title2(v.value0.label), onValueChange(v.value0.intent)])(map54(function(o) {
               return option([value18(o.value), selected2(o.value === v.value0.value), disabled10(o.off)])([text5(o.text)]);
             })(v.value0.options));
           }
@@ -26845,8 +27216,8 @@
           gauge: defaultStatement.gauge,
           report: defaultStatement.report,
           class_: "q-say is-loop",
-          sentences: map53(map53(part2))(sentences(settings2)(st.looper)(st.looperFocus)),
-          warnings: map53(function(w) {
+          sentences: map54(map54(part2))(sentences(settings2)(st.looper)(st.looperFocus)),
+          warnings: map54(function(w) {
             return p([class_("q-clash is-soft")])([text5(w)]);
           })(warnings(st.looper))
         });
@@ -27061,7 +27432,7 @@
               $226.looperFocus = action2.value0;
               return $226;
             }))(function() {
-              return $$void11(liftEffect10(send(show35(action2.value0))));
+              return $$void12(liftEffect10(send(show35(action2.value0))));
             });
           }
           ;
@@ -27160,7 +27531,7 @@
           }))(function() {
             return bind113(liftEffect10(pageHostImpl))(function(host3) {
               var url = "ws://" + (host3 + (":" + show35(hubPort)));
-              return $$void11(subscribe2(makeEmitter(function(emit) {
+              return $$void12(subscribe2(makeEmitter(function(emit) {
                 return function __do4() {
                   requestHubAccess({
                     url,
@@ -27272,7 +27643,7 @@
               ;
             }
             ;
-            $255.looperEditLocal = insert7(key2)(value1)(s.looperEditLocal);
+            $255.looperEditLocal = insert8(key2)(value1)(s.looperEditLocal);
             return $255;
           });
         };
@@ -27309,7 +27680,7 @@
               $263.looperFocus = v.value0;
               return $263;
             }))(function() {
-              return $$void11(liftEffect10(send(show35(v.value0))));
+              return $$void12(liftEffect10(send(show35(v.value0))));
             });
           });
         }
@@ -27447,7 +27818,7 @@
                     return pure111(new Just(name19));
                   });
                 })))(function(names2) {
-                  return $$void11(fork(for_23(names2)(function(name19) {
+                  return $$void12(fork(for_23(names2)(function(name19) {
                     return bind113(liftAff2(projected(12)(name19)))(function(answer) {
                       return note1((function() {
                         if (answer.ok) {
@@ -27557,7 +27928,7 @@
               ;
             }
             ;
-            $325.looperEditLocal = $$delete4(v.value0)(s.looperEditLocal);
+            $325.looperEditLocal = $$delete5(v.value0)(s.looperEditLocal);
             return $325;
           });
         }
@@ -27593,14 +27964,14 @@
             });
             return $334;
           }))(function() {
-            return discard13($$void11(subscribe2(makeEmitter(function(emit) {
+            return discard13($$void12(subscribe2(makeEmitter(function(emit) {
               return onSent(v.value0.value0)(function(port3) {
                 return function(bytes) {
                   return emit(wrap4(new TwisterSent(port3, bytes)));
                 };
               });
             }))))(function() {
-              return discard13($$void11(subscribe2(makeEmitter(function(emit) {
+              return discard13($$void12(subscribe2(makeEmitter(function(emit) {
                 return onStateChange(v.value0.value0)(function(v12) {
                   return emit(wrap4(PortsChanged.value));
                 });
@@ -28058,7 +28429,7 @@
   var clamp6 = /* @__PURE__ */ clamp(ordInt);
   var max18 = /* @__PURE__ */ max(ordNumber);
   var show37 = /* @__PURE__ */ show(showNumber);
-  var intercalate3 = /* @__PURE__ */ intercalate2(monoidString);
+  var intercalate4 = /* @__PURE__ */ intercalate2(monoidString);
   var append117 = /* @__PURE__ */ append(semigroupArray);
   var el2 = function(name19) {
     return elementNS("http://www.w3.org/2000/svg")(name19);
@@ -28112,7 +28483,7 @@
             return pt(x(i2))(y(v));
           };
         })(lo));
-        var pts = intercalate3(" ")(append117(top3)(bot));
+        var pts = intercalate4(" ")(append117(top3)(bot));
         return el2("svg")(append117([attr3("viewBox")("0 0 1 1"), attr3("preserveAspectRatio")("none")])(props))([el2("polygon")([attr3("points")(pts), attr3("vector-effect")("non-scaling-stroke")])([])]);
       };
     };
@@ -28169,22 +28540,22 @@
   };
 
   // output/Rebus.Canonical/index.js
-  var map54 = /* @__PURE__ */ map(functorArray);
+  var map55 = /* @__PURE__ */ map(functorArray);
   var show39 = /* @__PURE__ */ show(showInt);
   var Chords = function(x) {
     return x;
   };
   var chordsOf2 = /* @__PURE__ */ (function() {
-    var $16 = map54(sort(ordInt));
+    var $16 = map55(sort(ordInt));
     return function($17) {
       return Chords($16($17));
     };
   })();
   var canonicalChords = {
     canonical: function(v) {
-      return joinWith(" ")(map54((function() {
+      return joinWith(" ")(map55((function() {
         var $18 = joinWith(",");
-        var $19 = map54(show39);
+        var $19 = map55(show39);
         return function($20) {
           return $18($19($20));
         };
@@ -28215,7 +28586,7 @@
   var mod13 = /* @__PURE__ */ mod(euclideanRingInt);
   var elem9 = /* @__PURE__ */ elem2(eqInt);
   var append21 = /* @__PURE__ */ append(semigroupArray);
-  var map55 = /* @__PURE__ */ map(functorArray);
+  var map56 = /* @__PURE__ */ map(functorArray);
   var One = /* @__PURE__ */ (function() {
     function One2() {
     }
@@ -28476,7 +28847,7 @@
   var rebusOfWithWidth = function(w) {
     return function(d) {
       return function(text9) {
-        return glyphFor(map55(iconAt(d))(indicesFor(d)(w)(text9)));
+        return glyphFor(map56(iconAt(d))(indicesFor(d)(w)(text9)));
       };
     };
   };
@@ -28577,7 +28948,7 @@
 
   // output/Quadrat.Curve/index.js
   var mod14 = /* @__PURE__ */ mod(euclideanRingInt);
-  var map56 = /* @__PURE__ */ map(functorArray);
+  var map57 = /* @__PURE__ */ map(functorArray);
   var identity14 = /* @__PURE__ */ identity(categoryFn);
   var clamp7 = /* @__PURE__ */ clamp(ordNumber);
   var max19 = /* @__PURE__ */ max(ordInt);
@@ -28890,8 +29261,8 @@
       var i2 = fromMaybe(0)(findIndex2(function(v1) {
         return eq53(v1)(v.value0);
       })(shapes));
-      var next = fromMaybe(Linear2.value)(index2(shapes)(mod14(i2 + 1 | 0)(length3(shapes))));
-      return new Named(next, v.value1);
+      var next2 = fromMaybe(Linear2.value)(index2(shapes)(mod14(i2 + 1 | 0)(length3(shapes))));
+      return new Named(next2, v.value1);
     }
     ;
     throw new Error("Failed pattern match at Quadrat.Curve (line 212, column 13 - line 222, column 22): " + [v.constructor.name]);
@@ -28930,7 +29301,7 @@
         }
         ;
         if (otherwise) {
-          return map56(function(i2) {
+          return map57(function(i2) {
             return lerpAt(xs)(toNumber(i2) / toNumber(n - 1 | 0) * toNumber(v - 1 | 0));
           })(range2(0)(n - 1 | 0));
         }
@@ -29134,7 +29505,7 @@
       }
       ;
       if (otherwise) {
-        return map56(function(i2) {
+        return map57(function(i2) {
           return at3(sh)(toNumber(i2) / toNumber(n - 1 | 0));
         })(range2(0)(n - 1 | 0));
       }
@@ -29181,7 +29552,7 @@
   // output/Quadrat.Sweep/index.js
   var clamp8 = /* @__PURE__ */ clamp(ordNumber);
   var clamp12 = /* @__PURE__ */ clamp(ordInt);
-  var map57 = /* @__PURE__ */ map(functorArray);
+  var map58 = /* @__PURE__ */ map(functorArray);
   var eq16 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqInt));
   var max20 = /* @__PURE__ */ max(ordInt);
   var map119 = /* @__PURE__ */ map(functorMaybe);
@@ -29190,7 +29561,7 @@
   var map213 = /* @__PURE__ */ map(functorEffect);
   var show114 = /* @__PURE__ */ show(showNumber);
   var append118 = /* @__PURE__ */ append(semigroupArray);
-  var nub3 = /* @__PURE__ */ nub2(ordString);
+  var nub4 = /* @__PURE__ */ nub2(ordString);
   var bind31 = /* @__PURE__ */ bind(bindArray);
   var pure25 = /* @__PURE__ */ pure(applicativeArray);
   var PickEncoding = /* @__PURE__ */ (function() {
@@ -29629,7 +30000,7 @@
     return SetLead3;
   })();
   var unflatten$prime = function(p2) {
-    var some = function(n) {
+    var some2 = function(n) {
       var $100 = n < 0;
       if ($100) {
         return Nothing.value;
@@ -29641,11 +30012,11 @@
       return function(q2) {
         return {
           name: q2.name,
-          cv: some(q2.cv),
+          cv: some2(q2.cv),
           cvLo: clamp8(-1)(1)(q2.cvLo),
           cvHi: clamp8(-1)(1)(q2.cvHi),
-          esx: some(q2.esx),
-          cc: some(q2.cc),
+          esx: some2(q2.esx),
+          cc: some2(q2.cc),
           ccLo: clamp12(0)(127)(q2.ccLo),
           ccHi: clamp12(0)(127)(q2.ccHi),
           channel: clamp12(1)(16)(q2.channel),
@@ -29667,7 +30038,7 @@
           curve: (function() {
             var $102 = q2.kind === "drawn";
             if ($102) {
-              return new Drawn(map57(clamp8(0)(1))(q2.values));
+              return new Drawn(map58(clamp8(0)(1))(q2.values));
             }
             ;
             var $103 = q2.kind === "held";
@@ -29692,12 +30063,12 @@
     return {
       encoding: enc,
       extent: ext,
-      params: map57(one3(nAxes))(p2.params),
+      params: map58(one3(nAxes))(p2.params),
       trigger: {
-        gate: some(p2.gate),
-        es5: some(p2.es5),
+        gate: some2(p2.gate),
+        es5: some2(p2.es5),
         gateLevel: clamp8(-1)(1)(p2.gateLevel),
-        note: some(p2.note),
+        note: some2(p2.note),
         channel: clamp12(1)(16)(p2.trigChannel),
         velocity: clamp12(1)(127)(p2.velocity),
         ms: clamp12(1)(5e3)(p2.holdMs)
@@ -29862,7 +30233,7 @@
               };
             })(q2.cc);
           })(live),
-          means: map57(function(q2) {
+          means: map58(function(q2) {
             return {
               name: q2.name,
               at: v(q2)(cell2),
@@ -30020,7 +30391,7 @@
     return {
       encoding: name18(p2.encoding),
       extent: p2.extent,
-      params: map57(one3)(p2.params),
+      params: map58(one3)(p2.params),
       gate: fromMaybe(-1 | 0)(p2.trigger.gate),
       es5: fromMaybe(-1 | 0)(p2.trigger.es5),
       gateLevel: p2.trigger.gateLevel,
@@ -30065,7 +30436,7 @@
       paced: p2.paced,
       pacedFor: p2.pacedFor,
       usePaced: p2.usePaced,
-      params: map57(function(q2) {
+      params: map58(function(q2) {
         return {
           axis: q2.axis,
           cc: q2.cc,
@@ -30107,9 +30478,9 @@
         }
         ;
         return "on";
-      })(), joinWith(",")(map57(show114)(valuesFor(p2)(q2)))]);
+      })(), joinWith(",")(map58(show114)(valuesFor(p2)(q2)))]);
     };
-    return joinWith("|")(append118([joinWith(",")(map57(show40)(p2.extent)), show40(p2.settleMs), maybe("-")(show40)(p2.trigger.gate), maybe("-")(show40)(p2.trigger.es5), show114(p2.trigger.gateLevel), maybe("-")(show40)(p2.trigger.note), show40(p2.trigger.channel) + ("/" + (show40(p2.trigger.velocity) + ("/" + show40(p2.trigger.ms))))])(map57(ofParam)(p2.params)));
+    return joinWith("|")(append118([joinWith(",")(map58(show40)(p2.extent)), show40(p2.settleMs), maybe("-")(show40)(p2.trigger.gate), maybe("-")(show40)(p2.trigger.es5), show114(p2.trigger.gateLevel), maybe("-")(show40)(p2.trigger.note), show40(p2.trigger.channel) + ("/" + (show40(p2.trigger.velocity) + ("/" + show40(p2.trigger.ms))))])(map58(ofParam)(p2.params)));
   };
   var pacedStale = function(p2) {
     return !$$null2(p2.paced) && p2.pacedFor !== fingerprint(p2);
@@ -30198,9 +30569,9 @@
       return Nothing.value;
     }
     ;
-    return new Just(joinWith(" and ")(map57(function(a2) {
+    return new Just(joinWith(" and ")(map58(function(a2) {
       return nameOf(a2) + (" \xD7 " + show40(sizeOfAxis(p2)(a2)));
-    })(bare)) + (" carries no parameter, so those are repeats. Every parameter is on " + (joinWith(" and ")(map57(nameOf)(filter2(used)(range2(0)(length3(axs) - 1 | 0)))) + " \u2014 a grid needs one on each axis.")));
+    })(bare)) + (" carries no parameter, so those are repeats. Every parameter is on " + (joinWith(" and ")(map58(nameOf)(filter2(used)(range2(0)(length3(axs) - 1 | 0)))) + " \u2014 a grid needs one on each axis.")));
   };
   var claimsOf = function(p2) {
     var ofTrigger = catMaybes2([map119(function(b2) {
@@ -30285,7 +30656,7 @@
         return map119(function(h) {
           return {
             place: h.place,
-            who: map57(function(v1) {
+            who: map58(function(v1) {
               return v1.who;
             })(v)
           };
@@ -30294,7 +30665,7 @@
       ;
       return Nothing.value;
     };
-    return mapMaybe2(pick)(nub3(map57(function(v) {
+    return mapMaybe2(pick)(nub4(map58(function(v) {
       return v.key;
     })(cs)));
   };
@@ -30437,7 +30808,7 @@
               usePaced: p2.usePaced,
               encoding: v2.value0,
               extent: defaultExtent(v2.value0),
-              params: map57(function(q2) {
+              params: map58(function(q2) {
                 return {
                   cc: q2.cc,
                   ccHi: q2.ccHi,
@@ -31274,14 +31645,14 @@
   // output/Quadrat.SweepView/index.js
   var show41 = /* @__PURE__ */ show(showInt);
   var show115 = /* @__PURE__ */ show(showNumber);
-  var map58 = /* @__PURE__ */ map(functorArray);
+  var map59 = /* @__PURE__ */ map(functorArray);
   var type_26 = /* @__PURE__ */ type_17(isPropInputType);
   var value19 = /* @__PURE__ */ value12(isPropString);
   var eq17 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqInt));
   var append119 = /* @__PURE__ */ append(semigroupArray);
   var max21 = /* @__PURE__ */ max(ordInt);
   var add1 = /* @__PURE__ */ add(semiringNumber);
-  var intercalate4 = /* @__PURE__ */ intercalate2(monoidString);
+  var intercalate5 = /* @__PURE__ */ intercalate2(monoidString);
   var max110 = /* @__PURE__ */ max(ordNumber);
   var map120 = /* @__PURE__ */ map(functorMaybe);
   var sort6 = /* @__PURE__ */ sort(ordNumber);
@@ -31356,7 +31727,7 @@
         return div3([cls6("q-swnote")])([text5("about " + (show41(round2(toNumber(total(h.plan.extent) * (h.plan.settleMs + h.plan.spacingMs | 0) | 0) / 1e3)) + " s to record"))]);
       }
       ;
-      return div3([cls6("q-swnote is-bad")])(map58(function(o) {
+      return div3([cls6("q-swnote is-bad")])(map59(function(o) {
         return div_([text5(o)]);
       })(v));
     })();
@@ -31390,7 +31761,7 @@
             return function($138) {
               return h.msg($137($138));
             };
-          })())])(map58(function(n) {
+          })())])(map59(function(n) {
             return option([value19(show41(n)), selected2(eq17(index2(h.plan.extent)(i2))(new Just(n)))])([text5(show41(n))]);
           })(ax.sizes));
         })()]);
@@ -31422,7 +31793,7 @@
       var x = function(i2) {
         return (toNumber(i2) + 0.5) * w;
       };
-      var points2 = intercalate4(" ")(mapWithIndex2(function(i2) {
+      var points2 = intercalate5(" ")(mapWithIndex2(function(i2) {
         return function(v) {
           return show115(x(i2)) + ("," + show115(y(v)));
         };
@@ -31438,7 +31809,7 @@
         return "";
       })())])((function() {
         if (drawn) {
-          return map58(bar)(mapWithIndex2(function(i2) {
+          return map59(bar)(mapWithIndex2(function(i2) {
             return function(v) {
               return {
                 i: i2,
@@ -31507,7 +31878,7 @@
           return "not routed \u2014 this parameter moves nothing";
         }
         ;
-        return intercalate4("   \xB7   ")(parts2);
+        return intercalate5("   \xB7   ")(parts2);
       };
       var reach = function(ps) {
         var v = last2(ps.table);
@@ -31519,7 +31890,7 @@
         return "table is empty";
       };
       var pitchFace = function(ps) {
-        var vs = map58(function(v) {
+        var vs = map59(function(v) {
           return v.volts;
         })(ps.table);
         var voltsAt = function(n) {
@@ -31540,7 +31911,7 @@
         var lg = function(hz) {
           return log(max110(1)(hz)) / log(2);
         };
-        var ls = map58(function(pt) {
+        var ls = map59(function(pt) {
           return lg(pt.hz);
         })(ps.table);
         var lhi = fromMaybe(1)(last2(sort6(ls)));
@@ -31549,7 +31920,7 @@
         var y = function(l) {
           return 1 - (l - llo) / spanL;
         };
-        var pts = intercalate4(" ")(map58(function(pt) {
+        var pts = intercalate5(" ")(map59(function(pt) {
           return show115(x(pt.volts)) + ("," + show115(y(lg(pt.hz))));
         })(ps.table));
         var $87 = $$null2(ps.table);
@@ -31591,12 +31962,12 @@
       })(h.plan.params)));
       var triggerFace = (function() {
         var n = total(h.plan.extent);
-        var measEnds = scanl2(add1)(0)(map58(toNumber)(h.plan.paced));
+        var measEnds = scanl2(add1)(0)(map59(toNumber)(h.plan.paced));
         var measStarts = cons2(0)(fromMaybe([])(init2(measEnds)));
         var measTot = fromMaybe(0)(last2(measEnds));
         var fresh2 = !$$null2(h.plan.paced) && !pacedStale(h.plan);
         var flatEvery = toNumber(max21(1)(h.plan.spacingMs));
-        var flatStarts = map58(function(i2) {
+        var flatStarts = map59(function(i2) {
           return toNumber(i2) * flatEvery;
         })(range2(0)(n - 1 | 0));
         var flatTot = toNumber(n) * flatEvery;
@@ -31616,7 +31987,7 @@
         };
         return el3("svg")([attr4("viewBox")("0 0 1 1"), attr4("preserveAspectRatio")("none"), attr4("class")("q-trigface")])(append119((function() {
           if (fresh2) {
-            return map58(tick(0.08)(0.44))(measStarts);
+            return map59(tick(0.08)(0.44))(measStarts);
           }
           ;
           return [];
@@ -31626,7 +31997,7 @@
           }
           ;
           return "";
-        })())])(map58(tick((function() {
+        })())])(map59(tick((function() {
           if (fresh2) {
             return 0.56;
           }
@@ -31678,7 +32049,7 @@
         var white = function(n) {
           return elem10(mod15(n)(12))([0, 2, 4, 5, 7, 9, 11]);
         };
-        var sung = map58(noteAt2(x.spec.noteLo)(x.spec.noteHi))(valuesFor(h.plan)(x.q));
+        var sung = map59(noteAt2(x.spec.noteLo)(x.spec.noteHi))(valuesFor(h.plan)(x.q));
         var want = {
           lo: min9(x.spec.noteLo)(x.spec.noteHi),
           hi: max21(x.spec.noteLo)(x.spec.noteHi)
@@ -31717,14 +32088,14 @@
             return "";
           })())])([]);
         };
-        return el3("svg")([attr4("viewBox")("0 0 1 1"), attr4("preserveAspectRatio")("none"), attr4("class")("q-keys")])(append119(map58(whiteKey)(whites))(map58(blackKey)(filter2(function($140) {
+        return el3("svg")([attr4("viewBox")("0 0 1 1"), attr4("preserveAspectRatio")("none"), attr4("class")("q-keys")])(append119(map59(whiteKey)(whites))(map59(blackKey)(filter2(function($140) {
           return !white($140);
         })(ns))));
       };
       var hzSpan = function(t) {
         return show41(round2(t.loHz)) + ("\u2013" + (show41(round2(t.hiHz)) + " Hz"));
       };
-      var newPitch = div3([cls6("q-swrow")])([label4([cls6("q-stack")])([span_([text5("instrument")]), select3([cls6("q-swsel"), title2("a calibration table from `deepstar tune` \u2014 it names a SIGNAL PATH, not a module, so it is only true for the jack it was swept from"), onValueChange(h.addPitch)])(cons2(option([value19(""), selected2(true)])([text5("\u2014 no pitch sweep \u2014")]))(map58(function(t) {
+      var newPitch = div3([cls6("q-swrow")])([label4([cls6("q-stack")])([span_([text5("instrument")]), select3([cls6("q-swsel"), title2("a calibration table from `deepstar tune` \u2014 it names a SIGNAL PATH, not a module, so it is only true for the jack it was swept from"), onValueChange(h.addPitch)])(cons2(option([value19(""), selected2(true)])([text5("\u2014 no pitch sweep \u2014")]))(map59(function(t) {
         return option([value19(t.label)])([text5(t.label + ("  " + hzSpan(t)))]);
       })(h.tables)))]), span4([cls6("q-muted")])([text5((function() {
         var $98 = h.tablesErr !== "";
@@ -31741,7 +32112,7 @@
       })())])]);
       var pitchPick = function(i2) {
         return function(q2) {
-          return span4([cls6("q-swgroup q-swpitch")])([label4([cls6("q-swtiny")])([span_([text5("pitch")]), select3([cls6("q-swsel"), title2("a calibration table from `deepstar tune` \u2014 it names a SIGNAL PATH, not a module, so it is only true for the jack it was swept from"), onValueChange(h.pickPitch(i2))])(cons2(option([value19(""), selected2(isNothing(q2.pitch))])([text5("\u2014 not pitch \u2014")]))(map58(function(t) {
+          return span4([cls6("q-swgroup q-swpitch")])([label4([cls6("q-swtiny")])([span_([text5("pitch")]), select3([cls6("q-swsel"), title2("a calibration table from `deepstar tune` \u2014 it names a SIGNAL PATH, not a module, so it is only true for the jack it was swept from"), onValueChange(h.pickPitch(i2))])(cons2(option([value19(""), selected2(isNothing(q2.pitch))])([text5("\u2014 not pitch \u2014")]))(map59(function(t) {
             return option([value19(t.label), selected2(maybe(false)(function(ps) {
               return ps.label === t.label;
             })(q2.pitch))])([text5(t.label + ("  " + hzSpan(t)))]);
@@ -31820,7 +32191,7 @@
         }
         ;
         return "none";
-      })())]))(map58(function(o) {
+      })())]))(map59(function(o) {
         return option([value19(o), selected2(o === h.plan.port)])([text5(o)]);
       })(h.ports)))])]);
       var triggerSection = div_([sectionHead("Trigger")("who strikes the instrument \u2014 and so whether the take divides by its own schedule or by finding the sounds afterwards"), (function() {
@@ -32118,9 +32489,9 @@
 
   // output/Quadrat.Main/index.js
   var sort7 = /* @__PURE__ */ sort(ordNumber);
-  var map59 = /* @__PURE__ */ map(functorArray);
+  var map60 = /* @__PURE__ */ map(functorArray);
   var sortWith8 = /* @__PURE__ */ sortWith(ordNumber);
-  var nub4 = /* @__PURE__ */ nub2(ordInt);
+  var nub5 = /* @__PURE__ */ nub2(ordInt);
   var sort1 = /* @__PURE__ */ sort(ordInt);
   var eqArray3 = /* @__PURE__ */ eqArray(eqInt);
   var eq18 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqArray3));
@@ -32134,7 +32505,7 @@
   var discard10 = /* @__PURE__ */ discard(discardUnit);
   var discard14 = /* @__PURE__ */ discard10(bindHalogenM);
   var unless3 = /* @__PURE__ */ unless(applicativeHalogenM);
-  var $$void12 = /* @__PURE__ */ $$void(functorHalogenM);
+  var $$void13 = /* @__PURE__ */ $$void(functorHalogenM);
   var when9 = /* @__PURE__ */ when(applicativeHalogenM);
   var for_24 = /* @__PURE__ */ for_(applicativeEffect)(foldableArray);
   var show42 = /* @__PURE__ */ show(showInt);
@@ -32155,7 +32526,7 @@
   var pure26 = /* @__PURE__ */ pure(applicativeMaybe);
   var type_27 = /* @__PURE__ */ type_17(isPropInputType);
   var value20 = /* @__PURE__ */ value12(isPropString);
-  var intercalate5 = /* @__PURE__ */ intercalate2(monoidArray);
+  var intercalate6 = /* @__PURE__ */ intercalate2(monoidArray);
   var slot3 = /* @__PURE__ */ slot()({
     reflectSymbol: function() {
       return "drawer";
@@ -32593,8 +32964,8 @@
   var notEq7 = /* @__PURE__ */ notEq(eqMaybe2);
   var show210 = /* @__PURE__ */ show(showError);
   var notEq8 = /* @__PURE__ */ notEq(eqFold);
-  var $$delete5 = /* @__PURE__ */ $$delete2(ordInt);
-  var insert8 = /* @__PURE__ */ insert2(ordInt);
+  var $$delete6 = /* @__PURE__ */ $$delete2(ordInt);
+  var insert9 = /* @__PURE__ */ insert2(ordInt);
   var insert13 = /* @__PURE__ */ insert(ordString);
   var Bench = /* @__PURE__ */ (function() {
     function Bench2() {
@@ -33255,7 +33626,7 @@
   var eq10 = /* @__PURE__ */ eq(eqFill);
   var notEq10 = /* @__PURE__ */ notEq(eqFill);
   var wontKeepOf = function(st) {
-    var loud = fromMaybe(0)(last2(sort7(map59(function(v) {
+    var loud = fromMaybe(0)(last2(sort7(map60(function(v) {
       return v.peak;
     })(st.regions))));
     if (st.takeIsDry) {
@@ -33325,12 +33696,12 @@
             return v1(true);
           };
         };
-        var grouped = map59((function() {
-          var $1703 = map59(function(v) {
+        var grouped = map60((function() {
+          var $1703 = map60(function(v) {
             return v.note;
           });
           return function($1704) {
-            return nub4(sort1($1703($1704)));
+            return nub5(sort1($1703($1704)));
           };
         })())(foldl2(clump)([])(mine));
         return filter2(function($1705) {
@@ -33387,7 +33758,7 @@
         var ampAt = function(i2) {
           return max22(mag(fromMaybe(0)(index2(pk.hi)(i2))))(mag(fromMaybe(0)(index2(pk.lo)(i2))));
         };
-        var amps = map59(ampAt)(range2(0)(max22(0)(n - 1 | 0)));
+        var amps = map60(ampAt)(range2(0)(max22(0)(n - 1 | 0)));
         var sorted = sort1(amps);
         var loudest = toNumber(fromMaybe(1)(last2(sorted)));
         var scale = (function() {
@@ -33416,7 +33787,7 @@
             peak: toNumber(fromMaybe(0)(last2(sort1(inside)))) / scale
           };
         };
-        return map59(one3)(rs);
+        return map60(one3)(rs);
       };
     };
   };
@@ -33426,7 +33797,7 @@
     return function(j2) {
       return bind32(get5)(function(st) {
         return for_13(index2(steps(st.sweep))(j2))(function(step5) {
-          return discard14(unless3($$null2(step5.cv) && $$null2(step5.esx))($$void12(liftAff2(attempt(toAffE(setCv({
+          return discard14(unless3($$null2(step5.cv) && $$null2(step5.esx))($$void13(liftAff2(attempt(toAffE(setCv({
             set: step5.cv,
             esx: step5.esx
           })))))))(function() {
@@ -33449,20 +33820,20 @@
   var restCv = function(dictMonadAff) {
     var liftAff2 = liftAff(monadAffHalogenM(dictMonadAff));
     return bind32(get5)(function(st) {
-      var slots3 = nub4(mapMaybe2(function(v) {
+      var slots3 = nub5(mapMaybe2(function(v) {
         return v.esx;
       })(st.sweep.params));
-      var buses = nub4(append22(mapMaybe2(function(v) {
+      var buses = nub5(append22(mapMaybe2(function(v) {
         return v.cv;
       })(st.sweep.params))(catMaybes2([st.sweep.trigger.gate])));
-      return unless3($$null2(buses) && $$null2(slots3))($$void12(liftAff2(attempt(toAffE(setCv({
-        set: map59(function(b2) {
+      return unless3($$null2(buses) && $$null2(slots3))($$void13(liftAff2(attempt(toAffE(setCv({
+        set: map60(function(b2) {
           return {
             bus: b2,
             level: 0
           };
         })(buses),
-        esx: map59(function(k) {
+        esx: map60(function(k) {
           return {
             slot: k,
             level: 0
@@ -33634,7 +34005,7 @@
   var notesIn = function(heard3) {
     return function(t0) {
       return function(r) {
-        return nub4(sort1(join4(strikesIn(heard3)(t0)(r))));
+        return nub5(sort1(join4(strikesIn(heard3)(t0)(r))));
       };
     };
   };
@@ -33887,7 +34258,7 @@
         })();
         var ms = gateAt(c)(i2);
         var at4 = 1e3 * fromMaybe(0)(index2(c.onsets)(i2));
-        return map59(function(n) {
+        return map60(function(n) {
           return {
             note: n,
             velocity: v,
@@ -33979,7 +34350,7 @@
     };
   };
   var chordsOutside = function(xs) {
-    var v = map59(function($1706) {
+    var v = map60(function($1706) {
       return show42((function(v12) {
         return v12 + 1 | 0;
       })($1706));
@@ -34051,7 +34422,7 @@
         return [p([class_("q-shelf-none")])([text5("Nothing yet. Send a progression or a clip from Vetula or Odonus.")])];
       }
       ;
-      return map59(card2)(st.declared);
+      return map60(card2)(st.declared);
     })()));
   };
   var centreOfKey = function(txt) {
@@ -34399,7 +34770,7 @@
         }
         ;
         if (!$$null2(stale2)) {
-          return say("warn")([strong_([text5("The looper is running on a stale channel map.")]), text5(" It still believes " + (joinWith(", ")(map59(function(v) {
+          return say("warn")([strong_([text5("The looper is running on a stale channel map.")]), text5(" It still believes " + (joinWith(", ")(map60(function(v) {
             return v.source;
           })(stale2)) + " is available, but the device says otherwise \u2014 so it was started when that interface was present and has gone on reading the channels it worked out then. Those numbers now belong to something else, or to nothing. ")), strong_([text5("Restart the looper.")]), text5(" Switching the interface back on is not enough on its own.")]);
         }
@@ -34413,7 +34784,7 @@
         }
         ;
         if (otherwise) {
-          return say("note")([text5("Unreachable: " + (joinWith(", ")(map59(function(u2) {
+          return say("note")([text5("Unreachable: " + (joinWith(", ")(map60(function(u2) {
             return u2.source + (" (" + (u2.says + ")"));
           })(c.unreachable)) + ". Everything else resolves."))]);
         }
@@ -34613,7 +34984,7 @@
           })]);
         }
         ;
-        return span4([class_("q-slotgrid")])(intercalate5([span4([class_("q-by")])([text5("\xD7")])])(mapWithIndex2(function(a2) {
+        return span4([class_("q-slotgrid")])(intercalate6([span4([class_("q-by")])([text5("\xD7")])])(mapWithIndex2(function(a2) {
           return function(n) {
             return [input2([class_("q-slot is-num"), type_27(InputNumber.value), value20(show42(n)), min5(1), max6(512), title2(maybe("")(function(ax) {
               return "how many " + (ax.name + ("s \u2014 along this axis the choice is made by " + ax.picked));
@@ -34678,7 +35049,7 @@
                 return v.t;
               })(find2(function(o) {
                 return o.v === cur;
-              })(opts))))]), select3([class_("q-slotsel"), onValueChange(act2)])(map59(function(o) {
+              })(opts))))]), select3([class_("q-slotsel"), onValueChange(act2)])(map60(function(o) {
                 return option([value20(o.v), selected2(o.v === cur)])([text5(o.t)]);
               })(opts))]);
             };
@@ -34690,20 +35061,20 @@
       })(centreChoices);
       var slotEncoding = sel("q-slot")(name18(st.sweep.encoding))(function($1711) {
         return SweepMsg.create(PickEncoding.create($1711));
-      })(map59(function(e) {
+      })(map60(function(e) {
         return {
           v: name18(e),
           t: label9(e)
         };
       })(all6));
-      var slotKind = sel("q-slot")(name16(st.kind))(PickKindNamed.create)(map59(function(k) {
+      var slotKind = sel("q-slot")(name16(st.kind))(PickKindNamed.create)(map60(function(k) {
         return {
           v: name16(k),
           t: sentenceKind(k)
         };
       })(transect));
       var slotScore = function(c) {
-        return sel("q-slot")(c.hash)(PickScore.create)(map59(function(x) {
+        return sel("q-slot")(c.hash)(PickScore.create)(map60(function(x) {
           return {
             v: x.hash,
             t: x.name
@@ -34716,7 +35087,7 @@
         }
         ;
         if (st.looper instanceof Just) {
-          return sel("q-slot")(srcName)(PickSource.create)(map59(function(src9) {
+          return sel("q-slot")(srcName)(PickSource.create)(map60(function(src9) {
             return {
               v: src9.name,
               t: labelFor(st)(src9.name) + (function() {
@@ -34747,7 +35118,7 @@
       }]);
       var scheduled = div3([class_("q-dividers")])([span4([class_("q-arm-label")])([text5("Divide")]), span4([class_("q-chips")])([span4([class_("q-chip on")])([text5("by the schedule")])]), label4([class_("q-field is-tight")])([span_([text5("lead ms")]), input2([type_27(InputNumber.value), value20(show42(st.sweep.leadMs)), min5(-500), max6(2e3), title2("how long after a trigger its sound is in the take"), onValueChange(SetLead2.create)])]), span4([class_("q-muted")])([text5(show42(length3(st.schedule)) + " triggers, timed by the daemon as it recorded them \u2014 nothing was detected, so nothing could be missed")])]);
       var saidAs = function(ns) {
-        return joinWith(" ")(map59(noteName2)(ns));
+        return joinWith(" ")(map60(noteName2)(ns));
       };
       var running = isJust(st.sweepFork);
       var runStepsC = (function() {
@@ -34763,7 +35134,7 @@
         return fmt(toNumber(startsAt(st.sweep)(n)) / 1e3) + " s";
       })();
       var rangeSays = (function() {
-        var ns = sort1(map59(function(v2) {
+        var ns = sort1(map60(function(v2) {
           return v2.note;
         })(believed(st)));
         var v = last2(ns);
@@ -34781,7 +35152,7 @@
         ;
         return "";
       })();
-      var portTally = map59(function(nm) {
+      var portTally = map60(function(nm) {
         return {
           name: nm,
           n: length3(filter2(function(h) {
@@ -34797,7 +35168,7 @@
           return "";
         }
         ;
-        return "Heard so far: " + (joinWith(", ")(map59(function(t) {
+        return "Heard so far: " + (joinWith(", ")(map60(function(t) {
           return t.name + (" " + show42(t.n));
         })(v)) + ".");
       })();
@@ -34848,7 +35219,7 @@
               return Nothing.value;
             }
             ;
-            return new Just(div3([class_("q-cellbars")])(map59(slider)(others)));
+            return new Just(div3([class_("q-cellbars")])(map60(slider)(others)));
           })(), map121(function(ms) {
             return span4([class_("q-cellpaced")])([text5(fmt(toNumber(ms) / 1e3) + " s")]);
           })(pacedFor)]);
@@ -34876,7 +35247,7 @@
       var slotCalib = sel("q-slot")(fromMaybe("")(pitchLabel))(AddPitch.create)(cons2({
         v: "",
         t: "\u2014 none, unpitched \u2014"
-      })(map59(function(t) {
+      })(map60(function(t) {
         return {
           v: t.label,
           t: t.label
@@ -34985,7 +35356,7 @@
       })(cons2({
         v: "",
         t: "\u2014 choose an input \u2014"
-      })(map59(function(nm) {
+      })(map60(function(nm) {
         return {
           v: nm,
           t: nm
@@ -34996,14 +35367,14 @@
       })(cons2({
         v: "0",
         t: "any channel"
-      })(map59(function(c) {
+      })(map60(function(c) {
         return {
           v: show42(c),
           t: "channel " + show42(c)
         };
       })(range2(1)(16))));
       var nameIcons = function(nm) {
-        return map59(function(icon) {
+        return map60(function(icon) {
           return {
             icon,
             color: ""
@@ -35052,7 +35423,7 @@
         throw new Error("Failed pattern match at Quadrat.Main (line 3442, column 3 - line 3449, column 37): ");
       })();
       var measureWants = !measHave || measStale;
-      var loudest = fromMaybe(0)(last2(sort7(map59(function(v) {
+      var loudest = fromMaybe(0)(last2(sort7(map60(function(v) {
         return v.peak;
       })(st.regions))));
       var spread = (function() {
@@ -35066,7 +35437,7 @@
         ;
         if (otherwise) {
           var rng = function(f) {
-            var xs = sort7(map59(f)(st.regions));
+            var xs = sort7(map60(f)(st.regions));
             var lo = fromMaybe(0)(head(xs));
             var hi = fromMaybe(0)(last2(xs));
             var $1134 = lo <= 0;
@@ -35250,7 +35621,7 @@
         }
         ;
         if (st.looper instanceof Just) {
-          return div3([class_("q-inputs")])(append22([p([class_("q-note")])([text5("Name each input after whatever is plugged into it. The name on the right is the one the daemon was launched with and is what a stored set records, so renaming here never orphans a set \u2014 and clearing a name puts that one back.")])])(map59(function(src9) {
+          return div3([class_("q-inputs")])(append22([p([class_("q-note")])([text5("Name each input after whatever is plugged into it. The name on the right is the one the daemon was launched with and is what a stored set records, so renaming here never orphans a set \u2014 and clearing a name puts that one back.")])])(map60(function(src9) {
             return label4([class_("q-inputrow")])([input2([class_("q-slot is-name"), type_27(InputText.value), value20(maybe("")(function(v) {
               return v.label;
             })(find2(function(r) {
@@ -35293,7 +35664,7 @@
         }
         ;
         if (otherwise) {
-          return map59(function(k) {
+          return map60(function(k) {
             return {
               lo: k * innerN | 0,
               hi: min1(n)((k + 1 | 0) * innerN | 0)
@@ -35407,7 +35778,7 @@
         }
         ;
         if (otherwise) {
-          return div3([class_("q-dividers")])([span4([class_("q-arm-label")])([text5("Divide")]), div3([class_("q-chips")])(map59(dividerBtn)(all5(st.equalN))), (function() {
+          return div3([class_("q-dividers")])([span4([class_("q-arm-label")])([text5("Divide")]), div3([class_("q-chips")])(map60(dividerBtn)(all5(st.equalN))), (function() {
             var $1170 = needsCount(st.divider);
             if ($1170) {
               return label4([class_("q-field is-tight")])([span_([text5("pieces")]), input2([type_27(InputNumber.value), value20(show42(st.equalN)), min5(2), max6(128), onValueInput(SetEqualN.create)])]);
@@ -35597,7 +35968,7 @@
           return text5("");
         }
         ;
-        return p([class_("q-clash")])([text5(joinWith(" \xB7 ")(map59(sayConflict)(v)) + " \u2014 one of them has to go somewhere else, or off. Nothing on the page can tell you which was meant, and the rig will happily sum them into one voltage.")]);
+        return p([class_("q-clash")])([text5(joinWith(" \xB7 ")(map60(sayConflict)(v)) + " \u2014 one of them has to go somewhere else, or off. Nothing on the page can tell you which was meant, and the rig will happily sum them into one voltage.")]);
       })();
       var sayWarnings = [clashSays, collapseSays, (function() {
         var $1192 = !sourceLost;
@@ -35671,7 +36042,7 @@
                       start: r.start,
                       end: r.end
                     });
-                  })(index2(settledFor(st.peaks.value0)(max111(1e-3)(heldSecs(st)))(map59(function(q2) {
+                  })(index2(settledFor(st.peaks.value0)(max111(1e-3)(heldSecs(st)))(map60(function(q2) {
                     return {
                       start: q2.start,
                       end: q2.end
@@ -35724,7 +36095,7 @@
                   return " Played: " + (saidAs(v[0]) + ".");
                 }
                 ;
-                return " Played: " + (joinWith(" then ")(map59(saidAs)(v)) + ".");
+                return " Played: " + (joinWith(" then ")(map60(saidAs)(v)) + ".");
               })() + ((function() {
                 if (still) {
                   return " STILL SOUNDING at its own end, so this sample carries the front of the next one and a layer stitched from it will click at the join. Give the sweep more space, or keep it as a one-shot.";
@@ -35795,8 +36166,8 @@
         })(st.heard);
         return sortWith13(function(v) {
           return v.c;
-        })(map59(function(c) {
-          var ns = map59(function(v) {
+        })(map60(function(c) {
+          var ns = map60(function(v) {
             return v.note;
           })(filter2(function(h) {
             return h.chan === c;
@@ -35807,7 +36178,7 @@
             lo: fromMaybe(0)(head(sort1(ns))),
             hi: fromMaybe(0)(last2(sort1(ns)))
           };
-        })(nub4(map59(function(v) {
+        })(nub5(map60(function(v) {
           return v.chan;
         })(onPort))));
       })();
@@ -35823,7 +36194,7 @@
           return "";
         }
         ;
-        return " By channel: " + (joinWith(", ")(map59(function(t) {
+        return " By channel: " + (joinWith(", ")(map60(function(t) {
           return show42(t.c) + (" \u2192 " + (show42(t.n) + (" (" + (noteName3(t.lo) + ("\u2013" + (noteName3(t.hi) + ")"))))));
         })(v)) + ".");
       })();
@@ -35873,7 +36244,7 @@
           var means = maybe([])(function(v) {
             return v.means;
           })(index2(steps2)(i2));
-          return joinWith(" \xB7 ")(map59(function(m) {
+          return joinWith(" \xB7 ")(map60(function(m) {
             var $1214 = m.note >= 0;
             if ($1214) {
               return noteName2(m.note);
@@ -35888,7 +36259,7 @@
         var k = rng.hi - rng.lo | 0;
         var w = 100 / toNumber(max22(1)(k));
         var at4 = fromMaybe(-1 | 0)(st.sweepAt);
-        return div3([class_("q-strip is-planned")])([div3([class_("q-segs")])(map59(function(j2) {
+        return div3([class_("q-strip is-planned")])([div3([class_("q-segs")])(map60(function(j2) {
           var i2 = rng.lo + j2 | 0;
           return div3([class_("q-seg is-plan" + ((function() {
             var $1215 = running && i2 <= at4;
@@ -36049,7 +36420,7 @@
           if (v instanceof Just) {
             return filter2(function($1718) {
               return !$$null2($1718);
-            })(join4(map59(strikesIn(believed(st))(v.value0))(st.regions)));
+            })(join4(map60(strikesIn(believed(st))(v.value0))(st.regions)));
           }
           ;
           throw new Error("Failed pattern match at Quadrat.Main (line 3964, column 14 - line 3968, column 67): " + [v.constructor.name]);
@@ -36139,7 +36510,7 @@
         }
         ;
         if (otherwise) {
-          return div3([class_("q-gridrow is-head")])([span4([class_("q-rowlab")])([text5("")]), div3([class_("q-rowbody q-colheads")])(map59(function(j2) {
+          return div3([class_("q-gridrow is-head")])([span4([class_("q-rowlab")])([text5("")]), div3([class_("q-rowbody q-colheads")])(map60(function(j2) {
             return span4([class_("q-colhead")])([text5(axisNameOf(1) + (" " + show42(j2 + 1 | 0)))]);
           })(range2(0)(innerN - 1 | 0)))]);
         }
@@ -36190,7 +36561,7 @@
         return div_([div3([class_("q-gridhead")])([span_([text5(show42(length3(cells3)) + (" samples" + ((function() {
           var $1253 = length3(st.sweep.extent) > 1;
           if ($1253) {
-            return ", " + joinWith(" \xD7 ")(map59(show42)(st.sweep.extent));
+            return ", " + joinWith(" \xD7 ")(map60(show42)(st.sweep.extent));
           }
           ;
           return "";
@@ -36363,7 +36734,7 @@
         }
         ;
         throw new Error("Failed pattern match at Quadrat.Main (line 3176, column 7 - line 3299, column 79): " + [st.page.constructor.name]);
-      })(), section([class_("q-log")])(map59(function(l) {
+      })(), section([class_("q-log")])(map60(function(l) {
         return div_([text5(l)]);
       })(st.log))]);
     };
@@ -36850,7 +37221,7 @@
                               return bind32(liftEffect12(read(anchor)))(function(t0) {
                                 var fireAt = t0 + toNumber(startsAt(p2)(s.index) + p2.settleMs | 0);
                                 return bind32(liftEffect12(nowMs))(function(tIn) {
-                                  return discard14(unless3($$null2(s.cv) && $$null2(s.esx))($$void12(liftAff2(attempt(toAffE(setCv({
+                                  return discard14(unless3($$null2(s.cv) && $$null2(s.esx))($$void13(liftAff2(attempt(toAffE(setCv({
                                     set: s.cv,
                                     esx: s.esx
                                   })))))))(function() {
@@ -36882,7 +37253,7 @@
                                               return bind32(liftEffect12(nowMs))(function(tSend) {
                                                 var ahead = max111(0)(fireAt - tSend);
                                                 return discard14(for_13(p2.trigger.gate)(function(b2) {
-                                                  return $$void12(liftAff2(attempt(toAffE(pulseAt({
+                                                  return $$void13(liftAff2(attempt(toAffE(pulseAt({
                                                     bus: b2,
                                                     level: p2.trigger.gateLevel,
                                                     ms: p2.trigger.ms,
@@ -36892,7 +37263,7 @@
                                                   return bind32(liftEffect12(nowMs))(function(tPre) {
                                                     return discard14(liftAff2(delay(max111(0)(fireAt - tPre))))(function() {
                                                       return discard14(for_13(p2.trigger.es5)(function(b2) {
-                                                        return $$void12(liftAff2(attempt(toAffE(es5pulse({
+                                                        return $$void13(liftAff2(attempt(toAffE(es5pulse({
                                                           bit: b2,
                                                           ms: p2.trigger.ms
                                                         })))));
@@ -37004,13 +37375,13 @@
                               });
                             };
                           };
-                          return bind32(listen3(0)(-120))(function(tail) {
+                          return bind32(listen3(0)(-120))(function(tail2) {
                             return discard14(liftEffect12(dumpMarks))(function() {
                               return discard14(restCv1)(function() {
                                 return discard14(modify_7((function() {
-                                  var $1723 = note3("swept " + (show42(total(p2.extent)) + (" samples \xB7 tail ran " + (secs22(tail.waited / 1e3) + (" s, quiet below " + (secs22(quietAt) + (" dB (floor " + (secs22(floorDb) + (")" + (function() {
-                                    if (tail.hitCap) {
-                                      return " \u2014 CUT at the " + (secs22(tailMaxMs / 1e3) + (" s ceiling, still at " + (secs22(tail.loudest) + " dB")));
+                                  var $1723 = note3("swept " + (show42(total(p2.extent)) + (" samples \xB7 tail ran " + (secs22(tail2.waited / 1e3) + (" s, quiet below " + (secs22(quietAt) + (" dB (floor " + (secs22(floorDb) + (")" + (function() {
+                                    if (tail2.hitCap) {
+                                      return " \u2014 CUT at the " + (secs22(tailMaxMs / 1e3) + (" s ceiling, still at " + (secs22(tail2.loudest) + " dB")));
                                     }
                                     ;
                                     return "";
@@ -37241,7 +37612,7 @@
                                                 ;
                                                 if (st2.peaks instanceof Just) {
                                                   var total2 = max111(1e-3)(heldSecs(st2));
-                                                  var bounds = map59(function(r) {
+                                                  var bounds = map60(function(r) {
                                                     return {
                                                       start: r.start,
                                                       end: r.end
@@ -37249,7 +37620,7 @@
                                                   })(st2.regions);
                                                   var ds = settledFor(st2.peaks.value0)(total2)(bounds);
                                                   var cut2 = length3(filter2(identity15)(zipWith2(overlapping)(ds)(bounds)));
-                                                  var paced = map59(function(d) {
+                                                  var paced = map60(function(d) {
                                                     return clamp9(200)(3e4)(round2(d.decay * 1e3) + 300 | 0);
                                                   })(ds);
                                                   var $1316 = $$null2(paced);
@@ -37358,7 +37729,7 @@
                                                     })());
                                                   }
                                                   ;
-                                                  var said2 = "dry run: paced " + (show42(length3(paced)) + (" cells, " + (fmt(toNumber(foldl2(add3)(0)(paced)) / 1e3) + (" s in total [" + (joinWith(" ")(map59(function(d) {
+                                                  var said2 = "dry run: paced " + (show42(length3(paced)) + (" cells, " + (fmt(toNumber(foldl2(add3)(0)(paced)) / 1e3) + (" s in total [" + (joinWith(" ")(map60(function(d) {
                                                     return fmt(d.decay) + "s";
                                                   })(ds)) + ("], silence called at " + (fmt(100 * fromMaybe(0)(map121(function(v) {
                                                     return v.thr;
@@ -37729,7 +38100,7 @@
                       ;
                       throw new Error("Failed pattern match at Quadrat.Main (line 785, column 15 - line 787, column 60): " + [cal.constructor.name]);
                     })()))(function() {
-                      return discard14($$void12(liftAff2(attempt(toAffE(openMidi)))))(function() {
+                      return discard14($$void13(liftAff2(attempt(toAffE(openMidi)))))(function() {
                         return bind32(liftAff2(attempt(toAffE(sourceLabels))))(function(lab) {
                           return discard14(modify_7(function(v1) {
                             var $1346 = {};
@@ -37766,7 +38137,7 @@
                                 }))(function() {
                                   return discard14(liftEffect12(connect2(defaultUrl)))(function() {
                                     return discard14(liftEffect12(start2))(function() {
-                                      return discard14($$void12(subscribe2(makeEmitter(function(emit) {
+                                      return discard14($$void13(subscribe2(makeEmitter(function(emit) {
                                         return function __do4() {
                                           var fiber = launchAff(forever2(discard25(delay(100))(function() {
                                             return liftEffect9(emit(Poll.value));
@@ -39341,7 +39712,7 @@
             }
             ;
             if (st.peaks instanceof Just) {
-              return settledFor(st.peaks.value0)(max111(1e-3)(heldSecs(st)))(map59(function(r) {
+              return settledFor(st.peaks.value0)(max111(1e-3)(heldSecs(st)))(map60(function(r) {
                 return {
                   start: r.start,
                   end: r.end
@@ -39406,7 +39777,7 @@
                 means: maybe([])(function(v1) {
                   return v1.means;
                 })(index2(runSteps)(i2)),
-                notes: nub4(sort1(join4(strikesOf(i2)(r)))),
+                notes: nub5(sort1(join4(strikesOf(i2)(r)))),
                 struck: strikesOf(i2)(r)
               });
             };
@@ -39780,7 +40151,7 @@
             })();
             return $1510;
           }))(function() {
-            return when9(isJust(v.value0))(discard14($$void12(liftAff2(attempt(toAffE(openMidi)))))(function() {
+            return when9(isJust(v.value0))(discard14($$void13(liftAff2(attempt(toAffE(openMidi)))))(function() {
               return bind32(liftEffect12(ports))(function(ps) {
                 return bind32(liftEffect12(midiWhy))(function(why) {
                   return modify_7(function(v1) {
@@ -40106,14 +40477,14 @@
           return bind32(get5)(function(st) {
             return discard14(liftAff2(delay(toNumber(st.sweep.settleMs))))(function() {
               return discard14(for_13(st.sweep.trigger.gate)(function(b2) {
-                return $$void12(liftAff2(attempt(toAffE(pulse({
+                return $$void13(liftAff2(attempt(toAffE(pulse({
                   bus: b2,
                   level: st.sweep.trigger.gateLevel,
                   ms: st.sweep.trigger.ms
                 })))));
               }))(function() {
                 return discard14(for_13(st.sweep.trigger.es5)(function(b2) {
-                  return $$void12(liftAff2(attempt(toAffE(es5pulse({
+                  return $$void13(liftAff2(attempt(toAffE(es5pulse({
                     bit: b2,
                     ms: st.sweep.trigger.ms
                   })))));
@@ -40206,10 +40577,10 @@
           $1580.keep = (function() {
             var $1579 = member3(v.value0)(s.keep);
             if ($1579) {
-              return $$delete5(v.value0)(s.keep);
+              return $$delete6(v.value0)(s.keep);
             }
             ;
-            return insert8(v.value0)(s.keep);
+            return insert9(v.value0)(s.keep);
           })();
           return $1580;
         });
@@ -40653,7 +41024,7 @@
           })();
           return $1645;
         }))(function() {
-          return $$void12(liftAff2(attempt(toAffE(nameSource(v.value0)(v.value1)))));
+          return $$void13(liftAff2(attempt(toAffE(nameSource(v.value0)(v.value1)))));
         });
       }
       ;
@@ -40813,7 +41184,7 @@
             var clashes = conflicts(st.sweep);
             var $1688 = !$$null2(clashes);
             if ($1688) {
-              return modify_7(note3("nothing recorded \u2014 " + joinWith("; ")(map59(sayConflict)(clashes))));
+              return modify_7(note3("nothing recorded \u2014 " + joinWith("; ")(map60(sayConflict)(clashes))));
             }
             ;
             return discard14(captureOn1(false)(v.value0))(function() {

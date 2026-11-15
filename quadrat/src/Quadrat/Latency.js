@@ -7,9 +7,13 @@ const number = (value) => Number(value ?? 0);
 const texts = (values) => (values ?? []).map(text);
 
 const noRun = {
-  device: "", out: 0, running: false, steps: [], finished: false,
+  device: "", out: "", input: "", running: false, steps: [], finished: false,
   residualSamples: 0, residualMs: 0, slopeBuffers: 0, problems: [], error: "", kept: "", said: "",
 };
+
+const socket = (one) => ({
+  channel: number(one.channel), interface: text(one.interface), number: number(one.number), own: text(one.own),
+});
 
 const nothing = (trouble) => ({
   ok: false, trouble, clientsNow: [], devices: [], check: "",
@@ -33,23 +37,27 @@ export const seenImpl = () =>
           name: text(device.name),
           inputs: number(device.in),
           outputs: number(device.out),
+          transport: text(device.transport),
           engine: !!device.engine,
-          members: (device.members ?? []).map((member) => ({
-            name: text(member.name), inputs: number(member.in), firstInput: number(member.firstIn),
-            outputs: number(member.out), firstOutput: number(member.firstOut), absent: !!member.absent,
+          interfaces: (device.interfaces ?? []).map((one) => ({
+            name: text(one.name), maker: text(one.maker), transport: text(one.transport),
+            inputs: number(one.inputs), outputs: number(one.outputs), absent: !!one.absent,
+            clock: !!one.clock, resampled: !!one.resampled, alone: !!one.alone, reported: number(one.reported),
           })),
+          outs: (device.outs ?? []).map(socket),
+          ins: (device.ins ?? []).map(socket),
           records: (device.records ?? []).map((kept) => ({
             hash: text(kept.hash), measuredAt: text(kept.measuredAt),
             residualSamples: number(kept.residualSamples), residualMs: number(kept.residualMs),
-            slopeBuffers: number(kept.slopeBuffers), out: number(kept.out), heardOn: number(kept.heardOn ?? -1),
+            slopeBuffers: number(kept.slopeBuffers), out: text(kept.out), input: text(kept.in),
             clients: texts(kept.clients), sameClients: !!kept.sameClients,
           })),
         })),
         hasRun: !!d.run,
         run: !d.run ? noRun : {
-          device: text(d.run.device), out: number(d.run.out), running: !!d.run.running,
+          device: text(d.run.device), out: text(d.run.out), input: text(d.run.in), running: !!d.run.running,
           steps: (d.run.steps ?? []).map((step) => ({
-            buffer: number(step.buffer), heard: !!step.heard, channel: number(step.channel ?? -1),
+            buffer: number(step.buffer), heard: !!step.heard, on: text(step.on),
             samples: number(step.samples), spreadMs: number(step.spreadMs), why: text(step.why),
           })),
           finished: !!d.run.result,

@@ -2342,18 +2342,43 @@ async function latencyState() {
   try { found = m.devices(ITAJARA); } catch (error) { trouble = `the devices could not be listed: ${error.message}`; }
   try { kept = await m.records(); } catch (error) { trouble = trouble || `the store did not answer, so no record could be read: ${error.message}`; }
   const clientsNow = (() => { try { return m.clientsNow(); } catch { return []; } })();
+  const sockets = (device, isInput) =>
+    Array.from({ length: isInput ? device.in : device.out }, (_, channel) => m.socket(device, isInput, channel));
+  // The interfaces a device is: its members if it is an aggregate, itself if
+  // it is not. What a person plugs a cable into.
+  const interfaces = (device) =>
+    (device.members.length ? device.members : [{ ...device, absent: false, clock: false, resampled: null }]).map((member) => ({
+      name: String(member.name).trim(), maker: String(member.maker ?? "").trim(), transport: member.transport ?? "",
+      inputs: member.in, outputs: member.out, absent: !!member.absent,
+      clock: !!member.clock, resampled: member.resampled === true, alone: !device.members.length,
+      reported: (member.reportedIn ?? 0) + (member.reportedOut ?? 0),
+    }));
+  // A record's path as it was written down when kept, or, for a record older
+  // than that, as the channel numbers read against the device as it is now.
+  const pathSaid = (l, device) => {
+    const path = l.path ?? m.pathOf(l, device);
+    const name = (end, isInput) => `${end.interface} ${isInput ? "in" : "out"} ${end.number}`;
+    return path ? { out: name(path.out, false), in: name(path.in, true) } : { out: m.socket(device, false, l.out_ch ?? 0).label, in: "" };
+  };
   const devices = found.map((device) => ({
-    ...device,
+    name: device.name, in: device.in, out: device.out, transport: device.transport ?? "",
     engine: engine?.device === device.name,
+    interfaces: interfaces(device), outs: sockets(device, false), ins: sockets(device, true),
     // Newest first: the first is the one in force for this device.
     records: kept.filter((l) => String(l.device).toLowerCase() === device.name.toLowerCase()).reverse().map((l) => ({
       hash: l.hash, measuredAt: l.measured_at ?? "", residualSamples: l.residual_samples, residualMs: l.residual_ms,
-      slopeBuffers: l.slope_buffers, out: l.out_ch ?? 0, heardOn: l.points?.[0]?.channel ?? -1, clients: l.clients ?? [],
+      slopeBuffers: l.slope_buffers, ...pathSaid(l, device), clients: l.clients ?? [],
       sameClients: m.compare(l.clients ?? [], clientsNow).same,
     })),
   }));
   const run = latencyRun && {
-    device: latencyRun.device, out: latencyRun.out, running: latencyRun.running, steps: latencyRun.steps,
+    device: latencyRun.device, out: latencyRun.outLabel, in: latencyRun.inLabel,
+    running: latencyRun.running,
+    // A click that came back on another input is said in the sockets' names.
+    steps: latencyRun.steps.map((step) => ({
+      ...step, on: latencyRun.heardOn(step.channel),
+      why: Number.isInteger(step.elsewhere) ? `nothing on ${latencyRun.inLabel}; the click came back on ${latencyRun.heardOn(step.elsewhere)}` : step.why,
+    })),
     result: latencyRun.result && {
       residualSamples: latencyRun.result.residual_samples, residualMs: latencyRun.result.residual_ms,
       slopeBuffers: latencyRun.result.slope_buffers, sampleRate: latencyRun.result.sample_rate,

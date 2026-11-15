@@ -1865,3 +1865,7 @@ select.q-slot { field-sizing: content; }
 .q-latency-result p { margin: 0 0 .5em; max-width: 70ch; }
 .q-calibrate-steps td.q-latency-why { text-align: left; }
 .q-latency-records th:last-child { text-align: left; }
+.q-latency-through { margin: 6px 0 8px; font-size: 14px; color: var(--muted); }
+.q-latency-interfaces th, .q-latency-interfaces td { text-align: left; }
+.q-latency-interfaces th:nth-last-child(-n+3), .q-latency-interfaces td.is-number { text-align: right; }
+.q-latency-records th:nth-child(n+4), .q-latency-records td:nth-child(n+4) { text-align: left; }
