@@ -39,10 +39,12 @@ module Quadrat.Calibrate
   ( Fields
   , Own
   , Msg(..)
+  , Tab(..)
   , Run
   , Step
   , initial
   , handle
+  , keep
   , view
   ) where
 
@@ -77,6 +79,7 @@ import Hawser.Fetch (Trouble, troubleText)
 import Hawser.Fetch as Fetch
 import Hawser.Http (Endpoint)
 import Quadrat.Inventory as Inventory
+import Quadrat.Latency as Latency
 import Quadrat.Layout as PageLayout
 import Quadrat.Rig as Rig
 import Quadrat.Schedule as Schedule
@@ -120,9 +123,13 @@ type Fields r = (looper :: Maybe LooperState | Own r)
 -- | The page's own fields: `Fields` less the snapshot, which Quadrat's
 -- | `State` already carries for the Loop page.
 type Own r =
+  -- | Which of the page's tabs is shown, and the Latency tab's own state
+  -- | (see `Quadrat.Latency`).
+  ( calTab :: Tab
+  , calLatency :: Latency.State
   -- | The signal path. Realisers look the table up by this, and a table is
   -- | true only for its path.
-  ( calLabel :: String
+  , calLabel :: String
   -- | Which physical module, where it is, and anything worth saying.
   , calModule :: String
   , calWhere :: String
@@ -165,15 +172,27 @@ type Own r =
   | r
   )
 
+-- | The page's tabs: what can be calibrated. One page of several things for
+-- | now (AC, 2026-11-15), to become one page once they are designed together.
+data Tab
+  -- | How an oscillator tracks, and the table that corrects it.
+  = Oscillators
+  -- | An audio device's round trip.
+  | LatencyTab
+
+derive instance Eq Tab
+
 initial
-  :: { calLabel :: String, calModule :: String, calWhere :: String, calComment :: String, calCoarse :: String
+  :: { calTab :: Tab, calLatency :: Latency.State
+     , calLabel :: String, calModule :: String, calWhere :: String, calComment :: String, calCoarse :: String
      , calJack :: Int, calSource :: String, calFrom :: Number, calTo :: Number, calStep :: Number
      , calBusy :: String, calSaid :: String, calBefore :: Maybe Run, calAfter :: Maybe Run, calHeard :: Int, calKept :: String
      , calTuning :: Boolean, calBase :: Maybe Int, calMonitored :: Boolean
      , calPaths :: Array Stored, calModules :: Array Inventory.Module
      }
 initial =
-  { calLabel: "", calModule: "", calWhere: "", calComment: "", calCoarse: ""
+  { calTab: Oscillators, calLatency: Latency.initial
+  , calLabel: "", calModule: "", calWhere: "", calComment: "", calCoarse: ""
   , calJack: 1, calSource: "", calFrom: 0.0, calTo: 5.0, calStep: 0.25
   , calBusy: "", calSaid: "", calBefore: Nothing, calAfter: Nothing, calHeard: 0, calKept: ""
   , calTuning: false, calBase: Nothing, calMonitored: false
@@ -183,6 +202,8 @@ initial =
 data Msg
   -- | The page was opened: read which paths have been calibrated.
   = Load
+  | Show Tab
+  | LatencyMsg Latency.Msg
   -- | A path chosen from the menu, by its label; empty for a new one.
   | Pick String
   | SetLabel String
@@ -430,7 +451,15 @@ tableOf st measuredAt run =
 
 handle :: forall r act slots o m. MonadAff m => Msg -> Handler r act slots o m
 handle = case _ of
+  Show tab -> do
+    H.modify_ _ { calTab = tab }
+    when (tab == LatencyTab) (Latency.handle Latency.Refresh)
+
+  LatencyMsg msg -> Latency.handle msg
+
   Load -> do
+    st <- H.get
+    when (st.calTab == LatencyTab) (Latency.handle Latency.Refresh)
     owned <- liftAff Inventory.modules
     H.modify_ _ { calModules = owned }
     found <- liftAff Tables.curated
@@ -745,14 +774,32 @@ text :: forall w i. String -> HH.HTML w i
 text = HH.text
 
 view :: forall r w act. (Msg -> act) -> PageLayout.Side w act -> Record (Fields r) -> HH.HTML w act
-view wrap drawer st =
-  PageLayout.layout
-    { statement
-    , main: [ controls, said, curves, steps ]
-    , side: [ about ]
-    , drawer
-    }
+view wrap drawer st = case st.calTab of
+  Oscillators ->
+    PageLayout.layout
+      { statement: HH.div_ [ tabs, statement ]
+      , main: [ controls, said, curves, steps ]
+      , side: [ about ]
+      , drawer
+      }
+  LatencyTab ->
+    let
+      latency = Latency.view (wrap <<< LatencyMsg) st.calLatency
+    in
+      PageLayout.layout { statement: tabs, main: latency.main, side: latency.side, drawer }
   where
+  tabs =
+    HH.nav [ cls "q-calibrate-tabs" ]
+      ( [ { tab: Oscillators, label: "Oscillators", why: "how an oscillator tracks, and the table that corrects it" }
+        , { tab: LatencyTab, label: "Latency", why: "an audio device's round trip, which the looper subtracts" }
+        ] <#> \offered ->
+          HH.button
+            [ cls ("q-calibrate-tab" <> if offered.tab == st.calTab then " is-on" else ""), HP.title offered.why
+            , HE.onClick \_ -> wrap (Show offered.tab)
+            ]
+            [ text offered.label ]
+      )
+
   statement =
     Statement.statement Statement.defaultStatement
       { class_ = "q-say is-calibrate"

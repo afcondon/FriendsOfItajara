@@ -128,10 +128,10 @@
   };
   var applySecond = function(dictApply) {
     var apply13 = apply(dictApply);
-    var map59 = map(dictApply.Functor0());
+    var map60 = map(dictApply.Functor0());
     return function(a2) {
       return function(b2) {
-        return apply13(map59($$const(identity2))(a2))(b2);
+        return apply13(map60($$const(identity2))(a2))(b2);
       };
     };
   };
@@ -238,11 +238,11 @@
     };
   };
   var composeKleisli = function(dictBind) {
-    var bind114 = bind(dictBind);
+    var bind115 = bind(dictBind);
     return function(f) {
       return function(g) {
         return function(a2) {
-          return bind114(f(a2))(g);
+          return bind115(f(a2))(g);
         };
       };
     };
@@ -253,9 +253,9 @@
     }
   };
   var join = function(dictBind) {
-    var bind114 = bind(dictBind);
+    var bind115 = bind(dictBind);
     return function(m) {
-      return bind114(m)(identity3);
+      return bind115(m)(identity3);
     };
   };
 
@@ -704,8 +704,42 @@
     var str = n.toString();
     return isNaN(str + ".0") ? str : str + ".0";
   };
+  var showStringImpl = function(s) {
+    var l = s.length;
+    return '"' + s.replace(
+      /[\0-\x1F\x7F"\\]/g,
+      // eslint-disable-line no-control-regex
+      function(c, i2) {
+        switch (c) {
+          case '"':
+          case "\\":
+            return "\\" + c;
+          case "\x07":
+            return "\\a";
+          case "\b":
+            return "\\b";
+          case "\f":
+            return "\\f";
+          case "\n":
+            return "\\n";
+          case "\r":
+            return "\\r";
+          case "	":
+            return "\\t";
+          case "\v":
+            return "\\v";
+        }
+        var k = i2 + 1;
+        var empty8 = k < l && s[k] >= "0" && s[k] <= "9" ? "\\&" : "";
+        return "\\" + c.charCodeAt(0).toString(10) + empty8;
+      }
+    ) + '"';
+  };
 
   // output/Data.Show/index.js
+  var showString = {
+    show: showStringImpl
+  };
   var showNumber = {
     show: showNumberImpl
   };
@@ -1388,11 +1422,11 @@
   var eqTuple = function(dictEq) {
     var eq11 = eq(dictEq);
     return function(dictEq1) {
-      var eq18 = eq(dictEq1);
+      var eq19 = eq(dictEq1);
       return {
         eq: function(x) {
           return function(y) {
-            return eq11(x.value0)(y.value0) && eq18(x.value1)(y.value1);
+            return eq11(x.value0)(y.value0) && eq19(x.value1)(y.value1);
           };
         }
       };
@@ -1447,6 +1481,14 @@
       });
     };
   };
+  var gets = function(dictMonadState) {
+    var state1 = state(dictMonadState);
+    return function(f) {
+      return state1(function(s) {
+        return new Tuple(f(s), s);
+      });
+    };
+  };
   var get = function(dictMonadState) {
     return state(dictMonadState)(function(s) {
       return new Tuple(s, s);
@@ -1498,10 +1540,10 @@
   var $$try = function(dictMonadError) {
     var catchError1 = catchError(dictMonadError);
     var Monad0 = dictMonadError.MonadThrow0().Monad0();
-    var map59 = map(Monad0.Bind1().Apply0().Functor0());
+    var map60 = map(Monad0.Bind1().Apply0().Functor0());
     var pure28 = pure(Monad0.Applicative0());
     return function(a2) {
-      return catchError1(map59(Right.create)(a2))(function($52) {
+      return catchError1(map60(Right.create)(a2))(function($52) {
         return pure28(Left.create($52));
       });
     };
@@ -1685,7 +1727,7 @@
     };
   };
   var altExceptT = function(dictSemigroup) {
-    var append22 = append(dictSemigroup);
+    var append23 = append(dictSemigroup);
     return function(dictMonad) {
       var Bind1 = dictMonad.Bind1();
       var bind33 = bind(Bind1);
@@ -1706,7 +1748,7 @@
                   }
                   ;
                   if (rn instanceof Left) {
-                    return pure28(new Left(append22(rm.value0)(rn.value0)));
+                    return pure28(new Left(append23(rm.value0)(rn.value0)));
                   }
                   ;
                   throw new Error("Failed pattern match at Control.Monad.Except.Trans (line 87, column 9 - line 89, column 49): " + [rn.constructor.name]);
@@ -1806,7 +1848,7 @@
   var intercalate = function(dictFoldable) {
     var foldl22 = foldl(dictFoldable);
     return function(dictMonoid) {
-      var append22 = append(dictMonoid.Semigroup0());
+      var append23 = append(dictMonoid.Semigroup0());
       var mempty3 = mempty(dictMonoid);
       return function(sep) {
         return function(xs) {
@@ -1821,7 +1863,7 @@
               ;
               return {
                 init: false,
-                acc: append22(v.acc)(append22(sep)(v1))
+                acc: append23(v.acc)(append23(sep)(v1))
               };
             };
           };
@@ -1996,12 +2038,12 @@
   var foldMapDefaultR = function(dictFoldable) {
     var foldr22 = foldr(dictFoldable);
     return function(dictMonoid) {
-      var append22 = append(dictMonoid.Semigroup0());
+      var append23 = append(dictMonoid.Semigroup0());
       var mempty3 = mempty(dictMonoid);
       return function(f) {
         return foldr22(function(x) {
           return function(acc) {
-            return append22(f(x))(acc);
+            return append23(f(x))(acc);
           };
         })(mempty3);
       };
@@ -2076,7 +2118,7 @@
       };
     }
     return function(apply8) {
-      return function(map59) {
+      return function(map60) {
         return function(pure28) {
           return function(f) {
             return function(array) {
@@ -2085,14 +2127,14 @@
                   case 0:
                     return pure28([]);
                   case 1:
-                    return map59(array1)(f(array[bot]));
+                    return map60(array1)(f(array[bot]));
                   case 2:
-                    return apply8(map59(array2)(f(array[bot])))(f(array[bot + 1]));
+                    return apply8(map60(array2)(f(array[bot])))(f(array[bot + 1]));
                   case 3:
-                    return apply8(apply8(map59(array3)(f(array[bot])))(f(array[bot + 1])))(f(array[bot + 2]));
+                    return apply8(apply8(map60(array3)(f(array[bot])))(f(array[bot + 1])))(f(array[bot + 2]));
                   default:
                     var pivot = bot + Math.floor((top3 - bot) / 4) * 2;
-                    return apply8(map59(concat2)(go2(bot, pivot)))(go2(pivot, top3));
+                    return apply8(map60(concat2)(go2(bot, pivot)))(go2(pivot, top3));
                 }
               }
               return go2(0, array.length);
@@ -2321,11 +2363,11 @@
       return go2;
     },
     foldMap: function(dictMonoid) {
-      var append22 = append(dictMonoid.Semigroup0());
+      var append23 = append(dictMonoid.Semigroup0());
       var mempty3 = mempty(dictMonoid);
       return function(f) {
         return foldl(foldableList)(function(acc) {
-          var $286 = append22(acc);
+          var $286 = append23(acc);
           return function($287) {
             return $286(f($287));
           };
@@ -3209,8 +3251,8 @@
       if (aff.tag === Aff.Pure.tag) {
         return Aff.Pure(f(aff._1));
       } else {
-        return Aff.Bind(aff, function(value20) {
-          return Aff.Pure(f(value20));
+        return Aff.Bind(aff, function(value21) {
+          return Aff.Pure(f(value21));
         });
       }
     };
@@ -3621,18 +3663,18 @@
   };
 
   // output/Foreign/foreign.js
-  function typeOf(value20) {
-    return typeof value20;
+  function typeOf(value21) {
+    return typeof value21;
   }
-  function tagOf(value20) {
-    return Object.prototype.toString.call(value20).slice(8, -1);
+  function tagOf(value21) {
+    return Object.prototype.toString.call(value21).slice(8, -1);
   }
 
   // output/Data.Int/foreign.js
   var fromNumberImpl = function(just) {
-    return function(nothing) {
+    return function(nothing2) {
       return function(n) {
-        return (n | 0) === n ? just(n) : nothing;
+        return (n | 0) === n ? just(n) : nothing2;
       };
     };
   };
@@ -3640,7 +3682,7 @@
     return n;
   };
   var fromStringAsImpl = function(just) {
-    return function(nothing) {
+    return function(nothing2) {
       return function(radix) {
         var digits;
         if (radix < 11) {
@@ -3654,9 +3696,9 @@
         return function(s) {
           if (pattern2.test(s)) {
             var i2 = parseInt(s, radix);
-            return (i2 | 0) === i2 ? just(i2) : nothing;
+            return (i2 | 0) === i2 ? just(i2) : nothing2;
           } else {
-            return nothing;
+            return nothing2;
           }
         };
       };
@@ -3665,12 +3707,12 @@
 
   // output/Data.Number/foreign.js
   var isFiniteImpl = isFinite;
-  function fromStringImpl(str, isFinite2, just, nothing) {
+  function fromStringImpl(str, isFinite2, just, nothing2) {
     var num2 = parseFloat(str);
     if (isFinite2(num2)) {
       return just(num2);
     } else {
-      return nothing;
+      return nothing2;
     }
   }
   var abs = Math.abs;
@@ -3805,11 +3847,11 @@
     };
   };
   var _indexOf = function(just) {
-    return function(nothing) {
+    return function(nothing2) {
       return function(x) {
         return function(s) {
           var i2 = s.indexOf(x);
-          return i2 === -1 ? nothing : just(i2);
+          return i2 === -1 ? nothing2 : just(i2);
         };
       };
     };
@@ -3896,16 +3938,16 @@
     var pure113 = pure(applicativeExceptT(dictMonad));
     var fail1 = fail(dictMonad);
     return function(tag2) {
-      return function(value20) {
-        if (tagOf(value20) === tag2) {
-          return pure113(unsafeFromForeign(value20));
+      return function(value21) {
+        if (tagOf(value21) === tag2) {
+          return pure113(unsafeFromForeign(value21));
         }
         ;
         if (otherwise) {
-          return fail1(new TypeMismatch(tag2, tagOf(value20)));
+          return fail1(new TypeMismatch(tag2, tagOf(value21)));
         }
         ;
-        throw new Error("Failed pattern match at Foreign (line 123, column 1 - line 123, column 104): " + [tag2.constructor.name, value20.constructor.name]);
+        throw new Error("Failed pattern match at Foreign (line 123, column 1 - line 123, column 104): " + [tag2.constructor.name, value21.constructor.name]);
       };
     };
   };
@@ -4237,18 +4279,18 @@
     result[n] = i2;
     return result;
   };
-  var replicateFill = function(count, value20) {
+  var replicateFill = function(count, value21) {
     if (count < 1) {
       return [];
     }
     var result = new Array(count);
-    return result.fill(value20);
+    return result.fill(value21);
   };
-  var replicatePolyfill = function(count, value20) {
+  var replicatePolyfill = function(count, value21) {
     var result = [];
     var n = 0;
     for (var i2 = 0; i2 < count; i2++) {
-      result[n++] = value20;
+      result[n++] = value21;
     }
     return result;
   };
@@ -4284,36 +4326,36 @@
   var unconsImpl = function(empty8, next, xs) {
     return xs.length === 0 ? empty8({}) : next(xs[0])(xs.slice(1));
   };
-  var indexImpl = function(just, nothing, xs, i2) {
-    return i2 < 0 || i2 >= xs.length ? nothing : just(xs[i2]);
+  var indexImpl = function(just, nothing2, xs, i2) {
+    return i2 < 0 || i2 >= xs.length ? nothing2 : just(xs[i2]);
   };
-  var findMapImpl = function(nothing, isJust2, f, xs) {
+  var findMapImpl = function(nothing2, isJust2, f, xs) {
     for (var i2 = 0; i2 < xs.length; i2++) {
       var result = f(xs[i2]);
       if (isJust2(result)) return result;
     }
-    return nothing;
+    return nothing2;
   };
-  var findIndexImpl = function(just, nothing, f, xs) {
+  var findIndexImpl = function(just, nothing2, f, xs) {
     for (var i2 = 0, l = xs.length; i2 < l; i2++) {
       if (f(xs[i2])) return just(i2);
     }
-    return nothing;
+    return nothing2;
   };
-  var findLastIndexImpl = function(just, nothing, f, xs) {
+  var findLastIndexImpl = function(just, nothing2, f, xs) {
     for (var i2 = xs.length - 1; i2 >= 0; i2--) {
       if (f(xs[i2])) return just(i2);
     }
-    return nothing;
+    return nothing2;
   };
-  var _deleteAt = function(just, nothing, i2, l) {
-    if (i2 < 0 || i2 >= l.length) return nothing;
+  var _deleteAt = function(just, nothing2, i2, l) {
+    if (i2 < 0 || i2 >= l.length) return nothing2;
     var l1 = l.slice();
     l1.splice(i2, 1);
     return just(l1);
   };
-  var _updateAt = function(just, nothing, i2, a2, l) {
-    if (i2 < 0 || i2 >= l.length) return nothing;
+  var _updateAt = function(just, nothing2, i2, a2, l) {
+    if (i2 < 0 || i2 >= l.length) return nothing2;
     var l1 = l.slice();
     l1[i2] = a2;
     return just(l1);
@@ -4761,10 +4803,10 @@
   };
   var filter2 = /* @__PURE__ */ runFn2(filterImpl);
   var elemIndex = function(dictEq) {
-    var eq25 = eq(dictEq);
+    var eq26 = eq(dictEq);
     return function(x) {
       return findIndex2(function(v) {
-        return eq25(v)(x);
+        return eq26(v)(x);
       });
     };
   };
@@ -4823,7 +4865,7 @@
   };
   var catMaybes2 = /* @__PURE__ */ mapMaybe2(/* @__PURE__ */ identity(categoryFn));
   var any2 = /* @__PURE__ */ runFn2(anyImpl);
-  var nubByEq2 = function(eq25) {
+  var nubByEq2 = function(eq26) {
     return function(xs) {
       return (function __do4() {
         var arr = newSTArray();
@@ -4831,7 +4873,7 @@
           return function __do5() {
             var e = map22((function() {
               var $194 = any2(function(v) {
-                return eq25(v)(x);
+                return eq26(v)(x);
               });
               return function($195) {
                 return !$194($195);
@@ -6501,6 +6543,13 @@
   })();
 
   // output/Data.String.Common/foreign.js
+  var replace = function(s1) {
+    return function(s2) {
+      return function(s3) {
+        return s3.replace(s1, s2);
+      };
+    };
+  };
   var replaceAll = function(s1) {
     return function(s2) {
       return function(s3) {
@@ -7010,7 +7059,7 @@
       return false;
     }
     ;
-    throw new Error("Failed pattern match at Foreign.LooperSocket (line 455, column 16 - line 461, column 16): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Foreign.LooperSocket (line 461, column 16 - line 467, column 16): " + [v.constructor.name]);
   };
   var defaultUrl = "ws://127.0.0.1:3028";
   var connect2 = connectImpl;
@@ -7090,31 +7139,31 @@
   };
 
   // output/Web.Internal.FFI/foreign.js
-  function _unsafeReadProtoTagged(nothing, just, name19, value20) {
+  function _unsafeReadProtoTagged(nothing2, just, name19, value21) {
     if (typeof window !== "undefined") {
       var ty = window[name19];
-      if (ty != null && value20 instanceof ty) {
-        return just(value20);
+      if (ty != null && value21 instanceof ty) {
+        return just(value21);
       }
     }
-    var obj = value20;
+    var obj = value21;
     while (obj != null) {
       var proto = Object.getPrototypeOf(obj);
       var constructorName = proto.constructor.name;
       if (constructorName === name19) {
-        return just(value20);
+        return just(value21);
       } else if (constructorName === "Object") {
-        return nothing;
+        return nothing2;
       }
       obj = proto;
     }
-    return nothing;
+    return nothing2;
   }
 
   // output/Web.Internal.FFI/index.js
   var unsafeReadProtoTagged = function(name19) {
-    return function(value20) {
-      return _unsafeReadProtoTagged(Nothing.value, Just.create, name19, value20);
+    return function(value21) {
+      return _unsafeReadProtoTagged(Nothing.value, Just.create, name19, value21);
     };
   };
 
@@ -7177,12 +7226,12 @@
   };
 
   // output/Web.HTML.HTMLElement/foreign.js
-  function _read(nothing, just, value20) {
-    var tag2 = Object.prototype.toString.call(value20);
+  function _read(nothing2, just, value21) {
+    var tag2 = Object.prototype.toString.call(value21);
     if (tag2.indexOf("[object HTML") === 0 && tag2.indexOf("Element]") === tag2.length - 8) {
-      return just(value20);
+      return just(value21);
     } else {
-      return nothing;
+      return nothing2;
     }
   }
 
@@ -9609,6 +9658,7 @@
   var h1_ = /* @__PURE__ */ h1([]);
   var h2 = /* @__PURE__ */ element2("h2");
   var h2_ = /* @__PURE__ */ h2([]);
+  var h3 = /* @__PURE__ */ element2("h3");
   var h4 = /* @__PURE__ */ element2("h4");
   var h4_ = /* @__PURE__ */ h4([]);
   var header = /* @__PURE__ */ element2("header");
@@ -9676,6 +9726,7 @@
   var id2 = /* @__PURE__ */ prop22("id");
   var href4 = /* @__PURE__ */ prop22("href");
   var disabled10 = /* @__PURE__ */ prop1("disabled");
+  var colSpan2 = /* @__PURE__ */ prop3("colSpan");
   var classes = /* @__PURE__ */ (function() {
     var $32 = prop22("className");
     var $33 = joinWith(" ");
@@ -9721,8 +9772,8 @@
   };
 
   // output/Foreign.Index/foreign.js
-  function unsafeReadPropImpl(f, s, key2, value20) {
-    return value20 == null ? f : s(value20[key2]);
+  function unsafeReadPropImpl(f, s, key2, value21) {
+    return value21 == null ? f : s(value21[key2]);
   }
 
   // output/Foreign.Index/index.js
@@ -9730,8 +9781,8 @@
     var fail2 = fail(dictMonad);
     var pure28 = pure(applicativeExceptT(dictMonad));
     return function(k) {
-      return function(value20) {
-        return unsafeReadPropImpl(fail2(new TypeMismatch("object", typeOf(value20))), pure28, k, value20);
+      return function(value21) {
+        return unsafeReadPropImpl(fail2(new TypeMismatch("object", typeOf(value21))), pure28, k, value21);
       };
     };
   };
@@ -11760,10 +11811,10 @@
       };
     }
   };
-  var pushLog = function(text8) {
+  var pushLog = function(text9) {
     return function(lines) {
       var v = uncons2(lines);
-      if (v instanceof Just && v.value0.head.text === text8) {
+      if (v instanceof Just && v.value0.head.text === text9) {
         return cons2({
           text: v.value0.head.text,
           times: v.value0.head.times + 1 | 0
@@ -11771,7 +11822,7 @@
       }
       ;
       return take3(60)(cons2({
-        text: text8,
+        text: text9,
         times: 1
       })(lines));
     };
@@ -12051,23 +12102,23 @@
   var fromCharCode3 = /* @__PURE__ */ toEnum(boundedEnumChar);
 
   // output/Hawser.Bytes/foreign.js
-  var float64ToBytes = (value20) => {
-    const view3 = new DataView(new ArrayBuffer(8));
-    view3.setFloat64(0, value20, false);
-    return Array.from(new Uint8Array(view3.buffer));
+  var float64ToBytes = (value21) => {
+    const view4 = new DataView(new ArrayBuffer(8));
+    view4.setFloat64(0, value21, false);
+    return Array.from(new Uint8Array(view4.buffer));
   };
-  var float64FromBytesImpl = (just) => (nothing) => (bytes) => {
-    if (bytes.length !== 8) return nothing;
-    const view3 = new DataView(new ArrayBuffer(8));
-    bytes.forEach((byte, index4) => view3.setUint8(index4, byte));
-    return just(view3.getFloat64(0, false));
+  var float64FromBytesImpl = (just) => (nothing2) => (bytes) => {
+    if (bytes.length !== 8) return nothing2;
+    const view4 = new DataView(new ArrayBuffer(8));
+    bytes.forEach((byte, index4) => view4.setUint8(index4, byte));
+    return just(view4.getFloat64(0, false));
   };
-  var utf8ToBytes = (text8) => Array.from(new TextEncoder().encode(text8));
-  var utf8FromBytesImpl = (just) => (nothing) => (bytes) => {
+  var utf8ToBytes = (text9) => Array.from(new TextEncoder().encode(text9));
+  var utf8FromBytesImpl = (just) => (nothing2) => (bytes) => {
     try {
       return just(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bytes)));
     } catch {
-      return nothing;
+      return nothing2;
     }
   };
 
@@ -12075,8 +12126,8 @@
   var utf8FromBytes = /* @__PURE__ */ (function() {
     return utf8FromBytesImpl(Just.create)(Nothing.value);
   })();
-  var int32ToBytes = function(value20) {
-    return [value20 >> 24 & 255, value20 >> 16 & 255, value20 >> 8 & 255, value20 & 255];
+  var int32ToBytes = function(value21) {
+    return [value21 >> 24 & 255, value21 >> 16 & 255, value21 >> 8 & 255, value21 & 255];
   };
   var int32FromBytes = function(v) {
     if (v.length === 4) {
@@ -12507,14 +12558,14 @@
     var unreserved = function($$byte) {
       return $$byte >= 48 && $$byte <= 57 || ($$byte >= 65 && $$byte <= 90 || ($$byte >= 97 && $$byte <= 122 || ($$byte === 45 || ($$byte === 46 || ($$byte === 95 || $$byte === 126)))));
     };
-    var hexDigit = function(value20) {
+    var hexDigit = function(value21) {
       return character((function() {
-        var $207 = value20 < 10;
+        var $207 = value21 < 10;
         if ($207) {
-          return 48 + value20 | 0;
+          return 48 + value21 | 0;
         }
         ;
-        return 55 + value20 | 0;
+        return 55 + value21 | 0;
       })());
     };
     var encodeByte = function($$byte) {
@@ -12969,8 +13020,8 @@
     return {
       tag: "s",
       width: Nothing.value,
-      toBytes: function(text8) {
-        var characters = append13(utf8ToBytes(text8))([0]);
+      toBytes: function(text9) {
+        var characters = append13(utf8ToBytes(text9))([0]);
         return append13(characters)(replicate(mod4(4 - mod4(length3(characters))(4) | 0)(4))(0));
       },
       extent: function(at4) {
@@ -13520,7 +13571,7 @@
       init3.body = body3;
       init3.headers = { "Content-Type": "application/json" };
     }
-    fetch(url, init3).then((answer) => answer.text().then((text8) => onAnswer({ status: answer.status, body: text8 }))).catch((error4) => onNone(method2 + " " + url + ": " + String(error4 && error4.message ? error4.message : error4))).finally(() => clearTimeout(timer));
+    fetch(url, init3).then((answer) => answer.text().then((text9) => onAnswer({ status: answer.status, body: text9 }))).catch((error4) => onNone(method2 + " " + url + ": " + String(error4 && error4.message ? error4.message : error4))).finally(() => clearTimeout(timer));
     return () => {
       clearTimeout(timer);
       control.abort();
@@ -13950,9 +14001,9 @@
     return owned.maker + (" " + (owned.model + (" [" + (owned.key + "]"))));
   };
   var keyOf = function(owned) {
-    return function(text8) {
+    return function(text9) {
       return mapFlipped6(find2(function(candidate) {
-        return said(candidate) === text8;
+        return said(candidate) === text9;
       })(owned))(function(v) {
         return v.key;
       });
@@ -14014,16 +14065,753 @@
     });
   });
 
+  // output/Quadrat.Latency/foreign.js
+  var text7 = (value21) => String(value21 ?? "");
+  var number2 = (value21) => Number(value21 ?? 0);
+  var texts = (values) => (values ?? []).map(text7);
+  var noRun = {
+    device: "",
+    out: 0,
+    running: false,
+    steps: [],
+    finished: false,
+    residualSamples: 0,
+    residualMs: 0,
+    slopeBuffers: 0,
+    problems: [],
+    error: "",
+    kept: "",
+    said: ""
+  };
+  var nothing = (trouble) => ({
+    ok: false,
+    trouble,
+    clientsNow: [],
+    devices: [],
+    check: "",
+    hasEngine: false,
+    engine: { device: "", samples: 0, from: "" },
+    hasRun: false,
+    run: noRun
+  });
+  var seenImpl = () => fetch("/api/latency").then((answer) => answer.json()).then((d) => {
+    if (!d.ok) return nothing(text7(d.error) || "the server could not say");
+    return {
+      ok: true,
+      trouble: text7(d.trouble),
+      clientsNow: texts(d.clientsNow),
+      check: text7(d.check),
+      hasEngine: !!d.engine,
+      engine: { device: text7(d.engine?.device), samples: number2(d.engine?.samples), from: text7(d.engine?.from) },
+      devices: (d.devices ?? []).map((device) => ({
+        name: text7(device.name),
+        inputs: number2(device.in),
+        outputs: number2(device.out),
+        engine: !!device.engine,
+        members: (device.members ?? []).map((member4) => ({
+          name: text7(member4.name),
+          inputs: number2(member4.in),
+          firstInput: number2(member4.firstIn),
+          outputs: number2(member4.out),
+          firstOutput: number2(member4.firstOut),
+          absent: !!member4.absent
+        })),
+        records: (device.records ?? []).map((kept) => ({
+          hash: text7(kept.hash),
+          measuredAt: text7(kept.measuredAt),
+          residualSamples: number2(kept.residualSamples),
+          residualMs: number2(kept.residualMs),
+          slopeBuffers: number2(kept.slopeBuffers),
+          out: number2(kept.out),
+          heardOn: number2(kept.heardOn ?? -1),
+          clients: texts(kept.clients),
+          sameClients: !!kept.sameClients
+        }))
+      })),
+      hasRun: !!d.run,
+      run: !d.run ? noRun : {
+        device: text7(d.run.device),
+        out: number2(d.run.out),
+        running: !!d.run.running,
+        steps: (d.run.steps ?? []).map((step5) => ({
+          buffer: number2(step5.buffer),
+          heard: !!step5.heard,
+          channel: number2(step5.channel ?? -1),
+          samples: number2(step5.samples),
+          spreadMs: number2(step5.spreadMs),
+          why: text7(step5.why)
+        })),
+        finished: !!d.run.result,
+        residualSamples: number2(d.run.result?.residualSamples),
+        residualMs: number2(d.run.result?.residualMs),
+        slopeBuffers: number2(d.run.result?.slopeBuffers),
+        problems: texts(d.run.problems),
+        error: text7(d.run.error),
+        kept: text7(d.run.kept),
+        said: text7(d.run.said)
+      }
+    };
+  }).catch((error4) => nothing(text7(error4.message ?? error4)));
+  var postImpl = (path) => (body3) => () => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: body3 }).then((answer) => answer.json()).then((d) => ({ ok: !!d.ok, error: text7(d.error) })).catch((error4) => ({ ok: false, error: text7(error4.message ?? error4) }));
+
+  // output/Quadrat.Latency/index.js
+  var $runtime_lazy10 = function(name19, moduleName, init3) {
+    var state4 = 0;
+    var val;
+    return function(lineNumber) {
+      if (state4 === 2) return val;
+      if (state4 === 1) throw new ReferenceError(name19 + " was needed before it finished initializing (module " + moduleName + ", line " + lineNumber + ")", moduleName, lineNumber);
+      state4 = 1;
+      val = init3();
+      state4 = 2;
+      return val;
+    };
+  };
+  var modify_4 = /* @__PURE__ */ modify_2(monadStateHalogenM);
+  var bind18 = /* @__PURE__ */ bind(bindHalogenM);
+  var discard7 = /* @__PURE__ */ discard(discardUnit)(bindHalogenM);
+  var gets2 = /* @__PURE__ */ gets(monadStateHalogenM);
+  var when6 = /* @__PURE__ */ when(applicativeHalogenM);
+  var show7 = /* @__PURE__ */ show(showString);
+  var show32 = /* @__PURE__ */ show(showInt);
+  var map33 = /* @__PURE__ */ map(functorArray);
+  var mapFlipped7 = /* @__PURE__ */ mapFlipped(functorArray);
+  var append14 = /* @__PURE__ */ append(semigroupArray);
+  var bind19 = /* @__PURE__ */ bind(bindMaybe);
+  var value13 = /* @__PURE__ */ value12(isPropString);
+  var eq13 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqInt));
+  var Refresh = /* @__PURE__ */ (function() {
+    function Refresh2() {
+    }
+    ;
+    Refresh2.value = new Refresh2();
+    return Refresh2;
+  })();
+  var ChooseDevice = /* @__PURE__ */ (function() {
+    function ChooseDevice2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    ChooseDevice2.create = function(value0) {
+      return new ChooseDevice2(value0);
+    };
+    return ChooseDevice2;
+  })();
+  var ChooseOut = /* @__PURE__ */ (function() {
+    function ChooseOut2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    ChooseOut2.create = function(value0) {
+      return new ChooseOut2(value0);
+    };
+    return ChooseOut2;
+  })();
+  var Measure = /* @__PURE__ */ (function() {
+    function Measure2() {
+    }
+    ;
+    Measure2.value = new Measure2();
+    return Measure2;
+  })();
+  var Stop = /* @__PURE__ */ (function() {
+    function Stop2() {
+    }
+    ;
+    Stop2.value = new Stop2();
+    return Stop2;
+  })();
+  var Keep = /* @__PURE__ */ (function() {
+    function Keep3() {
+    }
+    ;
+    Keep3.value = new Keep3();
+    return Keep3;
+  })();
+  var RestartLooper = /* @__PURE__ */ (function() {
+    function RestartLooper2() {
+    }
+    ;
+    RestartLooper2.value = new RestartLooper2();
+    return RestartLooper2;
+  })();
+  var whole2 = /* @__PURE__ */ toStringWith(/* @__PURE__ */ fixed2(0));
+  var show22 = /* @__PURE__ */ toStringWith(/* @__PURE__ */ fixed2(2));
+  var show13 = /* @__PURE__ */ toStringWith(/* @__PURE__ */ fixed2(1));
+  var initial = /* @__PURE__ */ (function() {
+    return {
+      seen: Nothing.value,
+      device: "",
+      out: Nothing.value,
+      said: "",
+      watching: false
+    };
+  })();
+  var handle = function(dictMonadAff) {
+    var liftAff2 = liftAff(monadAffHalogenM(dictMonadAff));
+    var change2 = function(f) {
+      return modify_4(function(st) {
+        var $58 = {};
+        for (var $59 in st) {
+          if ({}.hasOwnProperty.call(st, $59)) {
+            $58[$59] = st[$59];
+          }
+          ;
+        }
+        ;
+        $58.calLatency = f(st.calLatency);
+        return $58;
+      });
+    };
+    var refresh = bind18(liftAff2(toAffE(seenImpl)))(function(seen) {
+      return change2(function(st) {
+        var $62 = {};
+        for (var $63 in st) {
+          if ({}.hasOwnProperty.call(st, $63)) {
+            $62[$63] = st[$63];
+          }
+          ;
+        }
+        ;
+        $62.seen = new Just(seen);
+        $62.device = (function() {
+          var $61 = st.device === "" && seen.hasEngine;
+          if ($61) {
+            return seen.engine.device;
+          }
+          ;
+          return st.device;
+        })();
+        return $62;
+      });
+    });
+    var watch = discard7(change2(function(v) {
+      var $65 = {};
+      for (var $66 in v) {
+        if ({}.hasOwnProperty.call(v, $66)) {
+          $65[$66] = v[$66];
+        }
+        ;
+      }
+      ;
+      $65.watching = true;
+      return $65;
+    }))(function() {
+      var $lazy_again = $runtime_lazy10("again", "Quadrat.Latency", function() {
+        return discard7(liftAff2(delay(400)))(function() {
+          return discard7(refresh)(function() {
+            return bind18(gets2(function(v) {
+              return v.calLatency.seen;
+            }))(function(seen) {
+              return when6(maybe(false)(function(latest2) {
+                return latest2.hasRun && latest2.run.running;
+              })(seen))($lazy_again(220));
+            });
+          });
+        });
+      });
+      var again = $lazy_again(216);
+      return discard7(again)(function() {
+        return change2(function(v) {
+          var $68 = {};
+          for (var $69 in v) {
+            if ({}.hasOwnProperty.call(v, $69)) {
+              $68[$69] = v[$69];
+            }
+            ;
+          }
+          ;
+          $68.watching = false;
+          return $68;
+        });
+      });
+    });
+    return function(v) {
+      if (v instanceof Refresh) {
+        return discard7(refresh)(function() {
+          return bind18(gets2(function(v1) {
+            return v1.calLatency;
+          }))(function(st) {
+            return when6(maybe(false)(function(seen) {
+              return seen.hasRun && seen.run.running;
+            })(st.seen) && !st.watching)(watch);
+          });
+        });
+      }
+      ;
+      if (v instanceof ChooseDevice) {
+        return change2(function(v1) {
+          var $72 = {};
+          for (var $73 in v1) {
+            if ({}.hasOwnProperty.call(v1, $73)) {
+              $72[$73] = v1[$73];
+            }
+            ;
+          }
+          ;
+          $72.device = v.value0;
+          $72.out = Nothing.value;
+          $72.said = "";
+          return $72;
+        });
+      }
+      ;
+      if (v instanceof ChooseOut) {
+        return change2(function(v1) {
+          var $76 = {};
+          for (var $77 in v1) {
+            if ({}.hasOwnProperty.call(v1, $77)) {
+              $76[$77] = v1[$77];
+            }
+            ;
+          }
+          ;
+          $76.out = fromString2(v.value0);
+          $76.said = "";
+          return $76;
+        });
+      }
+      ;
+      if (v instanceof Measure) {
+        return bind18(gets2(function(v1) {
+          return v1.calLatency;
+        }))(function(st) {
+          if (st.out instanceof Nothing) {
+            return change2(function(v1) {
+              var $81 = {};
+              for (var $82 in v1) {
+                if ({}.hasOwnProperty.call(v1, $82)) {
+                  $81[$82] = v1[$82];
+                }
+                ;
+              }
+              ;
+              $81.said = "choose the output the cable is in";
+              return $81;
+            });
+          }
+          ;
+          if (st.out instanceof Just) {
+            return bind18(liftAff2(toAffE(postImpl("/api/latency/measure")('{"device":' + (show7(st.device) + (',"out":' + (show32(st.out.value0) + "}")))))))(function(answer) {
+              if (answer.ok) {
+                return discard7(change2(function(v1) {
+                  var $85 = {};
+                  for (var $86 in v1) {
+                    if ({}.hasOwnProperty.call(v1, $86)) {
+                      $85[$86] = v1[$86];
+                    }
+                    ;
+                  }
+                  ;
+                  $85.said = "";
+                  return $85;
+                }))(function() {
+                  return discard7(refresh)(function() {
+                    return watch;
+                  });
+                });
+              }
+              ;
+              return change2(function(v1) {
+                var $88 = {};
+                for (var $89 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $89)) {
+                    $88[$89] = v1[$89];
+                  }
+                  ;
+                }
+                ;
+                $88.said = answer.error;
+                return $88;
+              });
+            });
+          }
+          ;
+          throw new Error("Failed pattern match at Quadrat.Latency (line 174, column 5 - line 183, column 46): " + [st.out.constructor.name]);
+        });
+      }
+      ;
+      if (v instanceof Stop) {
+        return bind18(liftAff2(toAffE(postImpl("/api/latency/stop")("{}"))))(function() {
+          return refresh;
+        });
+      }
+      ;
+      if (v instanceof Keep) {
+        return bind18(liftAff2(toAffE(postImpl("/api/latency/keep")("{}"))))(function(answer) {
+          return discard7(change2(function(v1) {
+            var $93 = {};
+            for (var $94 in v1) {
+              if ({}.hasOwnProperty.call(v1, $94)) {
+                $93[$94] = v1[$94];
+              }
+              ;
+            }
+            ;
+            $93.said = (function() {
+              if (answer.ok) {
+                return "";
+              }
+              ;
+              return answer.error;
+            })();
+            return $93;
+          }))(function() {
+            return refresh;
+          });
+        });
+      }
+      ;
+      if (v instanceof RestartLooper) {
+        return discard7(change2(function(v1) {
+          var $96 = {};
+          for (var $97 in v1) {
+            if ({}.hasOwnProperty.call(v1, $97)) {
+              $96[$97] = v1[$97];
+            }
+            ;
+          }
+          ;
+          $96.said = "restarting the looper\u2026";
+          return $96;
+        }))(function() {
+          return bind18(liftAff2(toAffE(postImpl("/api/latency/restart-looper")("{}"))))(function(answer) {
+            return discard7(liftAff2(delay(1500)))(function() {
+              return discard7(change2(function(v1) {
+                var $100 = {};
+                for (var $101 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $101)) {
+                    $100[$101] = v1[$101];
+                  }
+                  ;
+                }
+                ;
+                $100.said = (function() {
+                  if (answer.ok) {
+                    return "";
+                  }
+                  ;
+                  return answer.error;
+                })();
+                return $100;
+              }))(function() {
+                return refresh;
+              });
+            });
+          });
+        });
+      }
+      ;
+      throw new Error("Failed pattern match at Quadrat.Latency (line 162, column 10 - line 200, column 12): " + [v.constructor.name]);
+    };
+  };
+  var cls2 = function($137) {
+    return class_(ClassName($137));
+  };
+  var channelName = function(isInput) {
+    return function(device) {
+      return function(channel2) {
+        var number3 = channel2 + 1 | 0;
+        var owner = find2(function(member4) {
+          var first = (function() {
+            if (isInput) {
+              return member4.firstInput;
+            }
+            ;
+            return member4.firstOutput;
+          })();
+          var count = (function() {
+            if (isInput) {
+              return member4.inputs;
+            }
+            ;
+            return member4.outputs;
+          })();
+          return !member4.absent && (number3 >= first && number3 < (first + count | 0));
+        })(device.members);
+        if (owner instanceof Just) {
+          return trim(owner.value0.name) + (" " + show32((number3 - (function() {
+            if (isInput) {
+              return owner.value0.firstInput;
+            }
+            ;
+            return owner.value0.firstOutput;
+          })() | 0) + 1 | 0));
+        }
+        ;
+        if (owner instanceof Nothing) {
+          return show32(number3);
+        }
+        ;
+        throw new Error("Failed pattern match at Quadrat.Latency (line 254, column 5 - line 256, column 29): " + [owner.constructor.name]);
+      };
+    };
+  };
+  var view = function(wrap4) {
+    return function(st) {
+      var running = function(seen) {
+        return seen.hasRun && seen.run.running;
+      };
+      var progress2 = function(seen) {
+        var $108 = !seen.hasRun;
+        if ($108) {
+          return text5("");
+        }
+        ;
+        var device = find2(function(candidate) {
+          return candidate.name === seen.run.device;
+        })(seen.devices);
+        var heardOn = function(channel2) {
+          return maybe(show32(channel2 + 1 | 0))(function(found) {
+            return channelName(true)(found)(channel2);
+          })(device);
+        };
+        var outName = maybe(show32(seen.run.out + 1 | 0))(function(found) {
+          return channelName(false)(found)(seen.run.out);
+        })(device);
+        return section([cls2("q-latency-run")])([h3([cls2("q-latency-heading")])([text5(trim(seen.run.device) + (", output " + (outName + (function() {
+          if (seen.run.running) {
+            return ": measuring\u2026";
+          }
+          ;
+          return "";
+        })())))]), table([cls2("q-calibrate-steps")])([thead_([tr_(map33(function(heading) {
+          return th_([text5(heading)]);
+        })(["buffer", "heard on input", "samples", "spread, ms"]))]), tbody_(mapFlipped7(seen.run.steps)(function(step5) {
+          if (step5.heard) {
+            return tr([cls2((function() {
+              var $111 = step5.spreadMs > 0.5;
+              if ($111) {
+                return "is-suspect";
+              }
+              ;
+              return "";
+            })())])([td_([text5(show32(step5.buffer))]), td_([text5(heardOn(step5.channel))]), td_([text5(show13(step5.samples))]), td_([text5(toStringWith(fixed2(3))(step5.spreadMs))])]);
+          }
+          ;
+          return tr([cls2("is-suspect")])([td_([text5(show32(step5.buffer))]), td([colSpan2(3), cls2("q-latency-why")])([text5(step5.why)])]);
+        }))]), (function() {
+          var $112 = seen.run.error !== "";
+          if ($112) {
+            return p([cls2("q-calibrate-said")])([text5("No result: " + (seen.run.error + ". Is the cable in?"))]);
+          }
+          ;
+          var $113 = !seen.run.finished;
+          if ($113) {
+            return text5("");
+          }
+          ;
+          return div3([cls2("q-latency-result")])(append14([p([cls2("q-latency-figure")])([text5(whole2(seen.run.residualSamples)), span4([cls2("q-calibrate-cents")])([text5(" samples")])]), p_([text5(show22(seen.run.residualMs) + (" ms, with a slope of " + (show22(seen.run.slopeBuffers) + " buffers. Two buffers is the bookkeeping this measurement expects; the residual is what is left.")))])])((function() {
+            var $114 = seen.run.kept !== "";
+            if ($114) {
+              return [p([cls2("q-calibrate-said")])([text5(seen.run.said)])];
+            }
+            ;
+            var v = head(seen.run.problems);
+            if (v instanceof Just) {
+              return [p([cls2("q-calibrate-said")])([text5("Not fit to keep: " + (v.value0 + "."))])];
+            }
+            ;
+            if (v instanceof Nothing) {
+              return [div3([cls2("q-calibrate-acts")])([button([cls2("q-pill"), title2("store the record, and give it to the looper if this is its device"), onClick(function(v1) {
+                return wrap4(Keep.value);
+              })])([text5("Keep")])])];
+            }
+            ;
+            throw new Error("Failed pattern match at Quadrat.Latency (line 366, column 28 - line 371, column 28): " + [v.constructor.name]);
+          })()));
+        })()]);
+      };
+      var needsRestart = function(seen) {
+        return seen.hasEngine && (function() {
+          var v = bind19(find2(function(v1) {
+            return v1.engine;
+          })(seen.devices))(function(device) {
+            return head(device.records);
+          });
+          if (v instanceof Just) {
+            return round2(v.value0.residualSamples) !== round2(seen.engine.samples);
+          }
+          ;
+          if (v instanceof Nothing) {
+            return false;
+          }
+          ;
+          throw new Error("Failed pattern match at Quadrat.Latency (line 298, column 41 - line 300, column 21): " + [v.constructor.name]);
+        })();
+      };
+      var measured = function(seen) {
+        return maybe(false)(function(device) {
+          return !$$null2(device.records);
+        })(find2(function(v) {
+          return v.engine;
+        })(seen.devices));
+      };
+      var inForce = function(seen) {
+        return section([cls2("q-latency-force")])((function() {
+          var $119 = !seen.hasEngine;
+          if ($119) {
+            return [p_([text5("The looper is not running, so no figure is in force.")])];
+          }
+          ;
+          return append14([p([cls2("q-latency-figure")])([text5(whole2(seen.engine.samples)), span4([cls2("q-calibrate-cents")])([text5(" samples")])]), p_([text5("The looper has " + (seen.engine.device + (" open and is using " + (whole2(seen.engine.samples) + (" samples, from " + (seen.engine.from + ("." + (function() {
+            var $120 = measured(seen);
+            if ($120) {
+              return "";
+            }
+            ;
+            return " This device has never been measured.";
+          })())))))))])])(append14((function() {
+            var $121 = measured(seen);
+            if ($121) {
+              return [p([cls2((function() {
+                var $122 = needsRestart(seen);
+                if ($122) {
+                  return "q-calibrate-said";
+                }
+                ;
+                return "q-latency-check";
+              })())])([text5(seen.check)])];
+            }
+            ;
+            return [];
+          })())((function() {
+            var $123 = needsRestart(seen);
+            if ($123) {
+              return [button([cls2("q-pill q-calibrate-declare"), title2("the looper reads the figure when it starts; its loops are lost"), disabled10(running(seen)), onClick(function(v) {
+                return wrap4(RestartLooper.value);
+              })])([text5("Restart the looper to take the record (its loops are lost)")])];
+            }
+            ;
+            return [];
+          })()));
+        })());
+      };
+      var chosen = function(seen) {
+        return find2(function(device) {
+          return device.name === st.device;
+        })(seen.devices);
+      };
+      var measuring = function(seen) {
+        return section([cls2("q-calibrate-controls")])([p([cls2("q-latency-sentence")])([text5("Measure "), select3([cls2("q-slot"), disabled10(running(seen)), onValueChange(function($138) {
+          return wrap4(ChooseDevice.create($138));
+        })])(append14([option([value13(""), selected2(st.device === "")])([text5("\u2014")])])(mapFlipped7(filter2(function(device) {
+          return device.inputs > 0 && device.outputs > 0;
+        })(seen.devices))(function(device) {
+          return option([value13(device.name), selected2(device.name === st.device)])([text5(trim(device.name) + (function() {
+            if (device.engine) {
+              return " (the looper's)";
+            }
+            ;
+            return "";
+          })())]);
+        }))), text5(" from output "), select3([cls2("q-slot"), disabled10(running(seen)), onValueChange(function($139) {
+          return wrap4(ChooseOut.create($139));
+        })])(append14([option([value13(""), selected2(eq13(st.out)(Nothing.value))])([text5("\u2014")])])((function() {
+          var v = chosen(seen);
+          if (v instanceof Nothing) {
+            return [];
+          }
+          ;
+          if (v instanceof Just) {
+            return mapFlipped7(range2(0)(v.value0.outputs - 1 | 0))(function(channel2) {
+              return option([value13(show32(channel2)), selected2(eq13(st.out)(new Just(channel2)))])([text5(channelName(false)(v.value0)(channel2))]);
+            });
+          }
+          ;
+          throw new Error("Failed pattern match at Quadrat.Latency (line 315, column 22 - line 318, column 145): " + [v.constructor.name]);
+        })())), text5(".")]), p([cls2("q-latency-check")])([text5("Patch a cable from that output to any input of the same device. Every input is listened to, and the loudest is taken. It clicks on that output for about half a minute.")]), div3([cls2("q-calibrate-acts")])([(function() {
+          var $127 = running(seen);
+          if ($127) {
+            return button([cls2("q-pill"), onClick(function(v) {
+              return wrap4(Stop.value);
+            })])([text5("Stop")]);
+          }
+          ;
+          return button([cls2("q-pill"), disabled10(st.device === "" || eq13(st.out)(Nothing.value)), onClick(function(v) {
+            return wrap4(Measure.value);
+          })])([text5("Measure")]);
+        })()]), (function() {
+          var $128 = st.said === "";
+          if ($128) {
+            return text5("");
+          }
+          ;
+          return p([cls2("q-calibrate-said")])([text5(st.said)]);
+        })()]);
+      };
+      var records = function(seen) {
+        var v = chosen(seen);
+        if (v instanceof Nothing) {
+          return text5("");
+        }
+        ;
+        if (v instanceof Just) {
+          return section([cls2("q-latency-run")])([h3([cls2("q-latency-heading")])([text5("On record for " + trim(v.value0.name))]), (function() {
+            var $130 = $$null2(v.value0.records);
+            if ($130) {
+              return p([cls2("q-latency-check")])([text5("Never measured.")]);
+            }
+            ;
+            return table([cls2("q-calibrate-steps q-latency-records")])([thead_([tr_(map33(function(heading) {
+              return th_([text5(heading)]);
+            })(["measured", "samples", "ms", "output", "input", "programs running then"]))]), tbody_(mapFlipped7(v.value0.records)(function(kept) {
+              return tr_([td_([text5(replace("T")(" ")(take4(16)(kept.measuredAt)))]), td_([text5(whole2(kept.residualSamples))]), td_([text5(show22(kept.residualMs))]), td_([text5(channelName(false)(v.value0)(kept.out))]), td_([text5((function() {
+                var $131 = kept.heardOn < 0;
+                if ($131) {
+                  return "";
+                }
+                ;
+                return channelName(true)(v.value0)(kept.heardOn);
+              })())]), td([cls2("q-latency-why")])([text5(joinWith(", ")(kept.clients) + (function() {
+                if (kept.sameClients) {
+                  return "";
+                }
+                ;
+                return " (not the ones running now)";
+              })())])]);
+            }))]);
+          })(), p([cls2("q-latency-check")])([text5("Running now: " + (joinWith(", ")(seen.clientsNow) + "."))])]);
+        }
+        ;
+        throw new Error("Failed pattern match at Quadrat.Latency (line 375, column 18 - line 398, column 10): " + [v.constructor.name]);
+      };
+      var about2 = [div3([cls2("q-calibrate-about")])([p_([text5("The residual is the samples a sound takes to leave a device and come back, beyond what the buffers account for. The looper subtracts it when it places an overdub.")]), p_([text5("A record belongs to one device. The looper takes the record for the device it has open, when it starts.")]), p_([text5("The figure moves when another audio program opens the device, so each record lists the programs that were running. If they differ from the ones running now, measure again.")]), p_([text5("On a device made of several (an aggregate), measure with the output and the input the looper uses: the figure is for that path.")])])];
+      if (st.seen instanceof Nothing) {
+        return {
+          main: [p([cls2("q-calibrate-said")])([text5("asking what audio devices are here\u2026")])],
+          side: about2
+        };
+      }
+      ;
+      if (st.seen instanceof Just && !st.seen.value0.ok) {
+        return {
+          main: [p([cls2("q-calibrate-said")])([text5(st.seen.value0.trouble)])],
+          side: about2
+        };
+      }
+      ;
+      if (st.seen instanceof Just) {
+        return {
+          main: [inForce(st.seen.value0), measuring(st.seen.value0), progress2(st.seen.value0), records(st.seen.value0)],
+          side: about2
+        };
+      }
+      ;
+      throw new Error("Failed pattern match at Quadrat.Latency (line 260, column 16 - line 263, column 100): " + [st.seen.constructor.name]);
+    };
+  };
+
   // output/Quadrat.Layout/index.js
   var append9 = /* @__PURE__ */ append(semigroupArray);
-  var cls2 = function($2) {
+  var cls3 = function($2) {
     return class_(ClassName($2));
   };
   var layout = function(r) {
-    return div3([cls2("q-layout")])([frame(r.drawer.input)({
+    return div3([cls3("q-layout")])([frame(r.drawer.input)({
       handle: r.drawer.handle,
-      body: [div3([cls2("q-layout-side")])(r.side)],
-      main: [div3([cls2("q-layout-main")])(append9([r.statement])(r.main))]
+      body: [div3([cls3("q-layout-side")])(r.side)],
+      main: [div3([cls3("q-layout-main")])(append9([r.statement])(r.main))]
     })]);
   };
 
@@ -14148,12 +14936,12 @@
   };
 
   // output/Quadrat.Schedule/index.js
-  var map33 = /* @__PURE__ */ map(functorArray);
+  var map34 = /* @__PURE__ */ map(functorArray);
   var sub3 = /* @__PURE__ */ sub(ringNumber);
   var sort2 = /* @__PURE__ */ sort(ordNumber);
   var div6 = /* @__PURE__ */ div(euclideanRingInt);
   var max8 = /* @__PURE__ */ max(ordNumber);
-  var bind18 = /* @__PURE__ */ bind(bindMaybe);
+  var bind110 = /* @__PURE__ */ bind(bindMaybe);
   var slots2 = function(lead) {
     return function(guard3) {
       return function(lastGap) {
@@ -14163,7 +14951,7 @@
           }
           ;
           if (otherwise) {
-            var edges = map33(function(m) {
+            var edges = map34(function(m) {
               return m - lead;
             })(marks3);
             var gaps = zipWith2(sub3)(drop3(1)(edges))(edges);
@@ -14213,7 +15001,7 @@
   var at2 = function __do3() {
     var snap = latest();
     var age = snapshotAge();
-    return bind18(snap)(function(top3) {
+    return bind110(snap)(function(top3) {
       var $24 = !top3.capture.on;
       if ($24) {
         return Nothing.value;
@@ -14231,7 +15019,7 @@
   };
 
   // output/Quadrat.Kind/index.js
-  var show7 = /* @__PURE__ */ show(showInt);
+  var show8 = /* @__PURE__ */ show(showInt);
   var DrumHits = /* @__PURE__ */ (function() {
     function DrumHits2() {
     }
@@ -14367,7 +15155,7 @@
     }
     ;
     if (v instanceof Bars2) {
-      return "waiting for the next bar line \u2014 then " + (show7(v.value0) + ((function() {
+      return "waiting for the next bar line \u2014 then " + (show8(v.value0) + ((function() {
         var $38 = v.value0 === 1;
         if ($38) {
           return " bar";
@@ -14460,7 +15248,7 @@
         return "One bar";
       }
       ;
-      return show7(v.value0) + " bars";
+      return show8(v.value0) + " bars";
     }
     ;
     if (v instanceof Chromatic) {
@@ -14777,16 +15565,16 @@
 
   // output/Reef.Calibration.Judge/index.js
   var sortWith5 = /* @__PURE__ */ sortWith(ordNumber);
-  var mapFlipped7 = /* @__PURE__ */ mapFlipped(functorMaybe);
+  var mapFlipped8 = /* @__PURE__ */ mapFlipped(functorMaybe);
   var append10 = /* @__PURE__ */ append(semigroupArray);
-  var show8 = /* @__PURE__ */ show(showInt);
-  var show13 = /* @__PURE__ */ show(showNumber);
+  var show9 = /* @__PURE__ */ show(showInt);
+  var show14 = /* @__PURE__ */ show(showNumber);
   var mod5 = /* @__PURE__ */ mod(euclideanRingInt);
   var div1 = /* @__PURE__ */ div(euclideanRingInt);
   var sort3 = /* @__PURE__ */ sort(ordNumber);
   var identity12 = /* @__PURE__ */ identity(categoryFn);
   var minimum2 = /* @__PURE__ */ minimum(ordNumber)(foldableArray);
-  var map34 = /* @__PURE__ */ map(functorArray);
+  var map35 = /* @__PURE__ */ map(functorArray);
   var mapFlipped15 = /* @__PURE__ */ mapFlipped(functorArray);
   var TooFewPoints = /* @__PURE__ */ (function() {
     function TooFewPoints2(value0) {
@@ -14885,10 +15673,10 @@
       return v.value1.hz > v.value0.hz;
     })(zip(byVolts)(drop3(1)(byVolts)));
     var span6 = {
-      loHz: fromMaybe(0)(mapFlipped7(head(byVolts))(function(v) {
+      loHz: fromMaybe(0)(mapFlipped8(head(byVolts))(function(v) {
         return v.hz;
       })),
-      hiHz: fromMaybe(0)(mapFlipped7(last2(byVolts))(function(v) {
+      hiHz: fromMaybe(0)(mapFlipped8(last2(byVolts))(function(v) {
         return v.hz;
       }))
     };
@@ -14909,7 +15697,7 @@
   };
   var problemText = function(v) {
     if (v instanceof TooFewPoints) {
-      return "only " + (show8(v.value0) + (" point" + ((function() {
+      return "only " + (show9(v.value0) + (" point" + ((function() {
         var $65 = v.value0 === 1;
         if ($65) {
           return "";
@@ -14920,11 +15708,11 @@
     }
     ;
     if (v instanceof NotMonotonic) {
-      return "the pitch does not rise with the voltage all the way (" + (show13(v.value0.loHz) + (" to " + (show13(v.value0.hiHz) + " Hz): a flat or folded sweep, most likely no sound reaching the input")));
+      return "the pitch does not rise with the voltage all the way (" + (show14(v.value0.loHz) + (" to " + (show14(v.value0.hiHz) + " Hz): a flat or folded sweep, most likely no sound reaching the input")));
     }
     ;
     if (v instanceof UnreliablePoint) {
-      return "the point at " + (show13(v.value0.volts) + (" V is unreliable: " + (show8(v.value0.reads) + (" readings, and the middle one agrees with none of the others within " + (show13((function() {
+      return "the point at " + (show14(v.value0.volts) + (" V is unreliable: " + (show9(v.value0.reads) + (" readings, and the middle one agrees with none of the others within " + (show14((function() {
         var $70 = v.value0.agreementCents > 0;
         if ($70) {
           return v.value0.agreementCents;
@@ -14937,7 +15725,7 @@
     throw new Error("Failed pattern match at Reef.Calibration.Judge (line 151, column 15 - line 158, column 18): " + [v.constructor.name]);
   };
   var noteName = function(midi) {
-    return fromMaybe("?")(index2(["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])(mod5(mod5(midi)(12) + 12 | 0)(12))) + show8(div1(midi)(12) - 1 | 0);
+    return fromMaybe("?")(index2(["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])(mod5(mod5(midi)(12) + 12 | 0)(12))) + show9(div1(midi)(12) - 1 | 0);
   };
   var log22 = function(x) {
     return log(x) / log(2);
@@ -14989,7 +15777,7 @@
     return {
       median,
       spreadCents: abs(centsBetween(at4(0))(at4(count - 1 | 0))),
-      agreementCents: fromMaybe(0)(minimum2(map34(function(reading2) {
+      agreementCents: fromMaybe(0)(minimum2(map35(function(reading2) {
         return abs(centsBetween(median)(reading2));
       })(others)))
     };
@@ -15029,7 +15817,7 @@
             hz: roundTo(1e3)(point2.hz * scale)
           };
         });
-        var newRef = roundTo(100)(fromMaybe(0)(mapFlipped7(head(moved))(function(v) {
+        var newRef = roundTo(100)(fromMaybe(0)(mapFlipped8(head(moved))(function(v) {
           return v.hz;
         })));
         var base3 = baseOf(newRef);
@@ -15114,12 +15902,12 @@
   var kind3 = "calibration-notes";
 
   // output/Quadrat.Calibrate/index.js
-  var mapFlipped8 = /* @__PURE__ */ mapFlipped(functorMaybe);
-  var bind19 = /* @__PURE__ */ bind(bindMaybe);
+  var mapFlipped9 = /* @__PURE__ */ mapFlipped(functorMaybe);
+  var bind20 = /* @__PURE__ */ bind(bindMaybe);
   var mapFlipped16 = /* @__PURE__ */ mapFlipped(functorArray);
   var maximum2 = /* @__PURE__ */ maximum(ordNumber)(foldableArray);
-  var map35 = /* @__PURE__ */ map(functorArray);
-  var bind110 = /* @__PURE__ */ bind(bindAff);
+  var map36 = /* @__PURE__ */ map(functorArray);
+  var bind111 = /* @__PURE__ */ bind(bindAff);
   var liftEffect8 = /* @__PURE__ */ liftEffect(monadEffectAff);
   var pure19 = /* @__PURE__ */ pure(applicativeAff);
   var applySecond3 = /* @__PURE__ */ applySecond(applyAff);
@@ -15128,24 +15916,24 @@
   var map114 = /* @__PURE__ */ map(functorMaybe);
   var $$void10 = /* @__PURE__ */ $$void(functorHalogenM);
   var pure110 = /* @__PURE__ */ pure(applicativeHalogenM);
-  var discard7 = /* @__PURE__ */ discard(discardUnit);
-  var discard12 = /* @__PURE__ */ discard7(bindHalogenM);
+  var discard8 = /* @__PURE__ */ discard(discardUnit);
+  var discard12 = /* @__PURE__ */ discard8(bindHalogenM);
   var for_3 = /* @__PURE__ */ for_(applicativeEffect)(foldableArray);
   var traverse3 = /* @__PURE__ */ traverse(traversableArray)(applicativeHalogenM);
-  var modify_4 = /* @__PURE__ */ modify_2(monadStateHalogenM);
-  var when6 = /* @__PURE__ */ when(applicativeHalogenM);
-  var show9 = /* @__PURE__ */ show(showInt);
+  var modify_5 = /* @__PURE__ */ modify_2(monadStateHalogenM);
+  var when7 = /* @__PURE__ */ when(applicativeHalogenM);
+  var show10 = /* @__PURE__ */ show(showInt);
   var clamp3 = /* @__PURE__ */ clamp(ordNumber);
-  var append14 = /* @__PURE__ */ append(semigroupArray);
-  var value13 = /* @__PURE__ */ value12(isPropString);
+  var append15 = /* @__PURE__ */ append(semigroupArray);
+  var value14 = /* @__PURE__ */ value12(isPropString);
   var type_20 = /* @__PURE__ */ type_17(isPropInputType);
   var max9 = /* @__PURE__ */ max(ordNumber);
   var max1 = /* @__PURE__ */ max(ordInt);
-  var discard24 = /* @__PURE__ */ discard7(bindAff);
+  var discard24 = /* @__PURE__ */ discard8(bindAff);
   var unless2 = /* @__PURE__ */ unless(applicativeAff);
   var void1 = /* @__PURE__ */ $$void(functorAff);
   var map212 = /* @__PURE__ */ map(functorAff);
-  var map36 = /* @__PURE__ */ map(functorEither);
+  var map37 = /* @__PURE__ */ map(functorEither);
   var for_1 = /* @__PURE__ */ for_(applicativeAff)(foldableEither);
   var for_22 = /* @__PURE__ */ for_(applicativeHalogenM);
   var for_32 = /* @__PURE__ */ for_22(foldableEither);
@@ -15153,12 +15941,46 @@
   var for_4 = /* @__PURE__ */ for_22(foldableMaybe);
   var clamp1 = /* @__PURE__ */ clamp(ordInt);
   var min6 = /* @__PURE__ */ min(ordNumber);
+  var Oscillators = /* @__PURE__ */ (function() {
+    function Oscillators2() {
+    }
+    ;
+    Oscillators2.value = new Oscillators2();
+    return Oscillators2;
+  })();
+  var LatencyTab = /* @__PURE__ */ (function() {
+    function LatencyTab2() {
+    }
+    ;
+    LatencyTab2.value = new LatencyTab2();
+    return LatencyTab2;
+  })();
   var Load = /* @__PURE__ */ (function() {
     function Load2() {
     }
     ;
     Load2.value = new Load2();
     return Load2;
+  })();
+  var Show = /* @__PURE__ */ (function() {
+    function Show2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    Show2.create = function(value0) {
+      return new Show2(value0);
+    };
+    return Show2;
+  })();
+  var LatencyMsg = /* @__PURE__ */ (function() {
+    function LatencyMsg2(value0) {
+      this.value0 = value0;
+    }
+    ;
+    LatencyMsg2.create = function(value0) {
+      return new LatencyMsg2(value0);
+    };
+    return LatencyMsg2;
   })();
   var Pick = /* @__PURE__ */ (function() {
     function Pick2(value0) {
@@ -15329,12 +16151,12 @@
     };
     return Heard2;
   })();
-  var Keep = /* @__PURE__ */ (function() {
-    function Keep2() {
+  var Keep2 = /* @__PURE__ */ (function() {
+    function Keep3() {
     }
     ;
-    Keep2.value = new Keep2();
-    return Keep2;
+    Keep3.value = new Keep3();
+    return Keep3;
   })();
   var Play = /* @__PURE__ */ (function() {
     function Play3(value0, value1) {
@@ -15356,11 +16178,27 @@
     StopPlaying2.value = new StopPlaying2();
     return StopPlaying2;
   })();
+  var eqTab = {
+    eq: function(x) {
+      return function(y) {
+        if (x instanceof Oscillators && y instanceof Oscillators) {
+          return true;
+        }
+        ;
+        if (x instanceof LatencyTab && y instanceof LatencyTab) {
+          return true;
+        }
+        ;
+        return false;
+      };
+    }
+  };
+  var eq22 = /* @__PURE__ */ eq(eqTab);
   var verb = function(sent) {
     return send(render(sent) + "@0");
   };
-  var text7 = text5;
-  var show22 = /* @__PURE__ */ toStringWith(/* @__PURE__ */ fixed2(2));
+  var text8 = text5;
+  var show23 = /* @__PURE__ */ toStringWith(/* @__PURE__ */ fixed2(2));
   var settleSecs = 0.3;
   var readings = 3;
   var patchVerdict = function(volts) {
@@ -15376,17 +16214,17 @@
         ;
         if (otherwise) {
           var moved = log(pitches[1] / pitches[0]) / log(2);
-          var $171 = abs(moved) < 0.1;
-          if ($171) {
-            return "open: the pitch did not move (" + (show22(pitches[0]) + " Hz at both). The voltage is not reaching the oscillator's pitch input.");
+          var $180 = abs(moved) < 0.1;
+          if ($180) {
+            return "open: the pitch did not move (" + (show23(pitches[0]) + " Hz at both). The voltage is not reaching the oscillator's pitch input.");
           }
           ;
-          var $172 = abs(moved - volts) > 0.25;
-          if ($172) {
-            return "wrong depth: the pitch moved " + (show22(moved) + (" octaves for " + (show22(volts) + " V. An attenuator in the path, or not a volt-per-octave input.")));
+          var $181 = abs(moved - volts) > 0.25;
+          if ($181) {
+            return "wrong depth: the pitch moved " + (show23(moved) + (" octaves for " + (show23(volts) + " V. An attenuator in the path, or not a volt-per-octave input.")));
           }
           ;
-          return "closed: " + (show22(pitches[0]) + (" Hz to " + (show22(pitches[1]) + (" Hz, " + (show22(moved) + (" octaves for " + (show22(volts) + " V. Ready to sweep.")))))));
+          return "closed: " + (show23(pitches[0]) + (" Hz to " + (show23(pitches[1]) + (" Hz, " + (show23(moved) + (" octaves for " + (show23(volts) + " V. Ready to sweep.")))))));
         }
         ;
       }
@@ -15395,12 +16233,14 @@
     };
   };
   var noteAt = function(run3) {
-    return baseOf(fromMaybe(0)(mapFlipped8(head(run3.steps))(function(v) {
+    return baseOf(fromMaybe(0)(mapFlipped9(head(run3.steps))(function(v) {
       return v.hz;
     }))).note;
   };
-  var initial = /* @__PURE__ */ (function() {
+  var initial2 = /* @__PURE__ */ (function() {
     return {
+      calTab: Oscillators.value,
+      calLatency: initial,
       calLabel: "",
       calModule: "",
       calWhere: "",
@@ -15431,9 +16271,9 @@
     rest: true
   };
   var heardNow = function(st) {
-    return bind19(st.looper)(function(rig) {
-      var $175 = rig.pitch.src > 0 && rig.pitch.hz > 0;
-      if ($175) {
+    return bind20(st.looper)(function(rig) {
+      var $184 = rig.pitch.src > 0 && rig.pitch.hz > 0;
+      if ($184) {
         return new Just(baseOf(rig.pitch.hz));
       }
       ;
@@ -15444,8 +16284,8 @@
   var grid = function(from2) {
     return function(to) {
       return function(step5) {
-        var $176 = step5 <= 0 || to <= from2;
-        if ($176) {
+        var $185 = step5 <= 0 || to <= from2;
+        if ($185) {
           return [];
         }
         ;
@@ -15457,8 +16297,8 @@
   };
   var fewestPeriods = 8;
   var errorOf = function(step5) {
-    var $177 = step5.hz > 0 && step5.target > 0;
-    if ($177) {
+    var $186 = step5.hz > 0 && step5.target > 0;
+    if ($186) {
       return centsBetween(step5.target)(step5.hz);
     }
     ;
@@ -15478,14 +16318,14 @@
     });
   };
   var worst = function(run3) {
-    return fromMaybe(0)(maximum2(map35(function($429) {
-      return abs(errorOf($429));
+    return fromMaybe(0)(maximum2(map36(function($445) {
+      return abs(errorOf($445));
     })(filter2(function(v) {
       return v.reached;
     })(run3.steps))));
   };
-  var cls3 = function($430) {
-    return class_(ClassName($430));
+  var cls4 = function($446) {
+    return class_(ClassName($446));
   };
   var busOf = function(jack) {
     return jack + 7 | 0;
@@ -15497,16 +16337,16 @@
       return function(how) {
         return function(wanted) {
           var awaitCapture = function(tries) {
-            return bind110(liftEffect8(latest))(function(snapshot) {
-              var $178 = maybe(false)(function(v) {
+            return bind111(liftEffect8(latest))(function(snapshot) {
+              var $187 = maybe(false)(function(v) {
                 return v.capture.on;
               })(snapshot);
-              if ($178) {
+              if ($187) {
                 return pure19(true);
               }
               ;
-              var $179 = tries <= 0;
-              if ($179) {
+              var $188 = tries <= 0;
+              if ($188) {
                 return pure19(false);
               }
               ;
@@ -15514,7 +16354,7 @@
             });
           };
           return bind22(get3)(function(st) {
-            var source2 = bind19(st.looper)(function(rig) {
+            var source2 = bind20(st.looper)(function(rig) {
               return map114(function(v) {
                 return v + 1 | 0;
               })(findIndex2(function(candidate) {
@@ -15539,25 +16379,25 @@
               return bind22(liftEffect12(stamped(prefix)))(function(take5) {
                 return discard12(liftEffect12(for_3([new CaptureArm(false), new CaptureQuantise(0), new CaptureBars(0), new CaptureStop(0), new Capture(source2.value0)])(verb)))(function() {
                   return bind22(liftAff2(awaitCapture(50)))(function(opened) {
-                    var $181 = !opened;
-                    if ($181) {
+                    var $190 = !opened;
+                    if ($190) {
                       return pure110(new Left("the daemon did not start recording; is Itajara running?"));
                     }
                     ;
                     return bind22(traverse3(function(step5) {
                       return discard12(set(step5.volts))(function() {
                         return bind22(liftEffect12(at2))(function(mark4) {
-                          return discard12(modify_4(function(v) {
-                            var $182 = {};
-                            for (var $183 in v) {
-                              if ({}.hasOwnProperty.call(v, $183)) {
-                                $182[$183] = v[$183];
+                          return discard12(modify_5(function(v) {
+                            var $191 = {};
+                            for (var $192 in v) {
+                              if ({}.hasOwnProperty.call(v, $192)) {
+                                $191[$192] = v[$192];
                               }
                               ;
                             }
                             ;
-                            $182.calBusy = "holding " + (show22(step5.volts) + " V");
-                            return $182;
+                            $191.calBusy = "holding " + (show23(step5.volts) + " V");
+                            return $191;
                           }))(function() {
                             return discard12(liftAff2(delay(how.holdMs)))(function() {
                               return pure110(map114(function(at4) {
@@ -15573,7 +16413,7 @@
                         });
                       });
                     })(wanted))(function(marks3) {
-                      return discard12(when6(how.rest)(set(0)))(function() {
+                      return discard12(when7(how.rest)(set(0)))(function() {
                         return bind22(liftEffect12(verb(EndCapture.value)))(function() {
                           return discard12(liftAff2(delay(200)))(function() {
                             return bind22(liftEffect12(verb(new WriteCapture(take5))))(function() {
@@ -15583,17 +16423,17 @@
                                   return pure110(new Left("the recording stopped before the sweep ended"));
                                 }
                                 ;
-                                return discard12(modify_4(function(v1) {
-                                  var $186 = {};
-                                  for (var $187 in v1) {
-                                    if ({}.hasOwnProperty.call(v1, $187)) {
-                                      $186[$187] = v1[$187];
+                                return discard12(modify_5(function(v1) {
+                                  var $195 = {};
+                                  for (var $196 in v1) {
+                                    if ({}.hasOwnProperty.call(v1, $196)) {
+                                      $195[$196] = v1[$196];
                                     }
                                     ;
                                   }
                                   ;
-                                  $186.calBusy = "reading the pitches";
-                                  return $186;
+                                  $195.calBusy = "reading the pitches";
+                                  return $195;
                                 }))(function() {
                                   var regions = mapFlipped16(v)(function(step5) {
                                     return {
@@ -15603,13 +16443,13 @@
                                   });
                                   return bind22(liftAff2(toAffE(measureImpl(take5)(regions)(how.readings))))(function(measured) {
                                     return pure110((function() {
-                                      var $189 = !measured.ok;
-                                      if ($189) {
+                                      var $198 = !measured.ok;
+                                      if ($198) {
                                         return new Left("the take could not be read: " + measured.output);
                                       }
                                       ;
-                                      var $190 = length3(measured.regions) !== length3(v);
-                                      if ($190) {
+                                      var $199 = length3(measured.regions) !== length3(v);
+                                      if ($199) {
                                         return new Left("the take is shorter than the sweep: some steps fell outside it");
                                       }
                                       ;
@@ -15618,9 +16458,9 @@
                                         steps: zipWith2(function(step5) {
                                           return function(region) {
                                             var usable = mapMaybe2(function(reading2) {
-                                              return bind19(toMaybe(reading2))(function(found) {
-                                                var $191 = found.periods >= fewestPeriods;
-                                                if ($191) {
+                                              return bind20(toMaybe(reading2))(function(found) {
+                                                var $200 = found.periods >= fewestPeriods;
+                                                if ($200) {
                                                   return new Just(found.hz);
                                                 }
                                                 ;
@@ -15655,7 +16495,7 @@
               });
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Calibrate (line 294, column 3 - line 338, column 18): " + [source2.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Calibrate (line 315, column 3 - line 359, column 18): " + [source2.constructor.name]);
           });
         };
       };
@@ -15664,7 +16504,7 @@
   var tableOf = function(st) {
     return function(measuredAt) {
       return function(run3) {
-        var base3 = baseOf(fromMaybe(0)(mapFlipped8(head(run3.steps))(function(v2) {
+        var base3 = baseOf(fromMaybe(0)(mapFlipped9(head(run3.steps))(function(v2) {
           return v2.hz;
         })));
         var measured = {
@@ -15673,8 +16513,8 @@
           bus: busOf(st.calJack),
           channel: 0,
           coarseSetting: (function() {
-            var $193 = st.calCoarse === "";
-            if ($193) {
+            var $202 = st.calCoarse === "";
+            if ($202) {
               return Nothing.value;
             }
             ;
@@ -15682,12 +16522,12 @@
           })(),
           baseNote: new Just(base3.note),
           baseOffsetCents: new Just(round(base3.offsetCents * 100) / 100),
-          refHzAt0V: mapFlipped8(head(run3.steps))(function(first) {
+          refHzAt0V: mapFlipped9(head(run3.steps))(function(first) {
             return round(first.hz * 100) / 100;
           }),
           module: (function() {
-            var $194 = st.calModule === "";
-            if ($194) {
+            var $203 = st.calModule === "";
+            if ($203) {
               return Nothing.value;
             }
             ;
@@ -15706,8 +16546,8 @@
           octaveOffset: Nothing.value,
           derivedFrom: Nothing.value
         };
-        var $195 = st.calHeard === 0;
-        if ($195) {
+        var $204 = st.calHeard === 0;
+        if ($204) {
           return measured;
         }
         ;
@@ -15724,7 +16564,7 @@
           return measured;
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Calibrate (line 423, column 10 - line 427, column 26): " + [measured.refHzAt0V.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Calibrate (line 444, column 10 - line 448, column 26): " + [measured.refHzAt0V.constructor.name]);
       };
     };
   };
@@ -15738,60 +16578,80 @@
       };
     };
   };
-  var view = function(wrap4) {
+  var view2 = function(wrap4) {
     return function(drawer) {
       return function(st) {
         var tuner = (function() {
           var v = heardNow(st);
           if (v instanceof Nothing) {
-            return p([cls3("q-calibrate-tuned")])([text7("no pitch")]);
+            return p([cls4("q-calibrate-tuned")])([text8("no pitch")]);
           }
           ;
           if (v instanceof Just) {
-            return div3([cls3("q-calibrate-tuner")])([p([cls3("q-calibrate-tuned")])([text7(v.value0.note), span4([cls3("q-calibrate-cents")])([text7((function() {
-              var $202 = v.value0.offsetCents >= 0;
-              if ($202) {
+            return div3([cls4("q-calibrate-tuner")])([p([cls4("q-calibrate-tuned")])([text8(v.value0.note), span4([cls4("q-calibrate-cents")])([text8((function() {
+              var $211 = v.value0.offsetCents >= 0;
+              if ($211) {
                 return " +";
               }
               ;
               return " \u2212";
-            })() + (show9(round2(abs(v.value0.offsetCents))) + " cents"))])]), div3([cls3("q-calibrate-needle")])([span4([cls3("q-calibrate-mark"), style("left: " + (show22(50 + clamp3(-50)(50)(v.value0.offsetCents)) + "%"))])([])]), p([cls3("q-calibrate-hz")])([text7(maybe("")(function(rig) {
-              return show22(rig.pitch.hz) + (" Hz at " + (show22(st.calFrom) + " V"));
-            })(st.looper))]), button([cls3("q-pill q-calibrate-declare"), title2("a panel knob cannot be dialled to the cent, and need not be: the table will place this note exactly"), onClick(function(v1) {
+            })() + (show10(round2(abs(v.value0.offsetCents))) + " cents"))])]), div3([cls4("q-calibrate-needle")])([span4([cls4("q-calibrate-mark"), style("left: " + (show23(50 + clamp3(-50)(50)(v.value0.offsetCents)) + "%"))])([])]), p([cls4("q-calibrate-hz")])([text8(maybe("")(function(rig) {
+              return show23(rig.pitch.hz) + (" Hz at " + (show23(st.calFrom) + " V"));
+            })(st.looper))]), button([cls4("q-pill q-calibrate-declare"), title2("a panel knob cannot be dialled to the cent, and need not be: the table will place this note exactly"), onClick(function(v1) {
               return wrap4(Declare.value);
-            })])([text7("This is " + (v.value0.note + ": calibrate from here"))])]);
+            })])([text8("This is " + (v.value0.note + ": calibrate from here"))])]);
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Calibrate (line 871, column 11 - line 885, column 10): " + [v.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Calibrate (line 918, column 11 - line 932, column 10): " + [v.constructor.name]);
         })();
+        var tabs2 = nav([cls4("q-calibrate-tabs")])(mapFlipped16([{
+          tab: Oscillators.value,
+          label: "Oscillators",
+          why: "how an oscillator tracks, and the table that corrects it"
+        }, {
+          tab: LatencyTab.value,
+          label: "Latency",
+          why: "an audio device's round trip, which the looper subtracts"
+        }])(function(offered) {
+          return button([cls4("q-calibrate-tab" + (function() {
+            var $213 = eq22(offered.tab)(st.calTab);
+            if ($213) {
+              return " is-on";
+            }
+            ;
+            return "";
+          })()), title2(offered.why), onClick(function(v) {
+            return wrap4(new Show(offered.tab));
+          })])([text8(offered.label)]);
+        }));
         var steps2 = (function() {
           if (st.calBefore instanceof Nothing) {
-            return text7("");
+            return text8("");
           }
           ;
           if (st.calBefore instanceof Just) {
-            return table([cls3("q-calibrate-steps")])([thead_([tr_(map35(function(heading) {
-              return th_([text7(heading)]);
+            return table([cls4("q-calibrate-steps")])([thead_([tr_(map36(function(heading) {
+              return th_([text8(heading)]);
             })(["V", "Hz", "cents off", "readings", "agreement", "after: cents off"]))]), tbody_(mapWithIndex2(function(index4) {
               return function(step5) {
-                return tr([cls3((function() {
-                  var $205 = step5.reads === 0 || step5.reads > 2 && step5.agreementCents > 5;
-                  if ($205) {
+                return tr([cls4((function() {
+                  var $215 = step5.reads === 0 || step5.reads > 2 && step5.agreementCents > 5;
+                  if ($215) {
                     return "is-suspect";
                   }
                   ;
                   return "";
-                })())])([td_([text7(show22(step5.volts))]), td_([text7((function() {
-                  var $206 = step5.reads === 0;
-                  if ($206) {
+                })())])([td_([text8(show23(step5.volts))]), td_([text8((function() {
+                  var $216 = step5.reads === 0;
+                  if ($216) {
                     return "no pitch";
                   }
                   ;
-                  return show22(step5.hz);
-                })())]), td_([text7(show22(errorOf(step5)))]), td_([text7(show9(step5.reads))]), td_([text7(show22(step5.agreementCents))]), td_([text7(maybe("")(function(after) {
+                  return show23(step5.hz);
+                })())]), td_([text8(show23(errorOf(step5)))]), td_([text8(show10(step5.reads))]), td_([text8(show23(step5.agreementCents))]), td_([text8(maybe("")(function(after) {
                   return maybe("")(function(played) {
                     if (played.reached) {
-                      return show22(errorOf(played));
+                      return show23(errorOf(played));
                     }
                     ;
                     return "beyond the sweep";
@@ -15801,15 +16661,15 @@
             })(asked2(st)(st.calBefore.value0).steps))]);
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Calibrate (line 923, column 11 - line 942, column 10): " + [st.calBefore.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Calibrate (line 970, column 11 - line 989, column 10): " + [st.calBefore.constructor.name]);
         })();
-        var sourceChoice = select3([cls3("q-slot"), onValueChange(function($431) {
-          return wrap4(SetSource.create($431));
-        })])(append14([option([value13(""), selected2(st.calSource === "")])([text7("\u2014")])])(maybe([])(function(rig) {
+        var sourceChoice = select3([cls4("q-slot"), onValueChange(function($447) {
+          return wrap4(SetSource.create($447));
+        })])(append15([option([value14(""), selected2(st.calSource === "")])([text8("\u2014")])])(maybe([])(function(rig) {
           return mapFlipped16(filter2(function(v) {
             return v.available;
           })(rig.sources))(function(source2) {
-            return option([value13(source2.name), selected2(source2.name === st.calSource)])([text7(source2.name + (": " + source2.from))]);
+            return option([value14(source2.name), selected2(source2.name === st.calSource)])([text8(source2.name + (": " + source2.from))]);
           });
         })(st.looper)));
         var said2 = div_([(function() {
@@ -15817,14 +16677,14 @@
             return tuner;
           }
           ;
-          return text7("");
+          return text8("");
         })(), (function() {
-          var $210 = st.calSaid === "";
-          if ($210) {
-            return text7("");
+          var $220 = st.calSaid === "";
+          if ($220) {
+            return text8("");
           }
           ;
-          return p([cls3("q-calibrate-said")])([text7(st.calSaid)]);
+          return p([cls4("q-calibrate-said")])([text8(st.calSaid)]);
         })()]);
         var play2 = function(name19) {
           return function(after) {
@@ -15834,30 +16694,30 @@
               }
               ;
               if (run3 instanceof Just) {
-                return [button([cls3("q-pill"), title2("the recording as it was made"), onClick(function(v) {
+                return [button([cls4("q-pill"), title2("the recording as it was made"), onClick(function(v) {
                   return wrap4(new Play(after, false));
-                })])([text7("Play the " + name19)]), button([cls3("q-pill"), title2("with a sine at each step's target: a step that is off beats against it"), onClick(function(v) {
+                })])([text8("Play the " + name19)]), button([cls4("q-pill"), title2("with a sine at each step's target: a step that is off beats against it"), onClick(function(v) {
                   return wrap4(new Play(after, true));
-                })])([text7("Play the " + (name19 + " with a reference tone"))])];
+                })])([text8("Play the " + (name19 + " with a reference tone"))])];
               }
               ;
-              throw new Error("Failed pattern match at Quadrat.Calibrate (line 856, column 25 - line 861, column 8): " + [run3.constructor.name]);
+              throw new Error("Failed pattern match at Quadrat.Calibrate (line 903, column 25 - line 908, column 8): " + [run3.constructor.name]);
             };
           };
         };
-        var pathChoice = label4([cls3("q-field")])([span4([cls3("q-field-name")])([text7("A path calibrated before")]), select3([cls3("q-field-input"), onValueChange(function($432) {
-          return wrap4(Pick.create($432));
-        })])(append14([option([value13(""), selected2(!any2(function(kept) {
+        var pathChoice = label4([cls4("q-field")])([span4([cls4("q-field-name")])([text8("A path calibrated before")]), select3([cls4("q-field-input"), onValueChange(function($448) {
+          return wrap4(Pick.create($448));
+        })])(append15([option([value14(""), selected2(!any2(function(kept) {
           return kept.label === st.calLabel;
-        })(st.calPaths))])([text7("a new path")])])(mapFlipped16(st.calPaths)(function(kept) {
-          return option([value13(kept.label), selected2(kept.label === st.calLabel)])([text7(kept.label + maybe("")(function(named2) {
+        })(st.calPaths))])([text8("a new path")])])(mapFlipped16(st.calPaths)(function(kept) {
+          return option([value14(kept.label), selected2(kept.label === st.calLabel)])([text8(kept.label + maybe("")(function(named2) {
             return " (" + (named2 + ")");
           })(kept.module))]);
         })))]);
-        var number2 = function(value1) {
+        var number3 = function(value1) {
           return function(set) {
-            return input2([cls3("q-slot is-number"), type_20(InputNumber.value), value13(show22(value1)), step3(new Step(0.05)), onValueChange(function($433) {
-              return wrap4(set($433));
+            return input2([cls4("q-slot is-number"), type_20(InputNumber.value), value14(show23(value1)), step3(new Step(0.05)), onValueChange(function($449) {
+              return wrap4(set($449));
             })]);
           };
         };
@@ -15866,9 +16726,9 @@
             return "";
           }
           ;
-          return ", moved " + (show9(round2(abs(toNumber(st.calHeard)))) + ((function() {
-            var $214 = st.calHeard > 0;
-            if ($214) {
+          return ", moved " + (show10(round2(abs(toNumber(st.calHeard)))) + ((function() {
+            var $224 = st.calHeard > 0;
+            if ($224) {
               return " up";
             }
             ;
@@ -15879,8 +16739,8 @@
           return function(value1) {
             return function(set) {
               return function(hint) {
-                return label4([cls3("q-field")])([span4([cls3("q-field-name")])([text7(label11)]), input2([cls3("q-field-input"), value13(value1), placeholder3(hint), onValueInput(function($434) {
-                  return wrap4(set($434));
+                return label4([cls4("q-field")])([span4([cls4("q-field-name")])([text8(label11)]), input2([cls4("q-field-input"), value14(value1), placeholder3(hint), onValueInput(function($450) {
+                  return wrap4(set($450));
                 })])]);
               };
             };
@@ -15888,27 +16748,27 @@
         };
         var curves2 = (function() {
           if (st.calBefore instanceof Nothing) {
-            return text7("");
+            return text8("");
           }
           ;
           if (st.calBefore instanceof Just) {
             var svg2 = function(name19) {
               return function(attributes) {
                 return function(children2) {
-                  return elementNS("http://www.w3.org/2000/svg")(name19)(map35(function(pair) {
+                  return elementNS("http://www.w3.org/2000/svg")(name19)(map36(function(pair) {
                     return attr2(pair.name)(pair.value);
                   })(attributes))(children2);
                 };
               };
             };
             var shown = asked2(st)(st.calBefore.value0);
-            var runs = append14([shown])(maybe([])(singleton5)(st.calAfter));
+            var runs = append15([shown])(maybe([])(singleton5)(st.calAfter));
             var errors = concatMap(function(run3) {
-              return map35(errorOf)(filter2(function(v) {
+              return map36(errorOf)(filter2(function(v) {
                 return v.reached;
               })(run3.steps));
             })(runs);
-            var reach = max9(5)(fromMaybe(5)(maximum2(map35(abs)(errors))));
+            var reach = max9(5)(fromMaybe(5)(maximum2(map36(abs)(errors))));
             var y = function(cents) {
               return 110 - 95 * cents / reach;
             };
@@ -15920,7 +16780,7 @@
               return joinWith(" ")(catMaybes2(mapWithIndex2(function(index4) {
                 return function(step5) {
                   if (step5.reached) {
-                    return new Just(show22(x(index4)) + ("," + show22(y(errorOf(step5)))));
+                    return new Just(show23(x(index4)) + ("," + show23(y(errorOf(step5)))));
                   }
                   ;
                   return Nothing.value;
@@ -15935,22 +16795,22 @@
                 };
               };
             };
-            return figure([cls3("q-calibrate-curves")])([svg2("svg")([attribute("viewBox")("0 0 600 220"), attribute("role")("img")])(append14([svg2("line")([attribute("x1")("40"), attribute("x2")("580"), attribute("y1")("110"), attribute("y2")("110"), attribute("class")("q-calibrate-zero")])([]), svg2("text")([attribute("x")("4"), attribute("y")(show22(y(reach) + 4)), attribute("class")("q-calibrate-tick")])([text7("+" + show22(reach))]), svg2("text")([attribute("x")("4"), attribute("y")(show22(y(-reach) + 4)), attribute("class")("q-calibrate-tick")])([text7("\u2212" + show22(reach))]), svg2("polyline")([attribute("points")(line2(shown)), attribute("class")("q-calibrate-before")])([])])(maybe([])(function(after) {
+            return figure([cls4("q-calibrate-curves")])([svg2("svg")([attribute("viewBox")("0 0 600 220"), attribute("role")("img")])(append15([svg2("line")([attribute("x1")("40"), attribute("x2")("580"), attribute("y1")("110"), attribute("y2")("110"), attribute("class")("q-calibrate-zero")])([]), svg2("text")([attribute("x")("4"), attribute("y")(show23(y(reach) + 4)), attribute("class")("q-calibrate-tick")])([text8("+" + show23(reach))]), svg2("text")([attribute("x")("4"), attribute("y")(show23(y(-reach) + 4)), attribute("class")("q-calibrate-tick")])([text8("\u2212" + show23(reach))]), svg2("polyline")([attribute("points")(line2(shown)), attribute("class")("q-calibrate-before")])([])])(maybe([])(function(after) {
               return [svg2("polyline")([attribute("points")(line2(after)), attribute("class")("q-calibrate-after")])([])];
-            })(st.calAfter))), figcaption_([text7("Cents from a perfect volt per octave at each step. Before: worst " + (show22(worst(shown)) + maybe(".")(function(after) {
-              return "; after, through the table: worst " + (show22(worst(after)) + ".");
+            })(st.calAfter))), figcaption_([text8("Cents from a perfect volt per octave at each step. Before: worst " + (show23(worst(shown)) + maybe(".")(function(after) {
+              return "; after, through the table: worst " + (show23(worst(after)) + ".");
             })(st.calAfter)))])]);
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Calibrate (line 889, column 12 - line 921, column 12): " + [st.calBefore.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Calibrate (line 936, column 12 - line 968, column 12): " + [st.calBefore.constructor.name]);
         })();
         var choice = function(current) {
           return function(options2) {
             return function(pick) {
-              return select3([cls3("q-slot"), onValueChange(pick)])(mapFlipped16(options2)(function(option2) {
-                return option([value13(option2), selected2(option2 === current)])([text7((function() {
-                  var $218 = option2 === "";
-                  if ($218) {
+              return select3([cls4("q-slot"), onValueChange(pick)])(mapFlipped16(options2)(function(option2) {
+                return option([value14(option2), selected2(option2 === current)])([text8((function() {
+                  var $228 = option2 === "";
+                  if ($228) {
                     return "\u2014";
                   }
                   ;
@@ -15965,18 +16825,18 @@
           gauge: defaultStatement.gauge,
           report: defaultStatement.report,
           class_: "q-say is-calibrate",
-          sentences: [[text7("Sweep jack "), choice(show9(st.calJack))(map35(show9)(range2(1)(8)))(function(chosen) {
+          sentences: [[text8("Sweep jack "), choice(show10(st.calJack))(map36(show10)(range2(1)(8)))(function(chosen) {
             return wrap4(new SetJack(fromMaybe(1)(fromString2(chosen))));
-          }), text7(" from "), number2(st.calFrom)(SetFrom.create), text7(" V to "), number2(st.calTo)(SetTo.create), text7(" V in steps of "), number2(st.calStep)(SetStep.create), text7(" V, heard on "), sourceChoice, text7(".")], [text7("That is " + (show9(length3(grid(st.calFrom)(st.calTo)(st.calStep))) + (" steps and one more at each end, " + (show22(holdMs / 1e3) + (" s each, each read " + (show9(readings) + (" times." + maybe("")(function(midi) {
-            return " " + (show22(st.calFrom) + (" V is " + (noteName(midi) + ".")));
+          }), text8(" from "), number3(st.calFrom)(SetFrom.create), text8(" V to "), number3(st.calTo)(SetTo.create), text8(" V in steps of "), number3(st.calStep)(SetStep.create), text8(" V, heard on "), sourceChoice, text8(".")], [text8("That is " + (show10(length3(grid(st.calFrom)(st.calTo)(st.calStep))) + (" steps and one more at each end, " + (show23(holdMs / 1e3) + (" s each, each read " + (show10(readings) + (" times." + maybe("")(function(midi) {
+            return " " + (show23(st.calFrom) + (" V is " + (noteName(midi) + ".")));
           })(st.calBase))))))))]],
           warnings: (function() {
-            var $219 = st.calBusy === "";
-            if ($219) {
+            var $229 = st.calBusy === "";
+            if ($229) {
               return [];
             }
             ;
-            return [p([cls3("q-clash is-soft")])([text7(st.calBusy + "\u2026")])];
+            return [p([cls4("q-clash is-soft")])([text8(st.calBusy + "\u2026")])];
           })()
         });
         var busy = st.calBusy !== "";
@@ -15984,65 +16844,81 @@
           return function(title4) {
             return function(enabled) {
               return function(msg) {
-                return button([cls3("q-pill"), title2(title4), disabled10(busy || !enabled), onClick(function(v) {
+                return button([cls4("q-pill"), title2(title4), disabled10(busy || !enabled), onClick(function(v) {
                   return wrap4(msg);
-                })])([text7(label11)]);
+                })])([text8(label11)]);
               };
             };
           };
         };
-        var controls3 = section([cls3("q-calibrate-controls")])([div3([cls3("q-calibrate-names")])([pathChoice, field2("Signal path")(st.calLabel)(SetLabel.create)("what realisers look it up by, e.g. plaits-es9-jack1"), label4([cls3("q-field")])([span4([cls3("q-field-name")])([text7("Module")]), input2([cls3("q-field-input"), value13(st.calModule), placeholder3("choose from what you own, or type one that is not listed"), attr2("list")("q-calibrate-modules"), onValueInput(function($435) {
-          return wrap4(SetModule.create($435));
+        var controls3 = section([cls4("q-calibrate-controls")])([div3([cls4("q-calibrate-names")])([pathChoice, field2("Signal path")(st.calLabel)(SetLabel.create)("what realisers look it up by, e.g. plaits-es9-jack1"), label4([cls4("q-field")])([span4([cls4("q-field-name")])([text8("Module")]), input2([cls4("q-field-input"), value14(st.calModule), placeholder3("choose from what you own, or type one that is not listed"), attr2("list")("q-calibrate-modules"), onValueInput(function($451) {
+          return wrap4(SetModule.create($451));
         })]), datalist([id2("q-calibrate-modules")])(mapFlipped16(st.calModules)(function(owned) {
-          return option([value13(said(owned))])([]);
-        }))]), field2("Where")(st.calWhere)(SetWhere.create)("which case, which row"), field2("Coarse setting")(st.calCoarse)(SetCoarse.create)("the front panel as it stands: a table is true only for this"), field2("Notes")(st.calComment)(SetComment.create)("anything worth knowing later")]), div3([cls3("q-calibrate-acts")])([button3("Find the input")("nudge the jack by a volt and see which input's pitch moves by an octave")(true)(FindInput.value), (function() {
+          return option([value14(said(owned))])([]);
+        }))]), field2("Where")(st.calWhere)(SetWhere.create)("which case, which row"), field2("Coarse setting")(st.calCoarse)(SetCoarse.create)("the front panel as it stands: a table is true only for this"), field2("Notes")(st.calComment)(SetComment.create)("anything worth knowing later")]), div3([cls4("q-calibrate-acts")])([button3("Find the input")("nudge the jack by a volt and see which input's pitch moves by an octave")(true)(FindInput.value), (function() {
           if (st.calTuning) {
-            return button([cls3("q-pill"), onClick(function(v) {
+            return button([cls4("q-pill"), onClick(function(v) {
               return wrap4(StopTuning.value);
-            })])([text7("Stop tuning")]);
+            })])([text8("Stop tuning")]);
           }
           ;
           return button3("Tune")("hold the starting voltage and show the note being heard, to put the oscillator where the sweep should begin")(true)(Tune2.value);
-        })(), button3("Check the patch")("two voltages, two pitches: is the voltage reaching the oscillator?")(true)(CheckPatch.value), button3("Sweep")("the before: ideal voltages, and how far each pitch falls from a perfect volt per octave")(true)(Sweep.value), button3("Play through the table")("the after: the same pitches at the voltages the table gives")(isJust(st.calBefore))(Verify.value), button3("Keep")("store the table where every realiser looks for it")(isJust(st.calBefore))(Keep.value)]), (function() {
+        })(), button3("Check the patch")("two voltages, two pitches: is the voltage reaching the oscillator?")(true)(CheckPatch.value), button3("Sweep")("the before: ideal voltages, and how far each pitch falls from a perfect volt per octave")(true)(Sweep.value), button3("Play through the table")("the after: the same pitches at the voltages the table gives")(isJust(st.calBefore))(Verify.value), button3("Keep")("store the table where every realiser looks for it")(isJust(st.calBefore))(Keep2.value)]), (function() {
           if (st.calBefore instanceof Nothing) {
-            return text7("");
+            return text8("");
           }
           ;
           if (st.calBefore instanceof Just) {
-            return div3([cls3("q-calibrate-hear")])([text7("The detector reads the first step as " + (noteAt(asked2(st)(st.calBefore.value0)) + (moved + ". If you hear another octave: "))), button3("an octave down")("the ear decides the octave; the detector everything finer")(true)(new Heard(-1 | 0)), button3("an octave up")("the ear decides the octave; the detector everything finer")(true)(new Heard(1))]);
+            return div3([cls4("q-calibrate-hear")])([text8("The detector reads the first step as " + (noteAt(asked2(st)(st.calBefore.value0)) + (moved + ". If you hear another octave: "))), button3("an octave down")("the ear decides the octave; the detector everything finer")(true)(new Heard(-1 | 0)), button3("an octave up")("the ear decides the octave; the detector everything finer")(true)(new Heard(1))]);
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Calibrate (line 838, column 9 - line 845, column 16): " + [st.calBefore.constructor.name]);
-        })(), div3([cls3("q-calibrate-play")])(append14(play2("before")(false)(st.calBefore))(append14(play2("after")(true)(st.calAfter))((function() {
-          var $223 = isJust(st.calBefore);
-          if ($223) {
-            return [button([cls3("q-pill"), onClick(function(v) {
+          throw new Error("Failed pattern match at Quadrat.Calibrate (line 885, column 9 - line 892, column 16): " + [st.calBefore.constructor.name]);
+        })(), div3([cls4("q-calibrate-play")])(append15(play2("before")(false)(st.calBefore))(append15(play2("after")(true)(st.calAfter))((function() {
+          var $233 = isJust(st.calBefore);
+          if ($233) {
+            return [button([cls4("q-pill"), onClick(function(v) {
               return wrap4(StopPlaying.value);
-            })])([text7("Stop")])];
+            })])([text8("Stop")])];
           }
           ;
           return [];
         })())))]);
-        var about2 = div3([cls3("q-calibrate-about")])([p_([text7("A table is true for one signal path: this output, this oscillator, this front-panel setting. Name the path, and say what the setting is.")]), p_([text7("Patch the jack to the oscillator's volt-per-octave input and the oscillator to the input being recorded. Let the oscillator warm up first.")]), p_([text7("Check the patch before sweeping. A sweep with no sound reaching the input reads the same pitch at every step, and is refused.")]), p_([text7("The lowest pitch that can be read is about " + (show22(fewestPeriods / 0.341) + " Hz: below it a reading rests on too few periods to trust."))]), (function() {
-          var $224 = st.calKept === "";
-          if ($224) {
-            return text7("");
+        var about2 = div3([cls4("q-calibrate-about")])([p_([text8("A table is true for one signal path: this output, this oscillator, this front-panel setting. Name the path, and say what the setting is.")]), p_([text8("Patch the jack to the oscillator's volt-per-octave input and the oscillator to the input being recorded. Let the oscillator warm up first.")]), p_([text8("Check the patch before sweeping. A sweep with no sound reaching the input reads the same pitch at every step, and is refused.")]), p_([text8("The lowest pitch that can be read is about " + (show23(fewestPeriods / 0.341) + " Hz: below it a reading rests on too few periods to trust."))]), (function() {
+          var $234 = st.calKept === "";
+          if ($234) {
+            return text8("");
           }
           ;
-          return p_([text7("Kept: " + (take4(12)(st.calKept) + "\u2026"))]);
+          return p_([text8("Kept: " + (take4(12)(st.calKept) + "\u2026"))]);
         })()]);
-        return layout({
-          statement: statement2,
-          main: [controls3, said2, curves2, steps2],
-          side: [about2],
-          drawer
-        });
+        if (st.calTab instanceof Oscillators) {
+          return layout({
+            statement: div_([tabs2, statement2]),
+            main: [controls3, said2, curves2, steps2],
+            side: [about2],
+            drawer
+          });
+        }
+        ;
+        if (st.calTab instanceof LatencyTab) {
+          var latency = view(function($452) {
+            return wrap4(LatencyMsg.create($452));
+          })(st.calLatency);
+          return layout({
+            statement: tabs2,
+            main: latency.main,
+            side: latency.side,
+            drawer
+          });
+        }
+        ;
+        throw new Error("Failed pattern match at Quadrat.Calibrate (line 777, column 23 - line 789, column 92): " + [st.calTab.constructor.name]);
       };
     };
   };
   var ask3 = function(described) {
     return function(request2) {
-      return bind110(liftEffect8(storeBase))(function(base3) {
+      return bind111(liftEffect8(storeBase))(function(base3) {
         return ask2({
           base: base3,
           timeoutMs: 1e4
@@ -16052,14 +16928,14 @@
   };
   var keep = function(st) {
     return function(table3) {
-      return bind110(curated)(function(existing) {
+      return bind111(curated)(function(existing) {
         if (existing instanceof Left) {
           return pure19(new Left(existing.value0));
         }
         ;
         var v = function(v1) {
           if (existing instanceof Right) {
-            return bind110(ask3(putContent)({
+            return bind111(ask3(putContent)({
               kind: kind2,
               payload: write3(table3)
             }))(function(v2) {
@@ -16068,7 +16944,7 @@
               }
               ;
               if (v2 instanceof Right) {
-                return bind110(ask3(listLabels)({
+                return bind111(ask3(listLabels)({
                   hash: new Just(v2.value0.hash)
                 }))(function(labels9) {
                   return discard24(unless2(either($$const(false))(any2(function(label11) {
@@ -16082,18 +16958,18 @@
                     harmonicChord: Nothing.value,
                     tags: Nothing.value
                   }))))(function() {
-                    return bind110(ask3(listFavorites)({
+                    return bind111(ask3(listFavorites)({
                       collection: new Just(collection)
                     }))(function(favourites) {
-                      return bind110((function() {
-                        var $230 = either($$const(false))(any2(function(favourite) {
+                      return bind111((function() {
+                        var $241 = either($$const(false))(any2(function(favourite) {
                           return favourite.contentHash === v2.value0.hash;
                         }))(favourites);
-                        if ($230) {
+                        if ($241) {
                           return pure19(new Right(unit));
                         }
                         ;
-                        return map212(map36($$const(unit)))(ask3(addFavorite)({
+                        return map212(map37($$const(unit)))(ask3(addFavorite)({
                           contentHash: v2.value0.hash,
                           collection
                         }));
@@ -16118,21 +16994,21 @@
                             })(st.calAfter)
                           });
                           var refName = refFor(table3.label);
-                          return bind110(ask3(putContent)({
+                          return bind111(ask3(putContent)({
                             kind: kind3,
                             payload: written
                           }))(function(noted) {
-                            return bind110(ask3(getRef2)({
+                            return bind111(ask3(getRef2)({
                               name: refName
                             }))(function(current) {
                               return discard24(for_1(noted)(function(v3) {
                                 return ask3(moveRef)({
                                   name: refName,
                                   to: v3.hash,
-                                  expected: either($$const(Nothing.value))(function($436) {
+                                  expected: either($$const(Nothing.value))(function($453) {
                                     return Just.create((function(v4) {
                                       return v4.hash;
-                                    })($436));
+                                    })($453));
                                   })(current)
                                 });
                               }))(function() {
@@ -16142,25 +17018,25 @@
                           });
                         }
                         ;
-                        throw new Error("Failed pattern match at Quadrat.Calibrate (line 717, column 9 - line 734, column 30): " + [curated2.constructor.name]);
+                        throw new Error("Failed pattern match at Quadrat.Calibrate (line 746, column 9 - line 763, column 30): " + [curated2.constructor.name]);
                       });
                     });
                   });
                 });
               }
               ;
-              throw new Error("Failed pattern match at Quadrat.Calibrate (line 706, column 90 - line 734, column 30): " + [v2.constructor.name]);
+              throw new Error("Failed pattern match at Quadrat.Calibrate (line 735, column 90 - line 763, column 30): " + [v2.constructor.name]);
             });
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Calibrate (line 697, column 1 - line 697, column 76): " + [existing.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Calibrate (line 726, column 1 - line 726, column 76): " + [existing.constructor.name]);
         };
         if (existing instanceof Right) {
-          var $240 = find2(function(kept) {
+          var $251 = find2(function(kept) {
             return kept.label === table3.label && kept.bus !== table3.bus;
           })(existing.value0);
-          if ($240 instanceof Just) {
-            return pure19(new Left("the name " + (table3.label + (" is already a table for another output (bus " + (show9($240.value0.bus) + "). Give this path its own name.")))));
+          if ($251 instanceof Just) {
+            return pure19(new Left("the name " + (table3.label + (" is already a table for another output (bus " + (show10($251.value0.bus) + "). Give this path its own name.")))));
           }
           ;
           return v(true);
@@ -16197,10 +17073,10 @@
           };
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Calibrate (line 364, column 14 - line 366, column 46): " + [v.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Calibrate (line 385, column 14 - line 387, column 46): " + [v.constructor.name]);
       }
       ;
-      throw new Error("Failed pattern match at Quadrat.Calibrate (line 362, column 19 - line 366, column 46): " + [st.calBase.constructor.name]);
+      throw new Error("Failed pattern match at Quadrat.Calibrate (line 383, column 19 - line 387, column 46): " + [st.calBase.constructor.name]);
     };
   };
   var aimed = function(anchor) {
@@ -16217,8 +17093,8 @@
             spreadCents: step5.spreadCents,
             volts: step5.volts,
             target: (function() {
-              var $247 = anchor.hz > 0;
-              if ($247) {
+              var $258 = anchor.hz > 0;
+              if ($258) {
                 return anchor.hz * pow(2)(step5.volts - anchor.volts);
               }
               ;
@@ -16229,56 +17105,82 @@
       };
     };
   };
-  var handle = function(dictMonadAff) {
+  var handle2 = function(dictMonadAff) {
+    var handle1 = handle(dictMonadAff);
     var liftAff2 = liftAff(monadAffHalogenM(dictMonadAff));
     var liftEffect12 = liftEffect(monadEffectHalogenM(dictMonadAff.MonadEffect0()));
     var record1 = record(dictMonadAff);
     var idle = function(work) {
       return bind22(get3)(function(st) {
-        return when6(st.calBusy === "")(work);
+        return when7(st.calBusy === "")(work);
       });
     };
     return function(v) {
-      if (v instanceof Load) {
-        return bind22(liftAff2(modules))(function(owned) {
-          return discard12(modify_4(function(v1) {
-            var $249 = {};
-            for (var $250 in v1) {
-              if ({}.hasOwnProperty.call(v1, $250)) {
-                $249[$250] = v1[$250];
-              }
-              ;
+      if (v instanceof Show) {
+        return discard12(modify_5(function(v1) {
+          var $260 = {};
+          for (var $261 in v1) {
+            if ({}.hasOwnProperty.call(v1, $261)) {
+              $260[$261] = v1[$261];
             }
             ;
-            $249.calModules = owned;
-            return $249;
-          }))(function() {
-            return bind22(liftAff2(curated))(function(found) {
-              return for_32(found)(function(tables) {
-                return modify_4(function(v1) {
-                  var $252 = {};
-                  for (var $253 in v1) {
-                    if ({}.hasOwnProperty.call(v1, $253)) {
-                      $252[$253] = v1[$253];
-                    }
-                    ;
+          }
+          ;
+          $260.calTab = v.value0;
+          return $260;
+        }))(function() {
+          return when7(eq22(v.value0)(LatencyTab.value))(handle1(Refresh.value));
+        });
+      }
+      ;
+      if (v instanceof LatencyMsg) {
+        return handle1(v.value0);
+      }
+      ;
+      if (v instanceof Load) {
+        return bind22(get3)(function(st) {
+          return discard12(when7(eq22(st.calTab)(LatencyTab.value))(handle1(Refresh.value)))(function() {
+            return bind22(liftAff2(modules))(function(owned) {
+              return discard12(modify_5(function(v1) {
+                var $265 = {};
+                for (var $266 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $266)) {
+                    $265[$266] = v1[$266];
                   }
                   ;
-                  $252.calPaths = sortWith6(function(v2) {
-                    return v2.label;
-                  })(nubByEq2(function(one3) {
-                    return function(other) {
-                      return one3.label === other.label;
-                    };
-                  })(reverse2(sortWith6((function() {
-                    var $437 = fromMaybe("");
-                    return function($438) {
-                      return $437((function(v2) {
-                        return v2.measuredAt;
-                      })($438));
-                    };
-                  })())(tables))));
-                  return $252;
+                }
+                ;
+                $265.calModules = owned;
+                return $265;
+              }))(function() {
+                return bind22(liftAff2(curated))(function(found) {
+                  return for_32(found)(function(tables) {
+                    return modify_5(function(v1) {
+                      var $268 = {};
+                      for (var $269 in v1) {
+                        if ({}.hasOwnProperty.call(v1, $269)) {
+                          $268[$269] = v1[$269];
+                        }
+                        ;
+                      }
+                      ;
+                      $268.calPaths = sortWith6(function(v2) {
+                        return v2.label;
+                      })(nubByEq2(function(one3) {
+                        return function(other) {
+                          return one3.label === other.label;
+                        };
+                      })(reverse2(sortWith6((function() {
+                        var $454 = fromMaybe("");
+                        return function($455) {
+                          return $454((function(v2) {
+                            return v2.measuredAt;
+                          })($455));
+                        };
+                      })())(tables))));
+                      return $268;
+                    });
+                  });
                 });
               });
             });
@@ -16292,63 +17194,63 @@
             return kept.label === v.value0;
           })(st.calPaths);
           if (v1 instanceof Nothing) {
-            return modify_4(function(v2) {
-              var $256 = {};
-              for (var $257 in v2) {
-                if ({}.hasOwnProperty.call(v2, $257)) {
-                  $256[$257] = v2[$257];
+            return modify_5(function(v2) {
+              var $272 = {};
+              for (var $273 in v2) {
+                if ({}.hasOwnProperty.call(v2, $273)) {
+                  $272[$273] = v2[$273];
                 }
                 ;
               }
               ;
-              $256.calLabel = "";
-              $256.calModule = "";
-              $256.calWhere = "";
-              $256.calComment = "";
-              $256.calCoarse = "";
-              $256.calBase = Nothing.value;
-              $256.calBefore = Nothing.value;
-              $256.calAfter = Nothing.value;
-              $256.calSaid = "";
-              return $256;
+              $272.calLabel = "";
+              $272.calModule = "";
+              $272.calWhere = "";
+              $272.calComment = "";
+              $272.calCoarse = "";
+              $272.calBase = Nothing.value;
+              $272.calBefore = Nothing.value;
+              $272.calAfter = Nothing.value;
+              $272.calSaid = "";
+              return $272;
             });
           }
           ;
           if (v1 instanceof Just) {
-            return discard12(modify_4(function(v2) {
-              var $261 = {};
-              for (var $262 in v2) {
-                if ({}.hasOwnProperty.call(v2, $262)) {
-                  $261[$262] = v2[$262];
+            return discard12(modify_5(function(v2) {
+              var $277 = {};
+              for (var $278 in v2) {
+                if ({}.hasOwnProperty.call(v2, $278)) {
+                  $277[$278] = v2[$278];
                 }
                 ;
               }
               ;
-              $261.calLabel = v1.value0.label;
-              $261.calJack = (function() {
-                var $259 = v1.value0.bus >= 8 && v1.value0.bus <= 15;
-                if ($259) {
+              $277.calLabel = v1.value0.label;
+              $277.calJack = (function() {
+                var $275 = v1.value0.bus >= 8 && v1.value0.bus <= 15;
+                if ($275) {
                   return v1.value0.bus - 7 | 0;
                 }
                 ;
                 return st.calJack;
               })();
-              $261.calModule = fromMaybe("")(v1.value0.module);
-              $261.calCoarse = fromMaybe("")(v1.value0.coarseSetting);
-              $261.calWhere = "";
-              $261.calComment = "";
-              $261.calBase = Nothing.value;
-              $261.calBefore = Nothing.value;
-              $261.calAfter = Nothing.value;
-              $261.calSaid = "last calibrated " + (take4(10)(fromMaybe("at a time nobody recorded")(v1.value0.measuredAt)) + ((function() {
-                var $260 = fromMaybe("")(v1.value0.stimulus) === "es9-cv";
-                if ($260) {
+              $277.calModule = fromMaybe("")(v1.value0.module);
+              $277.calCoarse = fromMaybe("")(v1.value0.coarseSetting);
+              $277.calWhere = "";
+              $277.calComment = "";
+              $277.calBase = Nothing.value;
+              $277.calBefore = Nothing.value;
+              $277.calAfter = Nothing.value;
+              $277.calSaid = "last calibrated " + (take4(10)(fromMaybe("at a time nobody recorded")(v1.value0.measuredAt)) + ((function() {
+                var $276 = fromMaybe("")(v1.value0.stimulus) === "es9-cv";
+                if ($276) {
                   return "";
                 }
                 ;
                 return ", through " + (fromMaybe("another kind of output")(v1.value0.stimulus) + ", which this page does not sweep yet");
               })() + ". Check the coarse setting still describes the module before sweeping."));
-              return $261;
+              return $277;
             }))(function() {
               return bind22(liftAff2(ask3(getRef2)({
                 name: refFor(v.value0)
@@ -16357,31 +17259,31 @@
                   return bind22(liftAff2(ask3(getContent)({
                     hash: v2.hash
                   })))(function(content4) {
-                    return for_4(either($$const(Nothing.value))(function($439) {
+                    return for_4(either($$const(Nothing.value))(function($456) {
                       return read4((function(v3) {
                         return v3.payload;
-                      })($439));
+                      })($456));
                     })(content4))(function(written) {
-                      return modify_4(function(v3) {
-                        var $266 = {};
-                        for (var $267 in v3) {
-                          if ({}.hasOwnProperty.call(v3, $267)) {
-                            $266[$267] = v3[$267];
+                      return modify_5(function(v3) {
+                        var $282 = {};
+                        for (var $283 in v3) {
+                          if ({}.hasOwnProperty.call(v3, $283)) {
+                            $282[$283] = v3[$283];
                           }
                           ;
                         }
                         ;
-                        $266.calWhere = written.place;
-                        $266.calComment = written.comment;
-                        $266.calModule = (function() {
-                          var $265 = written.module === "";
-                          if ($265) {
+                        $282.calWhere = written.place;
+                        $282.calComment = written.comment;
+                        $282.calModule = (function() {
+                          var $281 = written.module === "";
+                          if ($281) {
                             return fromMaybe("")(v1.value0.module);
                           }
                           ;
                           return written.module;
                         })();
-                        return $266;
+                        return $282;
                       });
                     });
                   });
@@ -16390,72 +17292,12 @@
             });
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Calibrate (line 449, column 5 - line 469, column 16): " + [v1.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Calibrate (line 478, column 5 - line 498, column 16): " + [v1.constructor.name]);
         });
       }
       ;
       if (v instanceof SetLabel) {
-        return modify_4(function(v1) {
-          var $272 = {};
-          for (var $273 in v1) {
-            if ({}.hasOwnProperty.call(v1, $273)) {
-              $272[$273] = v1[$273];
-            }
-            ;
-          }
-          ;
-          $272.calLabel = v.value0;
-          return $272;
-        });
-      }
-      ;
-      if (v instanceof SetModule) {
-        return modify_4(function(v1) {
-          var $276 = {};
-          for (var $277 in v1) {
-            if ({}.hasOwnProperty.call(v1, $277)) {
-              $276[$277] = v1[$277];
-            }
-            ;
-          }
-          ;
-          $276.calModule = v.value0;
-          return $276;
-        });
-      }
-      ;
-      if (v instanceof SetWhere) {
-        return modify_4(function(v1) {
-          var $280 = {};
-          for (var $281 in v1) {
-            if ({}.hasOwnProperty.call(v1, $281)) {
-              $280[$281] = v1[$281];
-            }
-            ;
-          }
-          ;
-          $280.calWhere = v.value0;
-          return $280;
-        });
-      }
-      ;
-      if (v instanceof SetComment) {
-        return modify_4(function(v1) {
-          var $284 = {};
-          for (var $285 in v1) {
-            if ({}.hasOwnProperty.call(v1, $285)) {
-              $284[$285] = v1[$285];
-            }
-            ;
-          }
-          ;
-          $284.calComment = v.value0;
-          return $284;
-        });
-      }
-      ;
-      if (v instanceof SetCoarse) {
-        return modify_4(function(v1) {
+        return modify_5(function(v1) {
           var $288 = {};
           for (var $289 in v1) {
             if ({}.hasOwnProperty.call(v1, $289)) {
@@ -16464,13 +17306,13 @@
             ;
           }
           ;
-          $288.calCoarse = v.value0;
+          $288.calLabel = v.value0;
           return $288;
         });
       }
       ;
-      if (v instanceof SetJack) {
-        return modify_4(function(v1) {
+      if (v instanceof SetModule) {
+        return modify_5(function(v1) {
           var $292 = {};
           for (var $293 in v1) {
             if ({}.hasOwnProperty.call(v1, $293)) {
@@ -16479,13 +17321,13 @@
             ;
           }
           ;
-          $292.calJack = clamp1(1)(8)(v.value0);
+          $292.calModule = v.value0;
           return $292;
         });
       }
       ;
-      if (v instanceof SetSource) {
-        return modify_4(function(v1) {
+      if (v instanceof SetWhere) {
+        return modify_5(function(v1) {
           var $296 = {};
           for (var $297 in v1) {
             if ({}.hasOwnProperty.call(v1, $297)) {
@@ -16494,65 +17336,125 @@
             ;
           }
           ;
-          $296.calSource = v.value0;
+          $296.calWhere = v.value0;
           return $296;
+        });
+      }
+      ;
+      if (v instanceof SetComment) {
+        return modify_5(function(v1) {
+          var $300 = {};
+          for (var $301 in v1) {
+            if ({}.hasOwnProperty.call(v1, $301)) {
+              $300[$301] = v1[$301];
+            }
+            ;
+          }
+          ;
+          $300.calComment = v.value0;
+          return $300;
+        });
+      }
+      ;
+      if (v instanceof SetCoarse) {
+        return modify_5(function(v1) {
+          var $304 = {};
+          for (var $305 in v1) {
+            if ({}.hasOwnProperty.call(v1, $305)) {
+              $304[$305] = v1[$305];
+            }
+            ;
+          }
+          ;
+          $304.calCoarse = v.value0;
+          return $304;
+        });
+      }
+      ;
+      if (v instanceof SetJack) {
+        return modify_5(function(v1) {
+          var $308 = {};
+          for (var $309 in v1) {
+            if ({}.hasOwnProperty.call(v1, $309)) {
+              $308[$309] = v1[$309];
+            }
+            ;
+          }
+          ;
+          $308.calJack = clamp1(1)(8)(v.value0);
+          return $308;
+        });
+      }
+      ;
+      if (v instanceof SetSource) {
+        return modify_5(function(v1) {
+          var $312 = {};
+          for (var $313 in v1) {
+            if ({}.hasOwnProperty.call(v1, $313)) {
+              $312[$313] = v1[$313];
+            }
+            ;
+          }
+          ;
+          $312.calSource = v.value0;
+          return $312;
         });
       }
       ;
       if (v instanceof SetFrom) {
         return for_4(fromString(v.value0))(function(volts) {
-          return modify_4(function(v1) {
-            var $300 = {};
-            for (var $301 in v1) {
-              if ({}.hasOwnProperty.call(v1, $301)) {
-                $300[$301] = v1[$301];
+          return modify_5(function(v1) {
+            var $316 = {};
+            for (var $317 in v1) {
+              if ({}.hasOwnProperty.call(v1, $317)) {
+                $316[$317] = v1[$317];
               }
               ;
             }
             ;
-            $300.calFrom = clamp3(-10)(10)(volts);
-            return $300;
+            $316.calFrom = clamp3(-10)(10)(volts);
+            return $316;
           });
         });
       }
       ;
       if (v instanceof SetTo) {
         return for_4(fromString(v.value0))(function(volts) {
-          return modify_4(function(v1) {
-            var $304 = {};
-            for (var $305 in v1) {
-              if ({}.hasOwnProperty.call(v1, $305)) {
-                $304[$305] = v1[$305];
+          return modify_5(function(v1) {
+            var $320 = {};
+            for (var $321 in v1) {
+              if ({}.hasOwnProperty.call(v1, $321)) {
+                $320[$321] = v1[$321];
               }
               ;
             }
             ;
-            $304.calTo = clamp3(-10)(10)(volts);
-            return $304;
+            $320.calTo = clamp3(-10)(10)(volts);
+            return $320;
           });
         });
       }
       ;
       if (v instanceof SetStep) {
         return for_4(fromString(v.value0))(function(volts) {
-          return modify_4(function(v1) {
-            var $308 = {};
-            for (var $309 in v1) {
-              if ({}.hasOwnProperty.call(v1, $309)) {
-                $308[$309] = v1[$309];
+          return modify_5(function(v1) {
+            var $324 = {};
+            for (var $325 in v1) {
+              if ({}.hasOwnProperty.call(v1, $325)) {
+                $324[$325] = v1[$325];
               }
               ;
             }
             ;
-            $308.calStep = clamp3(0.05)(2)(volts);
-            return $308;
+            $324.calStep = clamp3(0.05)(2)(volts);
+            return $324;
           });
         });
       }
       ;
       if (v instanceof Tune2) {
         return idle(bind22(get3)(function(st) {
-          var v1 = bind19(st.looper)(function(rig) {
+          var v1 = bind20(st.looper)(function(rig) {
             return map114(function(v2) {
               return v2 + 1 | 0;
             })(findIndex2(function(candidate) {
@@ -16560,17 +17462,17 @@
             })(rig.sources));
           });
           if (v1 instanceof Nothing) {
-            return modify_4(function(v2) {
-              var $313 = {};
-              for (var $314 in v2) {
-                if ({}.hasOwnProperty.call(v2, $314)) {
-                  $313[$314] = v2[$314];
+            return modify_5(function(v2) {
+              var $329 = {};
+              for (var $330 in v2) {
+                if ({}.hasOwnProperty.call(v2, $330)) {
+                  $329[$330] = v2[$330];
                 }
                 ;
               }
               ;
-              $313.calSaid = "choose the input the oscillator is heard on; the one chosen is not there";
-              return $313;
+              $329.calSaid = "choose the input the oscillator is heard on; the one chosen is not there";
+              return $329;
             });
           }
           ;
@@ -16583,40 +17485,40 @@
               esx: []
             }))))))(function() {
               return bind22(liftEffect12(verb(new Tune(v1.value0))))(function() {
-                var monitored = maybe(false)(function($440) {
+                var monitored = maybe(false)(function($457) {
                   return !(function(v2) {
                     return v2.monitor;
-                  })($440);
+                  })($457);
                 })(st.looper);
-                return discard12(when6(monitored)($$void10(liftEffect12(verb(new Monitor(true))))))(function() {
-                  return modify_4(function(v2) {
-                    var $316 = {};
-                    for (var $317 in v2) {
-                      if ({}.hasOwnProperty.call(v2, $317)) {
-                        $316[$317] = v2[$317];
+                return discard12(when7(monitored)($$void10(liftEffect12(verb(new Monitor(true))))))(function() {
+                  return modify_5(function(v2) {
+                    var $332 = {};
+                    for (var $333 in v2) {
+                      if ({}.hasOwnProperty.call(v2, $333)) {
+                        $332[$333] = v2[$333];
                       }
                       ;
                     }
                     ;
-                    $316.calTuning = true;
-                    $316.calMonitored = monitored;
-                    $316.calBusy = "holding " + (show22(st.calFrom) + " V and listening");
-                    $316.calSaid = "";
-                    return $316;
+                    $332.calTuning = true;
+                    $332.calMonitored = monitored;
+                    $332.calBusy = "holding " + (show23(st.calFrom) + " V and listening");
+                    $332.calSaid = "";
+                    return $332;
                   });
                 });
               });
             });
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Calibrate (line 488, column 5 - line 497, column 145): " + [v1.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Calibrate (line 517, column 5 - line 526, column 145): " + [v1.constructor.name]);
         }));
       }
       ;
       if (v instanceof StopTuning) {
         return bind22(get3)(function(st) {
           return bind22(liftEffect12(verb(new Tune(0))))(function() {
-            return discard12(when6(st.calMonitored)($$void10(liftEffect12(verb(new Monitor(false))))))(function() {
+            return discard12(when7(st.calMonitored)($$void10(liftEffect12(verb(new Monitor(false))))))(function() {
               return discard12($$void10(liftAff2(attempt(toAffE(setCv({
                 set: [{
                   bus: busOf(st.calJack),
@@ -16624,19 +17526,19 @@
                 }],
                 esx: []
               }))))))(function() {
-                return modify_4(function(v1) {
-                  var $320 = {};
-                  for (var $321 in v1) {
-                    if ({}.hasOwnProperty.call(v1, $321)) {
-                      $320[$321] = v1[$321];
+                return modify_5(function(v1) {
+                  var $336 = {};
+                  for (var $337 in v1) {
+                    if ({}.hasOwnProperty.call(v1, $337)) {
+                      $336[$337] = v1[$337];
                     }
                     ;
                   }
                   ;
-                  $320.calBusy = "";
-                  $320.calTuning = false;
-                  $320.calMonitored = false;
-                  return $320;
+                  $336.calBusy = "";
+                  $336.calTuning = false;
+                  $336.calMonitored = false;
+                  return $336;
                 });
               });
             });
@@ -16650,8 +17552,8 @@
             return discard12(liftAff2(delay(500)))(function() {
               return bind22(liftEffect12(latest))(function(snapshot) {
                 return pure110(maybe(0)(function(rig) {
-                  var $323 = rig.pitch.src === index4;
-                  if ($323) {
+                  var $339 = rig.pitch.src === index4;
+                  if ($339) {
                     return rig.pitch.hz;
                   }
                   ;
@@ -16685,18 +17587,18 @@
               esx: []
             })))));
           };
-          return discard12(modify_4(function(v1) {
-            var $325 = {};
-            for (var $326 in v1) {
-              if ({}.hasOwnProperty.call(v1, $326)) {
-                $325[$326] = v1[$326];
+          return discard12(modify_5(function(v1) {
+            var $341 = {};
+            for (var $342 in v1) {
+              if ({}.hasOwnProperty.call(v1, $342)) {
+                $341[$342] = v1[$342];
               }
               ;
             }
             ;
-            $325.calBusy = "listening to each input in turn";
-            $325.calSaid = "";
-            return $325;
+            $341.calBusy = "listening to each input in turn";
+            $341.calSaid = "";
+            return $341;
           }))(function() {
             return bind22(traverse3(function(candidate) {
               return bind22(liftEffect12(verb(new Tune(candidate.index))))(function() {
@@ -16707,8 +17609,8 @@
                         return pure110({
                           candidate,
                           octaves: (function() {
-                            var $328 = low2 > 0 && high2 > 0;
-                            if ($328) {
+                            var $344 = low2 > 0 && high2 > 0;
+                            if ($344) {
                               return log(high2 / low2) / log(2);
                             }
                             ;
@@ -16725,44 +17627,44 @@
             })(candidates))(function(heard3) {
               return bind22(liftEffect12(verb(new Tune(0))))(function() {
                 return discard12(set(0))(function() {
-                  return modify_4((function() {
+                  return modify_5((function() {
                     var v1 = find2(function(found) {
                       return abs(found.octaves - 1) < 0.25;
                     })(heard3);
                     if (v1 instanceof Just) {
                       return function(v2) {
-                        var $330 = {};
-                        for (var $331 in v2) {
-                          if ({}.hasOwnProperty.call(v2, $331)) {
-                            $330[$331] = v2[$331];
+                        var $346 = {};
+                        for (var $347 in v2) {
+                          if ({}.hasOwnProperty.call(v2, $347)) {
+                            $346[$347] = v2[$347];
                           }
                           ;
                         }
                         ;
-                        $330.calBusy = "";
-                        $330.calSource = v1.value0.candidate.name;
-                        $330.calSaid = "jack " + (show9(st.calJack) + (" is heard on " + (v1.value0.candidate.name + (" (" + (v1.value0.candidate.from + ("): its pitch moved " + (show22(v1.value0.octaves) + (" octaves for one volt, " + (show22(v1.value0.low) + (" to " + (show22(v1.value0.high) + " Hz.")))))))))));
-                        return $330;
+                        $346.calBusy = "";
+                        $346.calSource = v1.value0.candidate.name;
+                        $346.calSaid = "jack " + (show10(st.calJack) + (" is heard on " + (v1.value0.candidate.name + (" (" + (v1.value0.candidate.from + ("): its pitch moved " + (show23(v1.value0.octaves) + (" octaves for one volt, " + (show23(v1.value0.low) + (" to " + (show23(v1.value0.high) + " Hz.")))))))))));
+                        return $346;
                       };
                     }
                     ;
                     if (v1 instanceof Nothing) {
                       return function(v2) {
-                        var $334 = {};
-                        for (var $335 in v2) {
-                          if ({}.hasOwnProperty.call(v2, $335)) {
-                            $334[$335] = v2[$335];
+                        var $350 = {};
+                        for (var $351 in v2) {
+                          if ({}.hasOwnProperty.call(v2, $351)) {
+                            $350[$351] = v2[$351];
                           }
                           ;
                         }
                         ;
-                        $334.calBusy = "";
-                        $334.calSaid = "no input answered: none changed pitch by about an octave when jack " + (show9(st.calJack) + " moved by a volt. Is the jack patched to the oscillator's pitch input, and the oscillator to an input?");
-                        return $334;
+                        $350.calBusy = "";
+                        $350.calSaid = "no input answered: none changed pitch by about an octave when jack " + (show10(st.calJack) + " moved by a volt. Is the jack patched to the oscillator's pitch input, and the oscillator to an input?");
+                        return $350;
                       };
                     }
                     ;
-                    throw new Error("Failed pattern match at Quadrat.Calibrate (line 534, column 15 - line 544, column 10): " + [v1.constructor.name]);
+                    throw new Error("Failed pattern match at Quadrat.Calibrate (line 563, column 15 - line 573, column 10): " + [v1.constructor.name]);
                   })());
                 });
               });
@@ -16774,29 +17676,29 @@
       if (v instanceof Declare) {
         return bind22(get3)(function(st) {
           return discard12(for_4(heardNow(st))(function(base3) {
-            return modify_4(function(v1) {
-              var $338 = {};
-              for (var $339 in v1) {
-                if ({}.hasOwnProperty.call(v1, $339)) {
-                  $338[$339] = v1[$339];
+            return modify_5(function(v1) {
+              var $354 = {};
+              for (var $355 in v1) {
+                if ({}.hasOwnProperty.call(v1, $355)) {
+                  $354[$355] = v1[$355];
                 }
                 ;
               }
               ;
-              $338.calBase = new Just(base3.midi);
-              $338.calCoarse = "tuned to " + (base3.note + (" at " + (show22(st.calFrom) + (" V, " + (show9(round2(abs(base3.offsetCents))) + (" cents " + (function() {
-                var $337 = base3.offsetCents >= 0;
-                if ($337) {
+              $354.calBase = new Just(base3.midi);
+              $354.calCoarse = "tuned to " + (base3.note + (" at " + (show23(st.calFrom) + (" V, " + (show10(round2(abs(base3.offsetCents))) + (" cents " + (function() {
+                var $353 = base3.offsetCents >= 0;
+                if ($353) {
                   return "sharp";
                 }
                 ;
                 return "flat";
               })()))))));
-              $338.calSaid = show22(st.calFrom) + (" V is " + (base3.note + (". The sweep will measure how far off it really is, and the table will place " + (base3.note + " exactly."))));
-              return $338;
+              $354.calSaid = show23(st.calFrom) + (" V is " + (base3.note + (". The sweep will measure how far off it really is, and the table will place " + (base3.note + " exactly."))));
+              return $354;
             });
           }))(function() {
-            return handle(dictMonadAff)(StopTuning.value);
+            return handle2(dictMonadAff)(StopTuning.value);
           });
         });
       }
@@ -16804,18 +17706,18 @@
       if (v instanceof CheckPatch) {
         return idle(bind22(get3)(function(st) {
           var high2 = min6(st.calTo)(st.calFrom + 2);
-          return discard12(modify_4(function(v1) {
-            var $341 = {};
-            for (var $342 in v1) {
-              if ({}.hasOwnProperty.call(v1, $342)) {
-                $341[$342] = v1[$342];
+          return discard12(modify_5(function(v1) {
+            var $357 = {};
+            for (var $358 in v1) {
+              if ({}.hasOwnProperty.call(v1, $358)) {
+                $357[$358] = v1[$358];
               }
               ;
             }
             ;
-            $341.calBusy = "checking the patch";
-            $341.calSaid = "";
-            return $341;
+            $357.calBusy = "checking the patch";
+            $357.calSaid = "";
+            return $357;
           }))(function() {
             return bind22(record1("calibrate-check")(sweeping)([{
               volts: st.calFrom,
@@ -16826,30 +17728,30 @@
               target: 0,
               reached: true
             }]))(function(result) {
-              return modify_4(function(v1) {
-                var $347 = {};
-                for (var $348 in v1) {
-                  if ({}.hasOwnProperty.call(v1, $348)) {
-                    $347[$348] = v1[$348];
+              return modify_5(function(v1) {
+                var $363 = {};
+                for (var $364 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $364)) {
+                    $363[$364] = v1[$364];
                   }
                   ;
                 }
                 ;
-                $347.calBusy = "";
-                $347.calSaid = (function() {
+                $363.calBusy = "";
+                $363.calSaid = (function() {
                   if (result instanceof Left) {
                     return result.value0;
                   }
                   ;
                   if (result instanceof Right) {
-                    return patchVerdict(high2 - st.calFrom)(map35(function(v2) {
+                    return patchVerdict(high2 - st.calFrom)(map36(function(v2) {
                       return v2.hz;
                     })(result.value0.steps));
                   }
                   ;
-                  throw new Error("Failed pattern match at Quadrat.Calibrate (line 567, column 19 - line 569, column 77): " + [result.constructor.name]);
+                  throw new Error("Failed pattern match at Quadrat.Calibrate (line 596, column 19 - line 598, column 77): " + [result.constructor.name]);
                 })();
-                return $347;
+                return $363;
               });
             });
           });
@@ -16860,8 +17762,8 @@
         return idle(bind22(get3)(function(st) {
           var wanted = grid(st.calFrom)(st.calTo)(st.calStep);
           var below = (function() {
-            var $350 = st.calFrom - st.calStep >= -10;
-            if ($350) {
+            var $366 = st.calFrom - st.calStep >= -10;
+            if ($366) {
               return [st.calFrom - st.calStep];
             }
             ;
@@ -16875,55 +17777,55 @@
             ;
             return [];
           })();
-          var voltages = append14(below)(append14(wanted)(above));
-          var $353 = st.calLabel === "";
-          if ($353) {
-            return modify_4(function(v1) {
-              var $354 = {};
-              for (var $355 in v1) {
-                if ({}.hasOwnProperty.call(v1, $355)) {
-                  $354[$355] = v1[$355];
+          var voltages = append15(below)(append15(wanted)(above));
+          var $369 = st.calLabel === "";
+          if ($369) {
+            return modify_5(function(v1) {
+              var $370 = {};
+              for (var $371 in v1) {
+                if ({}.hasOwnProperty.call(v1, $371)) {
+                  $370[$371] = v1[$371];
                 }
                 ;
               }
               ;
-              $354.calSaid = "name the signal path first: the table is looked up by that name";
-              return $354;
+              $370.calSaid = "name the signal path first: the table is looked up by that name";
+              return $370;
             });
           }
           ;
-          var $357 = length3(wanted) < 2;
-          if ($357) {
-            return modify_4(function(v1) {
-              var $358 = {};
-              for (var $359 in v1) {
-                if ({}.hasOwnProperty.call(v1, $359)) {
-                  $358[$359] = v1[$359];
+          var $373 = length3(wanted) < 2;
+          if ($373) {
+            return modify_5(function(v1) {
+              var $374 = {};
+              for (var $375 in v1) {
+                if ({}.hasOwnProperty.call(v1, $375)) {
+                  $374[$375] = v1[$375];
                 }
                 ;
               }
               ;
-              $358.calSaid = "the sweep needs at least two voltages: check from, to and the step";
-              return $358;
+              $374.calSaid = "the sweep needs at least two voltages: check from, to and the step";
+              return $374;
             });
           }
           ;
-          return discard12(modify_4(function(v1) {
-            var $361 = {};
-            for (var $362 in v1) {
-              if ({}.hasOwnProperty.call(v1, $362)) {
-                $361[$362] = v1[$362];
+          return discard12(modify_5(function(v1) {
+            var $377 = {};
+            for (var $378 in v1) {
+              if ({}.hasOwnProperty.call(v1, $378)) {
+                $377[$378] = v1[$378];
               }
               ;
             }
             ;
-            $361.calBusy = "sweeping";
-            $361.calSaid = "";
-            $361.calBefore = Nothing.value;
-            $361.calAfter = Nothing.value;
-            $361.calHeard = 0;
-            $361.calKept = "";
-            return $361;
+            $377.calBusy = "sweeping";
+            $377.calSaid = "";
+            $377.calBefore = Nothing.value;
+            $377.calAfter = Nothing.value;
+            $377.calHeard = 0;
+            $377.calKept = "";
+            return $377;
           }))(function() {
             return bind22(record1("calibrate-before")(sweeping)(mapFlipped16(voltages)(function(volts) {
               return {
@@ -16933,18 +17835,18 @@
               };
             })))(function(result) {
               if (result instanceof Left) {
-                return modify_4(function(v12) {
-                  var $365 = {};
-                  for (var $366 in v12) {
-                    if ({}.hasOwnProperty.call(v12, $366)) {
-                      $365[$366] = v12[$366];
+                return modify_5(function(v12) {
+                  var $381 = {};
+                  for (var $382 in v12) {
+                    if ({}.hasOwnProperty.call(v12, $382)) {
+                      $381[$382] = v12[$382];
                     }
                     ;
                   }
                   ;
-                  $365.calBusy = "";
-                  $365.calSaid = result.value0;
-                  return $365;
+                  $381.calBusy = "";
+                  $381.calSaid = result.value0;
+                  return $381;
                 });
               }
               ;
@@ -16953,51 +17855,51 @@
                   return step5.reads === 0;
                 })(result.value0.steps);
                 if (v1 instanceof Just) {
-                  return modify_4(function(v2) {
-                    var $370 = {};
-                    for (var $371 in v2) {
-                      if ({}.hasOwnProperty.call(v2, $371)) {
-                        $370[$371] = v2[$371];
+                  return modify_5(function(v2) {
+                    var $386 = {};
+                    for (var $387 in v2) {
+                      if ({}.hasOwnProperty.call(v2, $387)) {
+                        $386[$387] = v2[$387];
                       }
                       ;
                     }
                     ;
-                    $370.calBusy = "";
-                    $370.calBefore = new Just(aimed(anchorOf(st)(result.value0))(result.value0));
-                    $370.calSaid = "no pitch could be read at " + (show22(v1.value0.volts) + " V, so there is no table. Listen to the take: is the oscillator sounding, and above about 25 Hz?");
-                    return $370;
+                    $386.calBusy = "";
+                    $386.calBefore = new Just(aimed(anchorOf(st)(result.value0))(result.value0));
+                    $386.calSaid = "no pitch could be read at " + (show23(v1.value0.volts) + " V, so there is no table. Listen to the take: is the oscillator sounding, and above about 25 Hz?");
+                    return $386;
                   });
                 }
                 ;
                 if (v1 instanceof Nothing) {
                   var before = aimed(anchorOf(st)(result.value0))(result.value0);
-                  return modify_4(function(v2) {
-                    var $375 = {};
-                    for (var $376 in v2) {
-                      if ({}.hasOwnProperty.call(v2, $376)) {
-                        $375[$376] = v2[$376];
+                  return modify_5(function(v2) {
+                    var $391 = {};
+                    for (var $392 in v2) {
+                      if ({}.hasOwnProperty.call(v2, $392)) {
+                        $391[$392] = v2[$392];
                       }
                       ;
                     }
                     ;
-                    $375.calBusy = "";
-                    $375.calBefore = new Just(before);
-                    $375.calSaid = (function() {
+                    $391.calBusy = "";
+                    $391.calBefore = new Just(before);
+                    $391.calSaid = (function() {
                       var v3 = problems(points(before));
                       if (v3.length === 0) {
-                        return "swept " + (show9(length3(before.steps)) + (" steps, one wider at each end than asked, from " + (noteAt(asked2(st)(before)) + ". Now play it back through the table to see what is left.")));
+                        return "swept " + (show10(length3(before.steps)) + (" steps, one wider at each end than asked, from " + (noteAt(asked2(st)(before)) + ". Now play it back through the table to see what is left.")));
                       }
                       ;
-                      return "this sweep would not be kept: " + joinWith("; ")(map35(problemText)(v3));
+                      return "this sweep would not be kept: " + joinWith("; ")(map36(problemText)(v3));
                     })();
-                    return $375;
+                    return $391;
                   });
                 }
                 ;
-                throw new Error("Failed pattern match at Quadrat.Calibrate (line 592, column 22 - line 604, column 16): " + [v1.constructor.name]);
+                throw new Error("Failed pattern match at Quadrat.Calibrate (line 621, column 22 - line 633, column 16): " + [v1.constructor.name]);
               }
               ;
-              throw new Error("Failed pattern match at Quadrat.Calibrate (line 590, column 7 - line 604, column 16): " + [result.constructor.name]);
+              throw new Error("Failed pattern match at Quadrat.Calibrate (line 619, column 7 - line 633, column 16): " + [result.constructor.name]);
             });
           });
         }));
@@ -17006,33 +17908,33 @@
       if (v instanceof Verify) {
         return idle(bind22(get3)(function(st) {
           if (st.calBefore instanceof Nothing) {
-            return modify_4(function(v1) {
-              var $380 = {};
-              for (var $381 in v1) {
-                if ({}.hasOwnProperty.call(v1, $381)) {
-                  $380[$381] = v1[$381];
+            return modify_5(function(v1) {
+              var $396 = {};
+              for (var $397 in v1) {
+                if ({}.hasOwnProperty.call(v1, $397)) {
+                  $396[$397] = v1[$397];
                 }
                 ;
               }
               ;
-              $380.calSaid = "sweep first: there is no table to play through yet";
-              return $380;
+              $396.calSaid = "sweep first: there is no table to play through yet";
+              return $396;
             });
           }
           ;
           if (st.calBefore instanceof Just) {
             return bind22(liftEffect12(nowIso))(function(now) {
               var table3 = table2(tableOf((function() {
-                var $383 = {};
-                for (var $384 in st) {
-                  if ({}.hasOwnProperty.call(st, $384)) {
-                    $383[$384] = st[$384];
+                var $399 = {};
+                for (var $400 in st) {
+                  if ({}.hasOwnProperty.call(st, $400)) {
+                    $399[$400] = st[$400];
                   }
                   ;
                 }
                 ;
-                $383.calHeard = 0;
-                return $383;
+                $399.calHeard = 0;
+                return $399;
               })())(now)(st.calBefore.value0));
               var wanted = mapFlipped16(asked2(st)(st.calBefore.value0).steps)(function(step5) {
                 return {
@@ -17041,112 +17943,112 @@
                   reached: covers(table3)(step5.target)
                 };
               });
-              return discard12(modify_4(function(v1) {
-                var $386 = {};
-                for (var $387 in v1) {
-                  if ({}.hasOwnProperty.call(v1, $387)) {
-                    $386[$387] = v1[$387];
+              return discard12(modify_5(function(v1) {
+                var $402 = {};
+                for (var $403 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $403)) {
+                    $402[$403] = v1[$403];
                   }
                   ;
                 }
                 ;
-                $386.calBusy = "playing through the table";
-                $386.calSaid = "";
-                return $386;
+                $402.calBusy = "playing through the table";
+                $402.calSaid = "";
+                return $402;
               }))(function() {
                 return bind22(record1("calibrate-after")(sweeping)(wanted))(function(result) {
-                  return modify_4((function() {
+                  return modify_5((function() {
                     if (result instanceof Left) {
                       return function(v1) {
-                        var $390 = {};
-                        for (var $391 in v1) {
-                          if ({}.hasOwnProperty.call(v1, $391)) {
-                            $390[$391] = v1[$391];
+                        var $406 = {};
+                        for (var $407 in v1) {
+                          if ({}.hasOwnProperty.call(v1, $407)) {
+                            $406[$407] = v1[$407];
                           }
                           ;
                         }
                         ;
-                        $390.calBusy = "";
-                        $390.calSaid = result.value0;
-                        return $390;
+                        $406.calBusy = "";
+                        $406.calSaid = result.value0;
+                        return $406;
                       };
                     }
                     ;
                     if (result instanceof Right) {
                       return function(v1) {
-                        var $396 = {};
-                        for (var $397 in v1) {
-                          if ({}.hasOwnProperty.call(v1, $397)) {
-                            $396[$397] = v1[$397];
+                        var $412 = {};
+                        for (var $413 in v1) {
+                          if ({}.hasOwnProperty.call(v1, $413)) {
+                            $412[$413] = v1[$413];
                           }
                           ;
                         }
                         ;
-                        $396.calBusy = "";
-                        $396.calAfter = new Just(result.value0);
-                        $396.calSaid = "through the table, the worst step is " + (show22(worst(result.value0)) + (" cents from its target; before, it was " + (show22(worst(asked2(st)(st.calBefore.value0))) + ("." + (function() {
-                          var v2 = length3(filter2(function($441) {
+                        $412.calBusy = "";
+                        $412.calAfter = new Just(result.value0);
+                        $412.calSaid = "through the table, the worst step is " + (show23(worst(result.value0)) + (" cents from its target; before, it was " + (show23(worst(asked2(st)(st.calBefore.value0))) + ("." + (function() {
+                          var v2 = length3(filter2(function($458) {
                             return !(function(v3) {
                               return v3.reached;
-                            })($441);
+                            })($458);
                           })(result.value0.steps));
                           if (v2 === 0) {
                             return "";
                           }
                           ;
-                          return " " + (show9(v2) + ((function() {
-                            var $395 = v2 === 1;
-                            if ($395) {
+                          return " " + (show10(v2) + ((function() {
+                            var $411 = v2 === 1;
+                            if ($411) {
                               return " step is";
                             }
                             ;
                             return " steps are";
                           })() + " beyond what the sweep measured and not counted: the oscillator did not get that far within these voltages, and a table does not guess past its last measurement. Sweep a little wider to cover them."));
                         })()))));
-                        return $396;
+                        return $412;
                       };
                     }
                     ;
-                    throw new Error("Failed pattern match at Quadrat.Calibrate (line 622, column 19 - line 631, column 14): " + [result.constructor.name]);
+                    throw new Error("Failed pattern match at Quadrat.Calibrate (line 651, column 19 - line 660, column 14): " + [result.constructor.name]);
                   })());
                 });
               });
             });
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Calibrate (line 608, column 5 - line 631, column 14): " + [st.calBefore.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Calibrate (line 637, column 5 - line 660, column 14): " + [st.calBefore.constructor.name]);
         }));
       }
       ;
       if (v instanceof Heard) {
-        return modify_4(function(st) {
-          var $401 = {};
-          for (var $402 in st) {
-            if ({}.hasOwnProperty.call(st, $402)) {
-              $401[$402] = st[$402];
+        return modify_5(function(st) {
+          var $417 = {};
+          for (var $418 in st) {
+            if ({}.hasOwnProperty.call(st, $418)) {
+              $417[$418] = st[$418];
             }
             ;
           }
           ;
-          $401.calHeard = st.calHeard + v.value0 | 0;
-          return $401;
+          $417.calHeard = st.calHeard + v.value0 | 0;
+          return $417;
         });
       }
       ;
-      if (v instanceof Keep) {
+      if (v instanceof Keep2) {
         return idle(bind22(get3)(function(st) {
           if (st.calBefore instanceof Nothing) {
-            return modify_4(function(v1) {
-              var $406 = {};
-              for (var $407 in v1) {
-                if ({}.hasOwnProperty.call(v1, $407)) {
-                  $406[$407] = v1[$407];
+            return modify_5(function(v1) {
+              var $422 = {};
+              for (var $423 in v1) {
+                if ({}.hasOwnProperty.call(v1, $423)) {
+                  $422[$423] = v1[$423];
                 }
                 ;
               }
               ;
-              $406.calSaid = "sweep first: there is nothing to keep";
-              return $406;
+              $422.calSaid = "sweep first: there is nothing to keep";
+              return $422;
             });
           }
           ;
@@ -17155,76 +18057,76 @@
               var table3 = tableOf(st)(now)(st.calBefore.value0);
               var v1 = problems(table3.points);
               if (!$$null2(v1)) {
-                return modify_4(function(v2) {
-                  var $410 = {};
-                  for (var $411 in v2) {
-                    if ({}.hasOwnProperty.call(v2, $411)) {
-                      $410[$411] = v2[$411];
+                return modify_5(function(v2) {
+                  var $426 = {};
+                  for (var $427 in v2) {
+                    if ({}.hasOwnProperty.call(v2, $427)) {
+                      $426[$427] = v2[$427];
                     }
                     ;
                   }
                   ;
-                  $410.calSaid = "not kept: " + joinWith("; ")(map35(problemText)(v1));
-                  return $410;
+                  $426.calSaid = "not kept: " + joinWith("; ")(map36(problemText)(v1));
+                  return $426;
                 });
               }
               ;
-              return discard12(modify_4(function(v2) {
-                var $413 = {};
-                for (var $414 in v2) {
-                  if ({}.hasOwnProperty.call(v2, $414)) {
-                    $413[$414] = v2[$414];
+              return discard12(modify_5(function(v2) {
+                var $429 = {};
+                for (var $430 in v2) {
+                  if ({}.hasOwnProperty.call(v2, $430)) {
+                    $429[$430] = v2[$430];
                   }
                   ;
                 }
                 ;
-                $413.calBusy = "keeping the table";
-                $413.calSaid = "";
-                return $413;
+                $429.calBusy = "keeping the table";
+                $429.calSaid = "";
+                return $429;
               }))(function() {
                 return bind22(liftAff2(keep(st)(table3)))(function(kept) {
-                  return modify_4((function() {
+                  return modify_5((function() {
                     if (kept instanceof Left) {
                       return function(v2) {
-                        var $417 = {};
-                        for (var $418 in v2) {
-                          if ({}.hasOwnProperty.call(v2, $418)) {
-                            $417[$418] = v2[$418];
+                        var $433 = {};
+                        for (var $434 in v2) {
+                          if ({}.hasOwnProperty.call(v2, $434)) {
+                            $433[$434] = v2[$434];
                           }
                           ;
                         }
                         ;
-                        $417.calBusy = "";
-                        $417.calSaid = "not kept: " + kept.value0;
-                        return $417;
+                        $433.calBusy = "";
+                        $433.calSaid = "not kept: " + kept.value0;
+                        return $433;
                       };
                     }
                     ;
                     if (kept instanceof Right) {
                       return function(v2) {
-                        var $421 = {};
-                        for (var $422 in v2) {
-                          if ({}.hasOwnProperty.call(v2, $422)) {
-                            $421[$422] = v2[$422];
+                        var $437 = {};
+                        for (var $438 in v2) {
+                          if ({}.hasOwnProperty.call(v2, $438)) {
+                            $437[$438] = v2[$438];
                           }
                           ;
                         }
                         ;
-                        $421.calBusy = "";
-                        $421.calKept = kept.value0;
-                        $421.calSaid = "kept as " + (st.calLabel + ". Every page that plays this path will use it from its next load.");
-                        return $421;
+                        $437.calBusy = "";
+                        $437.calKept = kept.value0;
+                        $437.calSaid = "kept as " + (st.calLabel + ". Every page that plays this path will use it from its next load.");
+                        return $437;
                       };
                     }
                     ;
-                    throw new Error("Failed pattern match at Quadrat.Calibrate (line 648, column 23 - line 650, column 171): " + [kept.constructor.name]);
+                    throw new Error("Failed pattern match at Quadrat.Calibrate (line 677, column 23 - line 679, column 171): " + [kept.constructor.name]);
                   })());
                 });
               });
             });
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Calibrate (line 637, column 5 - line 650, column 171): " + [st.calBefore.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Calibrate (line 666, column 5 - line 679, column 171): " + [st.calBefore.constructor.name]);
         }));
       }
       ;
@@ -17252,7 +18154,7 @@
         return liftEffect12(stopImpl2);
       }
       ;
-      throw new Error("Failed pattern match at Quadrat.Calibrate (line 432, column 10 - line 658, column 37): " + [v.constructor.name]);
+      throw new Error("Failed pattern match at Quadrat.Calibrate (line 453, column 10 - line 687, column 37): " + [v.constructor.name]);
     };
   };
 
@@ -17353,16 +18255,16 @@
   };
 
   // output/Quadrat.Declared/index.js
-  var bind20 = /* @__PURE__ */ bind(bindAff);
+  var bind21 = /* @__PURE__ */ bind(bindAff);
   var pure20 = /* @__PURE__ */ pure(applicativeAff);
   var throwError3 = /* @__PURE__ */ throwError(monadThrowAff);
-  var map37 = /* @__PURE__ */ map(functorAff);
+  var map38 = /* @__PURE__ */ map(functorAff);
   var parTraverse3 = /* @__PURE__ */ parTraverse(parallelAff)(applicativeParAff)(traversableArray);
-  var bind111 = /* @__PURE__ */ bind(bindMaybe);
-  var fetchDeclared = /* @__PURE__ */ bind20(/* @__PURE__ */ liftEffect(monadEffectAff)(storeBase2))(function(base3) {
+  var bind112 = /* @__PURE__ */ bind(bindMaybe);
+  var fetchDeclared = /* @__PURE__ */ bind21(/* @__PURE__ */ liftEffect(monadEffectAff)(storeBase2))(function(base3) {
     var ask4 = function(described) {
       return function(request2) {
-        return bind20(ask2({
+        return bind21(ask2({
           base: base3,
           timeoutMs: 2500
         })(described)(request2))(function(v) {
@@ -17378,17 +18280,17 @@
         });
       };
     };
-    return bind20(ask4(listFavorites)({
+    return bind21(ask4(listFavorites)({
       collection: new Just("triggerfish-clips")
     }))(function(favourites) {
-      return map37(catMaybes2)(parTraverse3(function(v) {
-        return bind20(ask4(getContent)({
+      return map38(catMaybes2)(parTraverse3(function(v) {
+        return bind21(ask4(getContent)({
           hash: v.contentHash
         }))(function(content4) {
-          return bind20(ask4(listLabels)({
+          return bind21(ask4(listLabels)({
             hash: new Just(v.contentHash)
           }))(function(labels9) {
-            return pure20(bind111(head(labels9))(function(label11) {
+            return pure20(bind112(head(labels9))(function(label11) {
               return toMaybe(declaredOf(v.contentHash, content4.payload, label11.name, label11.tags));
             }));
           });
@@ -17399,7 +18301,7 @@
   var cameBack = cameBackImpl;
 
   // output/Quadrat.Divider/index.js
-  var show10 = /* @__PURE__ */ show(showInt);
+  var show11 = /* @__PURE__ */ show(showInt);
   var Attacks = /* @__PURE__ */ (function() {
     function Attacks2() {
     }
@@ -17471,7 +18373,7 @@
     }
     ;
     if (v instanceof Equal) {
-      return "equal:" + show10(v.value0);
+      return "equal:" + show11(v.value0);
     }
     ;
     if (v instanceof Whole) {
@@ -17550,12 +18452,12 @@
   };
 
   // output/Quadrat.Encoding/index.js
-  var show11 = /* @__PURE__ */ show(showInt);
-  var bind21 = /* @__PURE__ */ bind(bindArray);
+  var show15 = /* @__PURE__ */ show(showInt);
+  var bind23 = /* @__PURE__ */ bind(bindArray);
   var pure21 = /* @__PURE__ */ pure(applicativeArray);
   var max10 = /* @__PURE__ */ max(ordInt);
   var elem4 = /* @__PURE__ */ elem2(eqInt);
-  var append15 = /* @__PURE__ */ append(semigroupArray);
+  var append16 = /* @__PURE__ */ append(semigroupArray);
   var RampleLayers = /* @__PURE__ */ (function() {
     function RampleLayers2() {
     }
@@ -17673,7 +18575,7 @@
   };
   var joinInts = /* @__PURE__ */ (function() {
     var $36 = intercalate2(monoidString)(", ");
-    var $37 = map(functorArray)(show11);
+    var $37 = map(functorArray)(show15);
     return function($38) {
       return $36($37($38));
     };
@@ -17728,8 +18630,8 @@
     return function(ext) {
       var step5 = function(acc) {
         return function(n) {
-          return bind21(acc)(function(prefix) {
-            return bind21(range2(0)(n - 1 | 0))(function(j2) {
+          return bind23(acc)(function(prefix) {
+            return bind23(range2(0)(n - 1 | 0))(function(j2) {
               return pure21(snoc2(prefix)(j2));
             });
           });
@@ -17752,7 +18654,7 @@
           return [];
         }
         ;
-        return [show11(n) + " samples is a long run: every one has to be played, recorded and divided inside a single take"];
+        return [show15(n) + " samples is a long run: every one has to be played, recorded and divided inside a single take"];
       })();
       var check = function(i2) {
         return function(ax) {
@@ -17763,10 +18665,10 @@
           }
           ;
           if (ax.free) {
-            return new Just(ax.name + (" " + (show11(n) + (" is outside 1\u2026" + show11(fromMaybe(0)(last2(ax.sizes)))))));
+            return new Just(ax.name + (" " + (show15(n) + (" is outside 1\u2026" + show15(fromMaybe(0)(last2(ax.sizes)))))));
           }
           ;
-          return new Just(ax.name + (" " + (show11(n) + (" is not available \u2014 " + (function() {
+          return new Just(ax.name + (" " + (show15(n) + (" is not available \u2014 " + (function() {
             var $35 = ax.name === "slice";
             if ($35) {
               return "SLICER offers only " + joinInts(ax.sizes);
@@ -17776,7 +18678,7 @@
           })()))));
         };
       };
-      return append15(catMaybes2(mapWithIndex2(check)(axes(enc))))($$long);
+      return append16(catMaybes2(mapWithIndex2(check)(axes(enc))))($$long);
     };
   };
   var all6 = /* @__PURE__ */ (function() {
@@ -17929,17 +18831,17 @@
   }).then(j).then((d) => ({ ok: !!d.ok, output: String(d.output ?? "") })).catch((e) => ({ ok: false, output: String(e.message ?? e) }));
 
   // output/Quadrat.JamView/index.js
-  var map38 = /* @__PURE__ */ map(functorMaybe);
-  var show14 = /* @__PURE__ */ show(showNumber);
-  var show15 = /* @__PURE__ */ show(showInt);
-  var append16 = /* @__PURE__ */ append(semigroupArray);
+  var map39 = /* @__PURE__ */ map(functorMaybe);
+  var show16 = /* @__PURE__ */ show(showNumber);
+  var show17 = /* @__PURE__ */ show(showInt);
+  var append17 = /* @__PURE__ */ append(semigroupArray);
   var map115 = /* @__PURE__ */ map(functorArray);
   var elem5 = /* @__PURE__ */ elem2(eqInt);
   var sort4 = /* @__PURE__ */ sort(ordInt);
   var mod6 = /* @__PURE__ */ mod(euclideanRingInt);
   var div12 = /* @__PURE__ */ div(euclideanRingInt);
   var type_21 = /* @__PURE__ */ type_17(isPropInputType);
-  var value14 = /* @__PURE__ */ value12(isPropString);
+  var value15 = /* @__PURE__ */ value12(isPropString);
   var Whole2 = /* @__PURE__ */ (function() {
     function Whole3() {
     }
@@ -17984,13 +18886,13 @@
         ;
         throw new Error("Failed pattern match at Quadrat.JamView (line 110, column 3 - line 112, column 35): " + [s.constructor.name]);
       };
-      return map38(function(v) {
+      return map39(function(v) {
         return v + 1 | 0;
       })(findIndex2(wanted)(rig.sources));
     };
   };
   var secs1$prime = function(x) {
-    return show14(round(x * 10) / 10);
+    return show16(round(x * 10) / 10);
   };
   var secs1 = function(x) {
     return secs1$prime(x) + " s";
@@ -18001,7 +18903,7 @@
     }
     ;
     if (v instanceof ForBars) {
-      return "bars:" + show15(v.value0);
+      return "bars:" + show17(v.value0);
     }
     ;
     if (v instanceof CutHits) {
@@ -18029,7 +18931,7 @@
     ;
     var v2 = stripPrefix("bars:")(v);
     if (v2 instanceof Just) {
-      return map38(ForBars.create)(fromString2(v2.value0));
+      return map39(ForBars.create)(fromString2(v2.value0));
     }
     ;
     if (v2 instanceof Nothing) {
@@ -18047,13 +18949,13 @@
           return "a bar";
         }
         ;
-        return show15(n) + " bars";
+        return show17(n) + " bars";
       })() + " from the next bar line");
     };
-    return append16([{
+    return append17([{
       v: "whole",
       t: "for as long as it plays"
-    }])(append16(map115(function(n) {
+    }])(append17(map115(function(n) {
       return {
         v: lengthValue(new ForBars(n)),
         t: barsPhrase(n)
@@ -18092,7 +18994,7 @@
     ;
     throw new Error("Failed pattern match at Quadrat.JamView (line 98, column 10 - line 102, column 30): " + [v.constructor.name]);
   };
-  var cls4 = function($66) {
+  var cls5 = function($66) {
     return class_(ClassName($66));
   };
   var clock = function(t) {
@@ -18104,7 +19006,7 @@
         }
         ;
         return "";
-      })() + show15(n);
+      })() + show17(n);
     };
     var s = floor2(t);
     var r = mod6(s)(60);
@@ -18112,13 +19014,13 @@
     var h = div12(s)(3600);
     var $51 = h > 0;
     if ($51) {
-      return show15(h) + (":" + (two(m) + (":" + two(r))));
+      return show17(h) + (":" + (two(m) + (":" + two(r))));
     }
     ;
-    return show15(m) + (":" + two(r));
+    return show17(m) + (":" + two(r));
   };
   var about = function(l) {
-    return p([cls4("q-note")])([text5((function() {
+    return p([cls5("q-note")])([text5((function() {
       if (l instanceof Whole2) {
         return "A jam records one source to disk as it plays, for as long as it plays: a modular jam, a rehearsal. The audio goes to disk as it is made, so an hour costs no memory and a crash keeps what was played. When it stops it is a take, and plays by name in Tidal straight away.";
       }
@@ -18138,20 +19040,20 @@
       throw new Error("Failed pattern match at Quadrat.JamView (line 211, column 15 - line 227, column 85): " + [l.constructor.name]);
     })())]);
   };
-  var whole2 = function(h) {
+  var whole3 = function(h) {
     return function(slots3) {
       return function(choice) {
         var warnings2 = function(jam) {
-          return append16((function() {
+          return append17((function() {
             var $54 = jam.droppedSecs > 0;
             if ($54) {
-              return [p([cls4("q-warn")])([text5(secs1(jam.droppedSecs) + " lost: the disk fell behind, so the file is that much shorter than the time played.")])];
+              return [p([cls5("q-warn")])([text5(secs1(jam.droppedSecs) + " lost: the disk fell behind, so the file is that much shorter than the time played.")])];
             }
             ;
             return [];
           })())((function() {
             if (jam.full) {
-              return [p([cls4("q-warn")])([text5("The file reached what a WAV can hold, and the jam stopped itself.")])];
+              return [p([cls5("q-warn")])([text5("The file reached what a WAV can hold, and the jam stopped itself.")])];
             }
             ;
             return [];
@@ -18159,12 +19061,12 @@
         };
         var status3 = function(jam) {
           if (jam.on) {
-            return [div3([cls4("q-jam-status is-on")])([span4([cls4("q-jam-clock")])([text5(clock(jam.secs))]), span_([text5("into " + jam.name)])])];
+            return [div3([cls5("q-jam-status is-on")])([span4([cls5("q-jam-clock")])([text5(clock(jam.secs))]), span_([text5("into " + jam.name)])])];
           }
           ;
           var $57 = jam.name !== "" && jam.secs > 0;
           if ($57) {
-            return [div3([cls4("q-jam-status")])([span4([cls4("q-jam-clock")])([text5(clock(jam.secs))]), span_([text5("kept as " + (jam.name + ". In Tidal: "))]), code_([text5('s "' + (jam.name + '"'))])])];
+            return [div3([cls5("q-jam-status")])([span4([cls5("q-jam-clock")])([text5(clock(jam.secs))]), span_([text5("kept as " + (jam.name + ". In Tidal: "))]), code_([text5('s "' + (jam.name + '"'))])])];
           }
           ;
           return [];
@@ -18172,7 +19074,7 @@
         var behind = function(jam) {
           var $58 = jam.on && jam.behindSecs > 1;
           if ($58) {
-            return [p([cls4("q-warn")])([text5("the disk is " + (secs1(jam.behindSecs) + " behind"))])];
+            return [p([cls5("q-warn")])([text5("the disk is " + (secs1(jam.behindSecs) + " behind"))])];
           }
           ;
           return [];
@@ -18190,21 +19092,21 @@
           if (v instanceof Just) {
             var nameSlot = (function() {
               if (v.value0.jam.on) {
-                return span4([cls4("q-slot is-fixed")])([text5(v.value0.jam.name)]);
+                return span4([cls5("q-slot is-fixed")])([text5(v.value0.jam.name)]);
               }
               ;
-              return input2([cls4("q-slot is-name"), type_21(InputText.value), value14(choice.name), placeholder3("jam-MMDD-HHMMSS"), title2("names the take; empty, it is stamped with the time it starts"), onValueInput(h.setName)]);
+              return input2([cls5("q-slot is-name"), type_21(InputText.value), value15(choice.name), placeholder3("jam-MMDD-HHMMSS"), title2("names the take; empty, it is stamped with the time it starts"), onValueInput(h.setName)]);
             })();
             return {
-              sentence: append16([text5((function() {
+              sentence: append17([text5((function() {
                 if (v.value0.jam.on) {
                   return "Recording ";
                 }
                 ;
                 return "Records ";
-              })())])(append16(slots3.source)([text5(" to disk as "), nameSlot, text5(", "), slots3.length, text5(".")])),
-              warnings: append16(warnings2(v.value0.jam))(behind(v.value0.jam)),
-              main: append16([div3([cls4("q-jam-row")])([button([cls4("q-jam-go" + (function() {
+              })())])(append17(slots3.source)([text5(" to disk as "), nameSlot, text5(", "), slots3.length, text5(".")])),
+              warnings: append17(warnings2(v.value0.jam))(behind(v.value0.jam)),
+              main: append17([div3([cls5("q-jam-row")])([button([cls5("q-jam-go" + (function() {
                 if (v.value0.jam.on) {
                   return " is-on";
                 }
@@ -18241,8 +19143,8 @@
   };
 
   // output/Data.Looper.Duty/index.js
-  var map39 = /* @__PURE__ */ map(functorMaybe);
-  var show16 = /* @__PURE__ */ show(showInt);
+  var map40 = /* @__PURE__ */ map(functorMaybe);
+  var show18 = /* @__PURE__ */ show(showInt);
   var Focused = /* @__PURE__ */ (function() {
     function Focused2() {
     }
@@ -19345,7 +20247,7 @@
   };
   var rungWord = function(rungs) {
     return function(v) {
-      return map39(function(v1) {
+      return map40(function(v1) {
         return v1.word;
       })(find2(function(r) {
         return onRung(r.value)(v);
@@ -19390,7 +20292,7 @@
     }
     ;
     if (otherwise) {
-      return show16(round2(db)) + " dB";
+      return show18(round2(db)) + " dB";
     }
     ;
     throw new Error("Failed pattern match at Data.Looper.Duty (line 695, column 1 - line 695, column 30): " + [db.constructor.name]);
@@ -19426,12 +20328,12 @@
     tick: "100"
   }];
   var fadeWord = function(ms) {
-    return fromMaybe(show16(round2(ms)) + " ms")(rungWord(fadeLadder)(ms));
+    return fromMaybe(show18(round2(ms)) + " ms")(rungWord(fadeLadder)(ms));
   };
   var stepFade = /* @__PURE__ */ nextRung(fadeLadder);
   var dutyLabel = function(v) {
     if (v instanceof SelectLoop) {
-      return "Loop " + show16(v.value0 + 1 | 0);
+      return "Loop " + show18(v.value0 + 1 | 0);
     }
     ;
     if (v instanceof RecordLoop) {
@@ -19511,7 +20413,7 @@
     }
     ;
     if (v instanceof Grab) {
-      return show16(v.value0) + " bars";
+      return show18(v.value0) + " bars";
     }
     ;
     if (v instanceof LinkPlay) {
@@ -19547,7 +20449,7 @@
     }
     ;
     if (v instanceof Grid) {
-      return show16(v.value0) + (function() {
+      return show18(v.value0) + (function() {
         var $268 = v.value0 === 1;
         if ($268) {
           return " Bar";
@@ -19650,7 +20552,7 @@
     }
     ;
     if (v instanceof RecordFixed) {
-      return "Rec " + (show16(round2(v.value0)) + " s");
+      return "Rec " + (show18(round2(v.value0)) + " s");
     }
     ;
     if (v instanceof Feedback2) {
@@ -19694,7 +20596,7 @@
     }
     ;
     if (v instanceof LayerOn2) {
-      return "Lyr " + (show16(v.value0) + (function() {
+      return "Lyr " + (show18(v.value0) + (function() {
         if (v.value1) {
           return "+";
         }
@@ -19724,15 +20626,15 @@
     }
     ;
     if (v instanceof CopyLoop2) {
-      return "Copy L" + show16(v.value0 + 1 | 0);
+      return "Copy L" + show18(v.value0 + 1 | 0);
     }
     ;
     if (v instanceof CopyLayer2) {
-      return "Copy L" + (show16(v.value0 + 1 | 0) + ("/" + show16(v.value1)));
+      return "Copy L" + (show18(v.value0 + 1 | 0) + ("/" + show18(v.value1)));
     }
     ;
     if (v instanceof SoloLayer) {
-      return "Solo " + show16(v.value0);
+      return "Solo " + show18(v.value0);
     }
     ;
     if (v instanceof Alternates2) {
@@ -19740,15 +20642,15 @@
     }
     ;
     if (v instanceof LayerWindow2) {
-      return "Win " + show16(v.value0);
+      return "Win " + show18(v.value0);
     }
     ;
     if (v instanceof ClearLayerWindow2) {
-      return "Whole " + show16(v.value0);
+      return "Whole " + show18(v.value0);
     }
     ;
     if (v instanceof DupLayer2) {
-      return "Dup " + show16(v.value0);
+      return "Dup " + show18(v.value0);
     }
     ;
     throw new Error("Failed pattern match at Data.Looper.Duty (line 522, column 13 - line 604, column 33): " + [v.constructor.name]);
@@ -19777,7 +20679,7 @@
     }];
   })();
   var decayWord = function(db) {
-    return fromMaybe(show16(round2(db)) + " dB")(rungWord(decayLadder)(db));
+    return fromMaybe(show18(round2(db)) + " dB")(rungWord(decayLadder)(db));
   };
   var stepDecay = /* @__PURE__ */ nextRung(decayLadder);
   var chanceLadder = [{
@@ -19802,11 +20704,11 @@
     tick: "1:8"
   }];
   var chanceWord = function(p2) {
-    return fromMaybe(show16(round2(p2 * 100)) + "%")(rungWord(chanceLadder)(p2));
+    return fromMaybe(show18(round2(p2 * 100)) + "%")(rungWord(chanceLadder)(p2));
   };
   var dutyName = function(v) {
     if (v instanceof SelectLoop) {
-      return "Loop " + show16(v.value0 + 1 | 0);
+      return "Loop " + show18(v.value0 + 1 | 0);
     }
     ;
     if (v instanceof RecordLoop) {
@@ -19886,7 +20788,7 @@
     }
     ;
     if (v instanceof Grab) {
-      return "Grab " + (show16(v.value0) + " bars into it");
+      return "Grab " + (show18(v.value0) + " bars into it");
     }
     ;
     if (v instanceof LinkPlay) {
@@ -19924,7 +20826,7 @@
     }
     ;
     if (v instanceof Grid) {
-      return "Round to " + (show16(v.value0) + (function() {
+      return "Round to " + (show18(v.value0) + (function() {
         var $320 = v.value0 === 1;
         if ($320) {
           return " bar";
@@ -19947,7 +20849,7 @@
     }
     ;
     if (v instanceof SetBars) {
-      return show16(v.value0) + (function() {
+      return show18(v.value0) + (function() {
         var $324 = v.value0 === 1;
         if ($324) {
           return " bar long";
@@ -19963,11 +20865,11 @@
         return "Sounds every time round";
       }
       ;
-      return "Sounds once every " + show16(v.value0);
+      return "Sounds once every " + show18(v.value0);
     }
     ;
     if (v instanceof PlaceAt) {
-      return "On slot " + show16(v.value0);
+      return "On slot " + show18(v.value0);
     }
     ;
     if (v instanceof Launch) {
@@ -19979,7 +20881,7 @@
         return "Launch straight away";
       }
       ;
-      return "Launch on " + (show16(v.value0) + (function() {
+      return "Launch on " + (show18(v.value0) + (function() {
         var $330 = v.value0 === 1;
         if ($330) {
           return " beat";
@@ -19990,7 +20892,7 @@
     }
     ;
     if (v instanceof SpreadLoop) {
-      return "Sound one cycle in " + show16(v.value0);
+      return "Sound one cycle in " + show18(v.value0);
     }
     ;
     if (v instanceof RotateLoop) {
@@ -20010,7 +20912,7 @@
     }
     ;
     if (v instanceof SetSource2) {
-      return "Record from input " + show16(v.value0);
+      return "Record from input " + show18(v.value0);
     }
     ;
     if (v instanceof MonoToggle) {
@@ -20062,11 +20964,11 @@
     }
     ;
     if (v instanceof Blank2) {
-      return "Thread " + (show16(round2(v.value0)) + " s of tape");
+      return "Thread " + (show18(round2(v.value0)) + " s of tape");
     }
     ;
     if (v instanceof RecordFixed) {
-      return "Record exactly " + (show16(round2(v.value0)) + " s");
+      return "Record exactly " + (show18(round2(v.value0)) + " s");
     }
     ;
     if (v instanceof Feedback2) {
@@ -20079,11 +20981,11 @@
         return "Every pass as bright";
       }
       ;
-      return "Keeps " + (show16(round2(v.value0 / 100) * 100 | 0) + " Hz");
+      return "Keeps " + (show18(round2(v.value0 / 100) * 100 | 0) + " Hz");
     }
     ;
     if (v instanceof Layers) {
-      return "Keep " + (show16(v.value0) + (function() {
+      return "Keep " + (show18(v.value0) + (function() {
         var $347 = v.value0 === 1;
         if ($347) {
           return " layer";
@@ -20094,7 +20996,7 @@
     }
     ;
     if (v instanceof ArmLevel2) {
-      return "Starts at " + (show16(round2(v.value0)) + " dBFS");
+      return "Starts at " + (show18(round2(v.value0)) + " dBFS");
     }
     ;
     if (v instanceof Level2) {
@@ -20122,7 +21024,7 @@
     }
     ;
     if (v instanceof LayerOn2) {
-      return "Layer " + (show16(v.value0) + (function() {
+      return "Layer " + (show18(v.value0) + (function() {
         if (v.value1) {
           return " in the mix";
         }
@@ -20132,11 +21034,11 @@
     }
     ;
     if (v instanceof WindowIn2) {
-      return "Window starts at frame " + show16(v.value0);
+      return "Window starts at frame " + show18(v.value0);
     }
     ;
     if (v instanceof WindowOut2) {
-      return "Window ends at frame " + show16(v.value0);
+      return "Window ends at frame " + show18(v.value0);
     }
     ;
     if (v instanceof ClearWindow2) {
@@ -20144,23 +21046,23 @@
     }
     ;
     if (v instanceof ShiftStart) {
-      return "Start shifted by " + (show16(v.value0) + " frames");
+      return "Start shifted by " + (show18(v.value0) + " frames");
     }
     ;
     if (v instanceof AskPeaks2) {
-      return "Waveform in " + (show16(v.value0) + " buckets");
+      return "Waveform in " + (show18(v.value0) + " buckets");
     }
     ;
     if (v instanceof CopyLoop2) {
-      return "Copy every layer of loop " + (show16(v.value0 + 1 | 0) + " here");
+      return "Copy every layer of loop " + (show18(v.value0 + 1 | 0) + " here");
     }
     ;
     if (v instanceof CopyLayer2) {
-      return "Copy layer " + (show16(v.value1) + (" of loop " + (show16(v.value0 + 1 | 0) + " here")));
+      return "Copy layer " + (show18(v.value1) + (" of loop " + (show18(v.value0 + 1 | 0) + " here")));
     }
     ;
     if (v instanceof SoloLayer) {
-      return "Layer " + (show16(v.value0) + " alone");
+      return "Layer " + (show18(v.value0) + " alone");
     }
     ;
     if (v instanceof Alternates2) {
@@ -20172,15 +21074,15 @@
     }
     ;
     if (v instanceof LayerWindow2) {
-      return "Layer " + (show16(v.value0) + (" plays " + (show16(v.value1) + (" to " + show16(v.value2)))));
+      return "Layer " + (show18(v.value0) + (" plays " + (show18(v.value1) + (" to " + show18(v.value2)))));
     }
     ;
     if (v instanceof ClearLayerWindow2) {
-      return "Layer " + (show16(v.value0) + " plays whole");
+      return "Layer " + (show18(v.value0) + " plays whole");
     }
     ;
     if (v instanceof DupLayer2) {
-      return "Duplicate layer " + show16(v.value0);
+      return "Duplicate layer " + show18(v.value0);
     }
     ;
     throw new Error("Failed pattern match at Data.Looper.Duty (line 609, column 12 - line 690, column 45): " + [v.constructor.name]);
@@ -20194,13 +21096,13 @@
   var switchCount = 12;
 
   // output/Data.Looper.Banks/index.js
-  var show17 = /* @__PURE__ */ show(showInt);
-  var eq13 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqDuty));
-  var bind23 = /* @__PURE__ */ bind(bindMaybe);
+  var show19 = /* @__PURE__ */ show(showInt);
+  var eq14 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqDuty));
+  var bind24 = /* @__PURE__ */ bind(bindMaybe);
   var div7 = /* @__PURE__ */ div(euclideanRingInt);
   var mod7 = /* @__PURE__ */ mod(euclideanRingInt);
-  var map40 = /* @__PURE__ */ map(functorArray);
-  var append17 = /* @__PURE__ */ append(semigroupArray);
+  var map41 = /* @__PURE__ */ map(functorArray);
+  var append18 = /* @__PURE__ */ append(semigroupArray);
   var Tap = /* @__PURE__ */ (function() {
     function Tap2() {
     }
@@ -20262,7 +21164,7 @@
     };
   };
   var soleGesture = function(s) {
-    return eq13(s["double"])(Nothing.value) && eq13(s.hold)(Nothing.value);
+    return eq14(s["double"])(Nothing.value) && eq14(s.hold)(Nothing.value);
   };
   var only = function(d) {
     return {
@@ -20326,11 +21228,11 @@
   var faceLoopKey = function(v) {
     return function(i2) {
       if (v instanceof Just) {
-        return fromMaybe(show17(i2 + 1 | 0))(bind23(switchForLoop(i2))(switchLetter));
+        return fromMaybe(show19(i2 + 1 | 0))(bind24(switchForLoop(i2))(switchLetter));
       }
       ;
       if (v instanceof Nothing) {
-        return show17(i2 + 1 | 0);
+        return show19(i2 + 1 | 0);
       }
       ;
       throw new Error("Failed pattern match at Data.Looper.Banks (line 570, column 26 - line 572, column 26): " + [v.constructor.name]);
@@ -20369,20 +21271,20 @@
   var decodeSwitch = function(v) {
     return function(arrivedOn) {
       return function(ccNum) {
-        return function(value20) {
+        return function(value21) {
           var $90 = arrivedOn !== v || ccNum < stride;
           if ($90) {
             return Nothing.value;
           }
           ;
-          return bind23(slotFromIndex(div7(ccNum)(stride) - 1 | 0))(function(slot4) {
+          return bind24(slotFromIndex(div7(ccNum)(stride) - 1 | 0))(function(slot4) {
             var sw = mod7(ccNum)(stride);
             var $91 = sw >= switchCount;
             if ($91) {
               return Nothing.value;
             }
             ;
-            return bind23(gestureFromValue(value20))(function(gesture) {
+            return bind24(gestureFromValue(value21))(function(gesture) {
               return new Just({
                 slot: slot4,
                 "switch": sw,
@@ -20414,7 +21316,7 @@
     };
   };
   var own = function(v) {
-    return map40(function(n) {
+    return map41(function(n) {
       return alsoDouble(Undo2.value)(only(new SelectLoop(n)));
     })(switchLoops);
   };
@@ -20422,7 +21324,7 @@
     return [only(ArmLoop.value), only(Reverse.value), only(RecordLoop.value), alsoHold(new Back(ToBoard.value))(alsoDouble(StartAll2.value)(only(StopAll.value))), only(HalfSpeed.value), only(OverdubLoop.value)];
   };
   var layout2 = function(slot4) {
-    return append17(take3(mc6OwnSwitches)(append17(own(slot4))(replicate(mc6OwnSwitches)(only(Nothing_.value)))))(toolbar(slot4));
+    return append18(take3(mc6OwnSwitches)(append18(own(slot4))(replicate(mc6OwnSwitches)(only(Nothing_.value)))))(toolbar(slot4));
   };
   var dutiesAt = function(slot4) {
     return index2(layout2(slot4));
@@ -20437,8 +21339,8 @@
   var sendsTo = function(slot4) {
     return function(i2) {
       return function(g) {
-        return bind23(dutiesAt(slot4)(i2))(function(s) {
-          return bind23(dutyFor(g)(s))(function(d) {
+        return bind24(dutiesAt(slot4)(i2))(function(s) {
+          return bind24(dutyFor(g)(s))(function(d) {
             return dutyTap(d);
           });
         });
@@ -20447,10 +21349,10 @@
   };
 
   // output/Data.Looper.Machine/index.js
-  var show18 = /* @__PURE__ */ show(showInt);
+  var show20 = /* @__PURE__ */ show(showInt);
   var elem6 = /* @__PURE__ */ elem2(eqInt);
-  var append18 = /* @__PURE__ */ append(semigroupArray);
-  var map41 = /* @__PURE__ */ map(functorArray);
+  var append19 = /* @__PURE__ */ append(semigroupArray);
+  var map42 = /* @__PURE__ */ map(functorArray);
   var Command = /* @__PURE__ */ (function() {
     function Command2(value0) {
       this.value0 = value0;
@@ -20505,7 +21407,7 @@
     return "loops";
   };
   var notInSnapshot = function(i2) {
-    return new Unavailable("loop " + (show18(i2 + 1 | 0) + " is not in the snapshot"));
+    return new Unavailable("loop " + (show20(i2 + 1 | 0) + " is not in the snapshot"));
   };
   var loopAt = function(rig) {
     return function(i2) {
@@ -20528,7 +21430,7 @@
     if (v instanceof Command) {
       var v1 = addressed(v.value0);
       if (v1 instanceof Just) {
-        return "loop " + (show18(v1.value0.loop + 1 | 0) + (" \xB7 " + v1.value0.verb));
+        return "loop " + (show20(v1.value0.loop + 1 | 0) + (" \xB7 " + v1.value0.verb));
       }
       ;
       if (v1 instanceof Nothing) {
@@ -20543,7 +21445,7 @@
     }
     ;
     if (v instanceof Focus) {
-      return "loop " + show18(v.value0 + 1 | 0);
+      return "loop " + show20(v.value0 + 1 | 0);
     }
     ;
     if (v instanceof Unavailable) {
@@ -20588,11 +21490,11 @@
       ;
       if (v instanceof Just) {
         if (isWriting(v.value0)) {
-          return [new Command(cmd(i2)(Record.value)), new Handled("closed loop " + show18(i2 + 1 | 0))];
+          return [new Command(cmd(i2)(Record.value)), new Handled("closed loop " + show20(i2 + 1 | 0))];
         }
         ;
         if (v.value0.layers === 0) {
-          return [new Unavailable("loop " + (show18(i2 + 1 | 0) + " is empty \u2014 record it first"))];
+          return [new Unavailable("loop " + (show20(i2 + 1 | 0) + " is empty \u2014 record it first"))];
         }
         ;
         if (v.value0.muted) {
@@ -20620,7 +21522,7 @@
         }
         ;
         if (v.value0.armed) {
-          return [new Command(cmd(i2)(Record.value)), new Handled("loop " + (show18(i2 + 1 | 0) + " stopped listening"))];
+          return [new Command(cmd(i2)(Record.value)), new Handled("loop " + (show20(i2 + 1 | 0) + " stopped listening"))];
         }
         ;
         if (v.value0.muted) {
@@ -20644,7 +21546,7 @@
       ;
       if (v instanceof Just) {
         if (v.value0.layers === 0) {
-          return [new Unavailable("loop " + (show18(i2 + 1 | 0) + " has nothing to play"))];
+          return [new Unavailable("loop " + (show20(i2 + 1 | 0) + " has nothing to play"))];
         }
         ;
         if (v.value0.oneShot) {
@@ -20696,19 +21598,19 @@
       var copyOnto = function(s) {
         return function(verb3) {
           if (s === i2) {
-            return [new Unavailable("loop " + (show18(i2 + 1 | 0) + " onto itself is nothing"))];
+            return [new Unavailable("loop " + (show20(i2 + 1 | 0) + " onto itself is nothing"))];
           }
           ;
           if (maybe(true)(function(st) {
             return st.layers === 0;
           })(loopAt(rig)(s))) {
-            return [new Unavailable("loop " + (show18(s + 1 | 0) + " has nothing to copy"))];
+            return [new Unavailable("loop " + (show20(s + 1 | 0) + " has nothing to copy"))];
           }
           ;
           if (maybe(false)(function(st) {
             return st.layers > 0;
           })(loopAt(rig)(i2))) {
-            return [new Unavailable("loop " + (show18(i2 + 1 | 0) + " is not empty \u2014 copies land on empty loops only"))];
+            return [new Unavailable("loop " + (show20(i2 + 1 | 0) + " is not empty \u2014 copies land on empty loops only"))];
           }
           ;
           if (otherwise) {
@@ -20720,10 +21622,10 @@
       };
       return function(v) {
         if (v instanceof SelectLoop) {
-          return append18([new Focus(v.value0), new Handled("loop " + show18(v.value0 + 1 | 0))])((function() {
+          return append19([new Focus(v.value0), new Handled("loop " + show20(v.value0 + 1 | 0))])((function() {
             var $102 = elem6(v.value0)(rig.grab);
             if ($102) {
-              return append18(gridded(rig)(v.value0))(sourced(rig)(v.value0));
+              return append19(gridded(rig)(v.value0))(sourced(rig)(v.value0));
             }
             ;
             return [];
@@ -20731,20 +21633,20 @@
         }
         ;
         if (v instanceof RecordLoop) {
-          return append18(gridded(rig)(i2))(onRecord(i2)(loopAt(rig)(i2)));
+          return append19(gridded(rig)(i2))(onRecord(i2)(loopAt(rig)(i2)));
         }
         ;
         if (v instanceof RecordFixed) {
           var v1 = loopAt(rig)(i2);
           if (v1 instanceof Just && (!isWriting(v1.value0) && (!v1.value0.armed && v.value0 > 0))) {
-            return append18(gridded(rig)(i2))(append18([new Command(cmd(i2)(new Fix(v.value0)))])(onRecord(i2)(new Just(v1.value0))));
+            return append19(gridded(rig)(i2))(append19([new Command(cmd(i2)(new Fix(v.value0)))])(onRecord(i2)(new Just(v1.value0))));
           }
           ;
-          return append18(gridded(rig)(i2))(onRecord(i2)(v1));
+          return append19(gridded(rig)(i2))(onRecord(i2)(v1));
         }
         ;
         if (v instanceof OverdubLoop) {
-          return append18(gridded(rig)(i2))(onOverdub(i2)(loopAt(rig)(i2)));
+          return append19(gridded(rig)(i2))(onOverdub(i2)(loopAt(rig)(i2)));
         }
         ;
         if (v instanceof Transport) {
@@ -20759,15 +21661,15 @@
           ;
           if (v1 instanceof Just) {
             if (v1.value0.armed) {
-              return [new Handled("loop " + (show18(i2 + 1 | 0) + " is already listening"))];
+              return [new Handled("loop " + (show20(i2 + 1 | 0) + " is already listening"))];
             }
             ;
             if (isWriting(v1.value0)) {
-              return [new Unavailable("loop " + (show18(i2 + 1 | 0) + " is recording \u2014 close it first"))];
+              return [new Unavailable("loop " + (show20(i2 + 1 | 0) + " is recording \u2014 close it first"))];
             }
             ;
             if (otherwise) {
-              return append18(gridded(rig)(i2))([new Command(cmd(i2)(new LevelArm(true))), new Command(cmd(i2)(Record.value))]);
+              return append19(gridded(rig)(i2))([new Command(cmd(i2)(new LevelArm(true))), new Command(cmd(i2)(Record.value))]);
             }
             ;
           }
@@ -20780,9 +21682,9 @@
         }
         ;
         if (v instanceof StopAll) {
-          return append18(map41(function(n) {
+          return append19(map42(function(n) {
             return new Command(cmd(n)(Record.value));
-          })(writing(rig)))(map41(function(n) {
+          })(writing(rig)))(map42(function(n) {
             return new Command(cmd(n)(new Sounding(false)));
           })(sounding(rig)));
         }
@@ -20835,14 +21737,14 @@
                 return v2.on;
               })(head(v1.value0.shapes));
               if ($120) {
-                return [new Handled("loop " + (show18(i2 + 1 | 0) + " has one layer; it sounds"))];
+                return [new Handled("loop " + (show20(i2 + 1 | 0) + " has one layer; it sounds"))];
               }
               ;
               return [new Command(cmd(i2)(new LayerOn(1, true)))];
             }
             ;
             if (otherwise) {
-              return map41(function(j2) {
+              return map42(function(j2) {
                 return new Command(cmd(i2)(new LayerOn(j2, j2 === v.value0)));
               })(range2(1)(v1.value0.layers));
             }
@@ -20938,21 +21840,21 @@
           var next = stepChance(maybe(1)(function(v12) {
             return v12.chance;
           })(loopAt(rig)(i2)));
-          return append18(perform(rig)(subject)(new Chance2(next)))([new Handled("loop " + (show18(i2 + 1 | 0) + (" plays " + chanceWord(next))))]);
+          return append19(perform(rig)(subject)(new Chance2(next)))([new Handled("loop " + (show20(i2 + 1 | 0) + (" plays " + chanceWord(next))))]);
         }
         ;
         if (v instanceof StepFade) {
           var next = stepFade(maybe(0)(function(v12) {
             return v12.fadeMs;
           })(loopAt(rig)(i2)));
-          return append18(perform(rig)(subject)(new Fade2(next)))([new Handled("loop " + (show18(i2 + 1 | 0) + (" wraps " + fadeWord(next))))]);
+          return append19(perform(rig)(subject)(new Fade2(next)))([new Handled("loop " + (show20(i2 + 1 | 0) + (" wraps " + fadeWord(next))))]);
         }
         ;
         if (v instanceof StepDecay) {
           var next = stepDecay(maybe(0)(function(v12) {
             return v12.decayDb;
           })(loopAt(rig)(i2)));
-          return append18(perform(rig)(subject)(new Decay2(next)))([new Handled("loop " + (show18(i2 + 1 | 0) + (" decays " + decayWord(next))))]);
+          return append19(perform(rig)(subject)(new Decay2(next)))([new Handled("loop " + (show20(i2 + 1 | 0) + (" decays " + decayWord(next))))]);
         }
         ;
         if (v instanceof ClaimPast2) {
@@ -20968,7 +21870,7 @@
         }
         ;
         if (v instanceof Grab) {
-          return append18([new Command(render(new Playing(true)))])(append18(onGrid(rig)(i2))(append18(sourced(rig)(i2))([new Command(cmd(i2)(new Bars(v.value0))), new Command(cmd(i2)(Record.value))])));
+          return append19([new Command(render(new Playing(true)))])(append19(onGrid(rig)(i2))(append19(sourced(rig)(i2))([new Command(cmd(i2)(new Bars(v.value0))), new Command(cmd(i2)(Record.value))])));
         }
         ;
         if (v instanceof LinkPlay) {
@@ -20976,7 +21878,7 @@
         }
         ;
         if (v instanceof ClearAll) {
-          return map41(function(n) {
+          return map42(function(n) {
             return new Command(cmd(n)(Clear.value));
           })(range2(0)(length3(rig.loops) - 1 | 0));
         }
@@ -20996,7 +21898,7 @@
         }
         ;
         if (v instanceof Grid) {
-          return append18(perform(rig)(subject)(new OnGrid2(true)))([new Handled("on the grid \u2014 bar counts need the frame-to-bar join")]);
+          return append19(perform(rig)(subject)(new OnGrid2(true)))([new Handled("on the grid \u2014 bar counts need the frame-to-bar join")]);
         }
         ;
         if (v instanceof Rate2) {
@@ -21047,7 +21949,7 @@
         if (v instanceof Layers && is(function(v12) {
           return v12.revox;
         })) {
-          return [new Unavailable("loop " + (show18(i2 + 1 | 0) + " is a tape \u2014 undo went with the layers"))];
+          return [new Unavailable("loop " + (show20(i2 + 1 | 0) + " is a tape \u2014 undo went with the layers"))];
         }
         ;
         if (v instanceof Layers) {
@@ -21062,10 +21964,10 @@
           ;
           var $146 = step5 < 0;
           if ($146) {
-            return append18(replicate(-step5 | 0)(new Command(cmd(i2)(Undo.value))))([new Handled("loop " + (show18(i2 + 1 | 0) + (": " + (show18(v.value0) + " layers"))))]);
+            return append19(replicate(-step5 | 0)(new Command(cmd(i2)(Undo.value))))([new Handled("loop " + (show20(i2 + 1 | 0) + (": " + (show20(v.value0) + " layers"))))]);
           }
           ;
-          return append18(replicate(step5)(new Command(cmd(i2)(Redo.value))))([new Handled("loop " + (show18(i2 + 1 | 0) + (": " + (show18(v.value0) + " layers"))))]);
+          return append19(replicate(step5)(new Command(cmd(i2)(Redo.value))))([new Handled("loop " + (show20(i2 + 1 | 0) + (": " + (show20(v.value0) + " layers"))))]);
         }
         ;
         if (v instanceof Chance2) {
@@ -21167,7 +22069,7 @@
   };
 
   // output/Data.Looper.PedalCC/index.js
-  var show19 = /* @__PURE__ */ show(showInt);
+  var show21 = /* @__PURE__ */ show(showInt);
   var Do = /* @__PURE__ */ (function() {
     function Do2(value0, value1) {
       this.value0 = value0;
@@ -21199,8 +22101,8 @@
     return Ignore2;
   })();
   var dispatch = function(cc) {
-    return function(value20) {
-      var on2 = value20 > 63;
+    return function(value21) {
+      var on2 = value21 > 63;
       var onPress = function(d) {
         if (on2) {
           return d;
@@ -21357,11 +22259,11 @@
       }
       ;
       if (cc >= 40 && cc <= 47) {
-        return new NotYetImplemented("layer " + (show19(cc - 39 | 0) + " mute"));
+        return new NotYetImplemented("layer " + (show21(cc - 39 | 0) + " mute"));
       }
       ;
       if (cc >= 48 && cc <= 55) {
-        return new NotYetImplemented("layer " + (show19(cc - 47 | 0) + " level"));
+        return new NotYetImplemented("layer " + (show21(cc - 47 | 0) + " level"));
       }
       ;
       if (otherwise) {
@@ -21373,7 +22275,7 @@
   };
 
   // output/Data.Looper.Press/index.js
-  var map42 = /* @__PURE__ */ map(functorArray);
+  var map43 = /* @__PURE__ */ map(functorArray);
   var rigFrom = function(snap) {
     return function(focus3) {
       return {
@@ -21397,7 +22299,7 @@
           return v.launchQ;
         })(snap),
         sources: maybe([])((function() {
-          var $15 = map42(function(v) {
+          var $15 = map43(function(v) {
             return v.name;
           });
           return function($16) {
@@ -21442,11 +22344,11 @@
   };
 
   // output/Data.Looper.Switchboard/index.js
-  var show20 = /* @__PURE__ */ show(showInt);
+  var show24 = /* @__PURE__ */ show(showInt);
   var notEq3 = /* @__PURE__ */ notEq(eqGesture);
   var missing = function(slot4) {
     return function(i2) {
-      return new Unavailable(slotWord(slot4) + (" switch " + (show20(i2) + " has nothing on it")));
+      return new Unavailable(slotWord(slot4) + (" switch " + (show24(i2) + " has nothing on it")));
     };
   };
   var act = function(rig) {
@@ -21542,7 +22444,7 @@
       watched.delete(id4);
       say({ t: "unwatch", port: id4 });
     };
-    access2.ask = (id4, text8) => say({ t: "ask", port: id4, text: text8 });
+    access2.ask = (id4, text9) => say({ t: "ask", port: id4, text: text9 });
     access2.onSent = /* @__PURE__ */ new Set();
     access2.onAsked = /* @__PURE__ */ new Set();
     access2.want = (id4) => say({ t: "want", port: id4 });
@@ -21577,19 +22479,19 @@
         ws.send(JSON.stringify({ t: "send", port: id4, data: Array.from(data), delayMs }));
       }
     });
-    const update2 = (map59, listed, make) => {
+    const update2 = (map60, listed, make) => {
       const ids = new Set(listed.map((p2) => p2.id));
-      for (const [id4, port3] of Array.from(map59.entries())) {
+      for (const [id4, port3] of Array.from(map60.entries())) {
         if (!ids.has(id4)) {
-          map59.delete(id4);
+          map60.delete(id4);
           port3.state = "disconnected";
           fire(port3);
         }
       }
       for (const p2 of listed) {
-        if (!map59.has(p2.id)) {
+        if (!map60.has(p2.id)) {
           const port3 = make(p2.id, p2.name);
-          map59.set(p2.id, port3);
+          map60.set(p2.id, port3);
           fire(port3);
         }
       }
@@ -21671,13 +22573,13 @@
   var watchPortImpl = (access2, name19) => {
     if (access2 && typeof access2.watch === "function") access2.watch(name19);
   };
-  var askHolderImpl = (access2, name19, text8) => {
-    if (access2 && typeof access2.ask === "function") access2.ask(name19, text8);
+  var askHolderImpl = (access2, name19, text9) => {
+    if (access2 && typeof access2.ask === "function") access2.ask(name19, text9);
   };
   var onSentImpl = (access2, k) => listen2(access2 && access2.onSent, (port3, data) => k(port3)(data)());
 
   // output/Helm.WebMIDI/index.js
-  var map43 = /* @__PURE__ */ map(functorEffect);
+  var map44 = /* @__PURE__ */ map(functorEffect);
   var Exactly = /* @__PURE__ */ (function() {
     function Exactly2(value0) {
       this.value0 = value0;
@@ -21738,7 +22640,7 @@
   };
   var findOutput = function(access2) {
     return function(m) {
-      return map43(toMaybe)(function() {
+      return map44(toMaybe)(function() {
         return findOutputImpl(access2, matchRecord(m));
       });
     };
@@ -21761,15 +22663,15 @@
   };
 
   // output/Data.Looper.Twister/index.js
-  var map44 = /* @__PURE__ */ map(functorMaybe);
+  var map45 = /* @__PURE__ */ map(functorMaybe);
   var negate2 = /* @__PURE__ */ negate(ringNumber);
   var clamp5 = /* @__PURE__ */ clamp(ordInt);
   var append11 = /* @__PURE__ */ append(semigroupArray);
   var map116 = /* @__PURE__ */ map(functorArray);
   var mod8 = /* @__PURE__ */ mod(euclideanRingInt);
-  var show21 = /* @__PURE__ */ show(showInt);
+  var show25 = /* @__PURE__ */ show(showInt);
   var max11 = /* @__PURE__ */ max(ordInt);
-  var eq22 = /* @__PURE__ */ eq(/* @__PURE__ */ eqArray(eqInt));
+  var eq23 = /* @__PURE__ */ eq(/* @__PURE__ */ eqArray(eqInt));
   var Red = /* @__PURE__ */ (function() {
     function Red2() {
     }
@@ -22173,7 +23075,7 @@
     throw new Error("Failed pattern match at Data.Looper.Twister (line 422, column 10 - line 429, column 22): " + [v.constructor.name]);
   };
   var swatchNamed = function(n) {
-    return map44(swatch)(find2(function(t) {
+    return map45(swatch)(find2(function(t) {
       return toneName(t) === n;
     })(tones));
   };
@@ -22510,7 +23412,7 @@
     };
     var entry = function(ph) {
       var st = probe(ph);
-      return map44(function(t) {
+      return map45(function(t) {
         return {
           phase: phaseName(ph),
           tone: toneName(t)
@@ -22569,7 +23471,7 @@
   };
   var paramRange = function(v) {
     if (v instanceof PTape) {
-      return "none to " + (show21(round2(tapeTop)) + " s, threaded empty");
+      return "none to " + (show25(round2(tapeTop)) + " s, threaded empty");
     }
     ;
     if (v instanceof PLayers) {
@@ -22589,11 +23491,11 @@
     }
     ;
     if (v instanceof PFade) {
-      return "0 to " + (show21(round2(fadeTop)) + " ms");
+      return "0 to " + (show25(round2(fadeTop)) + " ms");
     }
     ;
     if (v instanceof PDecay) {
-      return "hold at the top, down to \u2212" + (show21(round2(decayLaw.floorDb)) + " dB a pass");
+      return "hold at the top, down to \u2212" + (show25(round2(decayLaw.floorDb)) + " dB a pass");
     }
     ;
     if (v instanceof PChance) {
@@ -22601,19 +23503,19 @@
     }
     ;
     if (v instanceof PFeedback) {
-      return "a pass leaves nothing to everything, \u2212" + (show21(round2(-feedbackFloor)) + " dB to 0");
+      return "a pass leaves nothing to everything, \u2212" + (show25(round2(-feedbackFloor)) + " dB to 0");
     }
     ;
     if (v instanceof PTone) {
-      return show21(round2(toneFloor / 1e3)) + " kHz to all of it";
+      return show25(round2(toneFloor / 1e3)) + " kHz to all of it";
     }
     ;
     if (v instanceof PBars) {
-      return "1 to " + (show21(maxBars) + " bars \u2014 sizes an empty loop, resizes a full one");
+      return "1 to " + (show25(maxBars) + " bars \u2014 sizes an empty loop, resizes a full one");
     }
     ;
     if (v instanceof PEvery) {
-      return "every time round, to once in " + show21(maxBars);
+      return "every time round, to once in " + show25(maxBars);
     }
     ;
     if (v instanceof POn) {
@@ -23128,7 +24030,7 @@
           index: index4,
           name: "page",
           press: new Just("back to the loops"),
-          turn: new Just("which page \u2014 " + (show21(pages$prime) + " of them, a quarter turn each")),
+          turn: new Just("which page \u2014 " + (show25(pages$prime) + " of them, a quarter turn each")),
           shows: new Just("where it stands IS the page; the colour says so too"),
           tone: toneOf(c.light)
         };
@@ -23137,15 +24039,15 @@
       if (c.subject instanceof OnLoop) {
         return {
           index: index4,
-          name: "Loop " + show21(c.subject.value0 + 1 | 0),
+          name: "Loop " + show25(c.subject.value0 + 1 | 0),
           press: (function() {
             if (c.press instanceof Just && c.press.value0 instanceof SelectLoop) {
               return new Just("take it in hand");
             }
             ;
-            return map44(dutyName)(c.press);
+            return map45(dutyName)(c.press);
           })(),
-          turn: map44(function(p2) {
+          turn: map45(function(p2) {
             return paramLabel(p2) + (" \u2014 " + paramRange(p2));
           })(c.turn),
           shows: new Just("colour is what it is doing; the ring is the value under your hand"),
@@ -23166,7 +24068,7 @@
                   ;
                   return paramLabel(c.turn.value0);
                 })(),
-                press: map44(function(d) {
+                press: map45(function(d) {
                   return (function() {
                     if (c.home) {
                       return "back to ";
@@ -23289,7 +24191,7 @@
   })();
   var pageShown = function(bytes) {
     return find2(function(p2) {
-      return eq22(bytes)(colour({
+      return eq23(bytes)(colour({
         layer: 0,
         index: pagerIndex
       })(hue(pageTone(p2))));
@@ -23297,9 +24199,9 @@
   };
 
   // output/Data.Looper.TwisterHolder/index.js
-  var show23 = /* @__PURE__ */ show(showInt);
+  var show26 = /* @__PURE__ */ show(showInt);
   var pageRequest = function(n) {
-    return "page " + show23(n);
+    return "page " + show26(n);
   };
 
   // output/Effect.Class.Console/index.js
@@ -23376,9 +24278,9 @@
   var max13 = /* @__PURE__ */ max(ordInt);
   var div13 = /* @__PURE__ */ div(euclideanRingInt);
   var mod9 = /* @__PURE__ */ mod(euclideanRingInt);
-  var map45 = /* @__PURE__ */ map(functorArray);
-  var append19 = /* @__PURE__ */ append(semigroupArray);
-  var show24 = /* @__PURE__ */ show(showNumber);
+  var map46 = /* @__PURE__ */ map(functorArray);
+  var append20 = /* @__PURE__ */ append(semigroupArray);
+  var show27 = /* @__PURE__ */ show(showNumber);
   var show110 = /* @__PURE__ */ show(showInt);
   var waveEdge = function(v) {
     var db = -60 + toNumber(v) / 255 * 60;
@@ -23430,7 +24332,7 @@
         var arena = function(c) {
           return start4 + mod9(div13(c * span6 | 0)(n) + st.rot | 0)(span6) | 0;
         };
-        return map45(function($32) {
+        return map46(function($32) {
           return bucket(arena($32));
         })(range2(0)(n - 1 | 0));
       }
@@ -23455,13 +24357,13 @@
       var top3 = function(i2) {
         return waveEdge(fromMaybe(0)(index2(env)(i2)));
       };
-      var path = joinWith(" ")(append19(["M0," + show24(top3(0))])(append19(mapWithIndex2(function(i2) {
+      var path = joinWith(" ")(append20(["M0," + show27(top3(0))])(append20(mapWithIndex2(function(i2) {
         return function(v) {
-          return "L" + (show110(i2) + ("," + show24(waveEdge(v))));
+          return "L" + (show110(i2) + ("," + show27(waveEdge(v))));
         };
-      })(env))(append19(reverse2(mapWithIndex2(function(i2) {
+      })(env))(append20(reverse2(mapWithIndex2(function(i2) {
         return function(v) {
-          return "L" + (show110(i2) + ("," + show24(2 - waveEdge(v))));
+          return "L" + (show110(i2) + ("," + show27(2 - waveEdge(v))));
         };
       })(env)))(["Z"]))));
       return [svgEl("svg")([sAttr("viewBox")("0 0 " + (show110(length3(env) - 1 | 0) + " 2")), sAttr("preserveAspectRatio")("none"), sAttr("class")("loop-wave")])([svgEl("path")([sAttr("d")(path)])([])])];
@@ -23472,15 +24374,15 @@
 
   // output/Itajara.Surface.Edit/index.js
   var max14 = /* @__PURE__ */ max(ordInt);
-  var show25 = /* @__PURE__ */ show(showNumber);
+  var show28 = /* @__PURE__ */ show(showNumber);
   var div14 = /* @__PURE__ */ div(euclideanRingInt);
   var append110 = /* @__PURE__ */ append(semigroupArray);
   var show111 = /* @__PURE__ */ show(showInt);
-  var bind24 = /* @__PURE__ */ bind(bindMaybe);
+  var bind25 = /* @__PURE__ */ bind(bindMaybe);
   var min7 = /* @__PURE__ */ min(ordInt);
   var mod10 = /* @__PURE__ */ mod(euclideanRingInt);
   var type_22 = /* @__PURE__ */ type_17(isPropInputType);
-  var value15 = /* @__PURE__ */ value12(isPropString);
+  var value16 = /* @__PURE__ */ value12(isPropString);
   var lookup6 = /* @__PURE__ */ lookup(ordString);
   var identity13 = /* @__PURE__ */ identity(categoryFn);
   var picture = function(h) {
@@ -23504,7 +24406,7 @@
             };
             var pt = function(i2) {
               return function(val) {
-                return show25(x(v.peaks.value0.from + div14(i2 * (v.peaks.value0.to - v.peaks.value0.from | 0) | 0)(max14(1)(v.peaks.value0.buckets)) | 0)) + ("," + show25(y(val)));
+                return show28(x(v.peaks.value0.from + div14(i2 * (v.peaks.value0.to - v.peaks.value0.from | 0) | 0)(max14(1)(v.peaks.value0.buckets)) | 0)) + ("," + show28(y(val)));
               };
             };
             var top$prime = joinWith(" ")(mapWithIndex2(pt)(v.peaks.value0.hi));
@@ -23521,7 +24423,7 @@
               }
               ;
               return [];
-            })()))([svgEl("rect")([sAttr("x")(show25(x(0))), sAttr("y")("0"), sAttr("width")(show25(x(g.len) - x(0))), sAttr("height")("200"), sAttr("class")("looper-wave-loop")])([]), svgEl("polygon")([sAttr("points")(top$prime + (" " + bot)), sAttr("class")("looper-wave-body")])([]), svgEl("rect")([sAttr("x")("0"), sAttr("y")("0"), sAttr("width")(show25(x(g.winI))), sAttr("height")("200"), sAttr("class")("looper-wave-outside")])([]), svgEl("rect")([sAttr("x")(show25(x(g.winO))), sAttr("y")("0"), sAttr("width")(show25(w - x(g.winO))), sAttr("height")("200"), sAttr("class")("looper-wave-outside")])([]), svgEl("line")([sAttr("x1")(show25(x(g.winI))), sAttr("x2")(show25(x(g.winI))), sAttr("y1")("0"), sAttr("y2")("200"), sAttr("class")("looper-wave-edge")])([]), svgEl("line")([sAttr("x1")(show25(x(g.winO))), sAttr("x2")(show25(x(g.winO))), sAttr("y1")("0"), sAttr("y2")("200"), sAttr("class")("looper-wave-edge")])([]), svgEl("line")([sAttr("x1")(show25(x(g.winI + lp.rot | 0))), sAttr("x2")(show25(x(g.winI + lp.rot | 0))), sAttr("y1")("0"), sAttr("y2")("200"), sAttr("class")("looper-wave-start")])([]), svgEl("line")([sAttr("x1")(show25(x(g.head))), sAttr("x2")(show25(x(g.head))), sAttr("y1")("0"), sAttr("y2")("200"), sAttr("class")("looper-wave-head")])([])]);
+            })()))([svgEl("rect")([sAttr("x")(show28(x(0))), sAttr("y")("0"), sAttr("width")(show28(x(g.len) - x(0))), sAttr("height")("200"), sAttr("class")("looper-wave-loop")])([]), svgEl("polygon")([sAttr("points")(top$prime + (" " + bot)), sAttr("class")("looper-wave-body")])([]), svgEl("rect")([sAttr("x")("0"), sAttr("y")("0"), sAttr("width")(show28(x(g.winI))), sAttr("height")("200"), sAttr("class")("looper-wave-outside")])([]), svgEl("rect")([sAttr("x")(show28(x(g.winO))), sAttr("y")("0"), sAttr("width")(show28(w - x(g.winO))), sAttr("height")("200"), sAttr("class")("looper-wave-outside")])([]), svgEl("line")([sAttr("x1")(show28(x(g.winI))), sAttr("x2")(show28(x(g.winI))), sAttr("y1")("0"), sAttr("y2")("200"), sAttr("class")("looper-wave-edge")])([]), svgEl("line")([sAttr("x1")(show28(x(g.winO))), sAttr("x2")(show28(x(g.winO))), sAttr("y1")("0"), sAttr("y2")("200"), sAttr("class")("looper-wave-edge")])([]), svgEl("line")([sAttr("x1")(show28(x(g.winI + lp.rot | 0))), sAttr("x2")(show28(x(g.winI + lp.rot | 0))), sAttr("y1")("0"), sAttr("y2")("200"), sAttr("class")("looper-wave-start")])([]), svgEl("line")([sAttr("x1")(show28(x(g.head))), sAttr("x2")(show28(x(g.head))), sAttr("y1")("0"), sAttr("y2")("200"), sAttr("class")("looper-wave-head")])([])]);
           }
           ;
           return div3([class_("looper-wave-missing")])([text5("Waveform on its way\u2026")]);
@@ -23541,7 +24443,7 @@
               ;
               return "0.1 s";
             })();
-            var shape2 = bind24(v.layer)(function(k) {
+            var shape2 = bind25(v.layer)(function(k) {
               return index2(lp.shapes)(k - 1 | 0);
             });
             var win = (function() {
@@ -23586,7 +24488,7 @@
               throw new Error("Failed pattern match at Itajara.Surface.Edit (line 284, column 14 - line 286, column 21): " + [win.constructor.name]);
             })();
             var secs3 = function(f) {
-              return show25(toNumber(round2(toNumber(f) / toNumber(top3.sampleRate) * 100)) / 100);
+              return show28(toNumber(round2(toNumber(f) / toNumber(top3.sampleRate) * 100)) / 100);
             };
             var setWin = function(s) {
               if (v.layer instanceof Just) {
@@ -23691,7 +24593,7 @@
                 hi,
                 step: step5
               })
-            }), div3([class_("looper-edit-row")])([span4([class_("looper-edit-label")])([text5("Window")]), input2([type_22(InputRange.value), class_("looper-edit-slider"), min5(toNumber(lo)), max6(toNumber(hi)), step3(new Step(toNumber(step5))), value15(show111(fromMaybe(winI)(lookup6("in")(v.local)))), onValueInput(function(raw) {
+            }), div3([class_("looper-edit-row")])([span4([class_("looper-edit-label")])([text5("Window")]), input2([type_22(InputRange.value), class_("looper-edit-slider"), min5(toNumber(lo)), max6(toNumber(hi)), step3(new Step(toNumber(step5))), value16(show111(fromMaybe(winI)(lookup6("in")(v.local)))), onValueInput(function(raw) {
               var s = maybe(winI)(identity13)(fromString2(raw));
               return setWin(s);
             }), onValueChange(function(v1) {
@@ -23723,7 +24625,7 @@
             return 0;
           })();
           var secsOf = function(f) {
-            return show25(toNumber(round2(toNumber(f) / toNumber(top3.sampleRate) * 1e3)) / 1e3);
+            return show28(toNumber(round2(toNumber(f) / toNumber(top3.sampleRate) * 1e3)) / 1e3);
           };
           var timeWord = function(f) {
             return secsOf(f) + " s";
@@ -23770,7 +24672,7 @@
                   return function(val) {
                     return function(onV) {
                       return function(word) {
-                        return div3([class_("looper-edit-row")])([span4([class_("looper-edit-label")])([text5(label11)]), input2([type_22(InputRange.value), class_("looper-edit-slider"), min5(toNumber(lo)), max6(toNumber(hi)), step3(new Step(toNumber(step5))), value15(show111(fromMaybe(val)(lookup6(key2)(v.local)))), onValueInput(function(raw) {
+                        return div3([class_("looper-edit-row")])([span4([class_("looper-edit-label")])([text5(label11)]), input2([type_22(InputRange.value), class_("looper-edit-slider"), min5(toNumber(lo)), max6(toNumber(hi)), step3(new Step(toNumber(step5))), value16(show111(fromMaybe(val)(lookup6(key2)(v.local)))), onValueInput(function(raw) {
                           return onV(maybe(val)(identity13)(fromString2(raw)));
                         }), onValueChange(function(v1) {
                           return h.editDone(key2);
@@ -23870,14 +24772,14 @@
   };
 
   // output/Itajara.Surface.Looper.Board/index.js
-  var map46 = /* @__PURE__ */ map(functorArray);
+  var map47 = /* @__PURE__ */ map(functorArray);
   var notEq4 = /* @__PURE__ */ notEq(eqDuty);
-  var show26 = /* @__PURE__ */ show(showInt);
+  var show29 = /* @__PURE__ */ show(showInt);
   var append111 = /* @__PURE__ */ append(semigroupArray);
   var header2 = function(name19) {
     return div3([class_("board-sim-head")])([span4([class_("board-sim-name")])([text5(name19)]), span4([class_("board-sim-hint")])([text5("clicking sends what the MC6 sends")])]);
   };
-  var fs3xBoxes = /* @__PURE__ */ map46(/* @__PURE__ */ map46(function(v) {
+  var fs3xBoxes = /* @__PURE__ */ map47(/* @__PURE__ */ map47(function(v) {
     return v + mc6OwnSwitches | 0;
   }))([[0, 1, 2], [3, 4, 5]]);
   var extra = function(press) {
@@ -23908,19 +24810,19 @@
       return function(i2) {
         var v = dutiesAt(slot4)(i2);
         if (v instanceof Just && notEq4(v.value0.tap)(Nothing_.value)) {
-          return div3([class_("board-sim-key")])([button([class_("board-sim-tap"), title2(dutyName(v.value0.tap) + (" \u2014 CC " + show26(switchCC(slot4)(i2)))), onClick(function(v1) {
+          return div3([class_("board-sim-key")])([button([class_("board-sim-tap"), title2(dutyName(v.value0.tap) + (" \u2014 CC " + show29(switchCC(slot4)(i2)))), onClick(function(v1) {
             return press(slot4)(i2)(Tap.value);
-          })])([span4([class_("board-sim-letter")])([text5(fromMaybe(show26(i2))(switchLetter(i2)))]), span4([class_("board-sim-label")])([text5(dutyLabel(v.value0.tap))])]), div3([class_("board-sim-more")])(catMaybes2([extra(press)(slot4)(i2)(Double.value)("\xD7\xD7")(v["value0"]["double"]), extra(press)(slot4)(i2)(Hold.value)("hold")(v.value0.hold)]))]);
+          })])([span4([class_("board-sim-letter")])([text5(fromMaybe(show29(i2))(switchLetter(i2)))]), span4([class_("board-sim-label")])([text5(dutyLabel(v.value0.tap))])]), div3([class_("board-sim-more")])(catMaybes2([extra(press)(slot4)(i2)(Double.value)("\xD7\xD7")(v["value0"]["double"]), extra(press)(slot4)(i2)(Hold.value)("hold")(v.value0.hold)]))]);
         }
         ;
-        return div3([class_("board-sim-key is-blank")])([span4([class_("board-sim-letter")])([text5(fromMaybe(show26(i2))(switchLetter(i2)))])]);
+        return div3([class_("board-sim-key is-blank")])([span4([class_("board-sim-letter")])([text5(fromMaybe(show29(i2))(switchLetter(i2)))])]);
       };
     };
   };
   var row = function(press) {
     return function(slot4) {
       return function(ixs) {
-        return div3([class_("board-sim-row")])(map46($$switch(press)(slot4))(ixs));
+        return div3([class_("board-sim-row")])(map47($$switch(press)(slot4))(ixs));
       };
     };
   };
@@ -23932,7 +24834,7 @@
       }
       ;
       if (v instanceof Just) {
-        return div3([class_("board-sim")])([header2(slotName(v.value0)), div3([class_("board-sim-rows")])(append111(map46(row(press)(v.value0))(boardRows))([div3([class_("board-sim-fs3x")])(map46(row(press)(v.value0))(fs3xBoxes))]))]);
+        return div3([class_("board-sim")])([header2(slotName(v.value0)), div3([class_("board-sim-rows")])(append111(map47(row(press)(v.value0))(boardRows))([div3([class_("board-sim-fs3x")])(map47(row(press)(v.value0))(fs3xBoxes))]))]);
       }
       ;
       throw new Error("Failed pattern match at Itajara.Surface.Looper.Board (line 62, column 19 - line 75, column 8): " + [v.constructor.name]);
@@ -23940,10 +24842,10 @@
   };
 
   // output/Itajara.Surface.Looper.Slots/index.js
-  var bind25 = /* @__PURE__ */ bind(bindMaybe);
-  var eq14 = /* @__PURE__ */ eq(eqLoopPhase);
+  var bind26 = /* @__PURE__ */ bind(bindMaybe);
+  var eq15 = /* @__PURE__ */ eq(eqLoopPhase);
   var notEq5 = /* @__PURE__ */ notEq(eqLoopPhase);
-  var show27 = /* @__PURE__ */ show(showNumber);
+  var show30 = /* @__PURE__ */ show(showNumber);
   var show112 = /* @__PURE__ */ show(showInt);
   var max15 = /* @__PURE__ */ max(ordInt);
   var mod11 = /* @__PURE__ */ mod(euclideanRingInt);
@@ -23951,7 +24853,7 @@
   var max16 = /* @__PURE__ */ max(ordNumber);
   var append112 = /* @__PURE__ */ append(semigroupArray);
   var type_23 = /* @__PURE__ */ type_17(isPropInputType);
-  var map47 = /* @__PURE__ */ map(functorArray);
+  var map48 = /* @__PURE__ */ map(functorArray);
   var elem7 = /* @__PURE__ */ elem2(eqInt);
   var map117 = /* @__PURE__ */ map(functorMaybe);
   var join3 = /* @__PURE__ */ join(bindArray);
@@ -23987,7 +24889,7 @@
   })();
   var wrapGuard = 0.02;
   var targetIsInput = function(ev) {
-    var v = bind25(target5(ev))(fromEventTarget);
+    var v = bind26(target5(ev))(fromEventTarget);
     if (v instanceof Just) {
       return tagName(v.value0) === "INPUT";
     }
@@ -23999,7 +24901,7 @@
     throw new Error("Failed pattern match at Itajara.Surface.Looper.Slots (line 213, column 3 - line 215, column 21): " + [v.constructor.name]);
   };
   var stateWord = function(st) {
-    if (eq14(phaseOf(st))(Armed.value)) {
+    if (eq15(phaseOf(st))(Armed.value)) {
       var $45 = st.pendingAt >= 0;
       if ($45) {
         return "waiting";
@@ -24171,13 +25073,13 @@
     }
     ;
     if (otherwise) {
-      return "\xD7" + show27(toNumber(round2(s * 100)) / 100);
+      return "\xD7" + show30(toNumber(round2(s * 100)) / 100);
     }
     ;
     throw new Error("Failed pattern match at Itajara.Surface.Looper.Slots (line 610, column 1 - line 610, column 30): " + [s.constructor.name]);
   };
   var secs = function(s) {
-    return show27(toNumber(round2(s * 10)) / 10) + " s";
+    return show30(toNumber(round2(s * 10)) / 10) + " s";
   };
   var plural = function(n) {
     return function(word) {
@@ -24200,8 +25102,8 @@
       }
       ;
       if (otherwise) {
-        return [div3([class_("loop-playhead"), style("left:" + (show27(st.phase * 100) + ("%;" + (function() {
-          var $57 = st.phase < wrapGuard || (st.phase > 1 - wrapGuard || eq14(phaseOf(st))(Idle.value) && st.layers === 0);
+        return [div3([class_("loop-playhead"), style("left:" + (show30(st.phase * 100) + ("%;" + (function() {
+          var $57 = st.phase < wrapGuard || (st.phase > 1 - wrapGuard || eq15(phaseOf(st))(Idle.value) && st.layers === 0);
           if ($57) {
             return "transition:none;";
           }
@@ -24239,7 +25141,7 @@
   var mix = function(lp) {
     return function(st) {
       var pc = function(v) {
-        return show27(toNumber(round2(toNumber(v) / 127 * 1e3)) / 10);
+        return show30(toNumber(round2(toNumber(v) / 127 * 1e3)) / 10);
       };
       return div3([class_("loop-mix")])([div3([class_("loop-level"), title2("level " + levelWord(st.volDb))])([div3([class_("loop-level-fill"), style("width:" + (pc(toKnob({
         maxLayers: lp.maxLayers
@@ -24429,13 +25331,13 @@
               }
               ;
               return "";
-            })())), style("width:" + (show27(widthPc) + ("%; --layer:" + (show112(i2) + (function() {
+            })())), style("width:" + (show30(widthPc) + ("%; --layer:" + (show112(i2) + (function() {
               var $87 = sh.gain >= 1;
               if ($87) {
                 return "";
               }
               ;
-              return ";opacity:" + show27(max16(0.1)(sh.gain));
+              return ";opacity:" + show30(max16(0.1)(sh.gain));
             })()))))])((function() {
               var $88 = sounds(s) && drawn;
               if ($88) {
@@ -24457,7 +25359,7 @@
             }
             ;
             return " is parked";
-          })())), onChecked(onLayer(i2 + 1 | 0))])])(map47(block)(range2(0)(blocks - 1 | 0))));
+          })())), onChecked(onLayer(i2 + 1 | 0))])])(map48(block)(range2(0)(blocks - 1 | 0))));
         };
       };
     };
@@ -24510,7 +25412,7 @@
                 }
                 ;
                 return show112(st.layers) + plural(st.layers)(" layer");
-              })())])]), track2(intents.onLayer(idx))(top3)(st), mix(top3)(st), div3([class_("loop-foot")])([span_([text5(lengthWord(top3)(st))]), span4([class_("loop-marks")])(map47(mark3)(marks2(st)))])]);
+              })())])]), track2(intents.onLayer(idx))(top3)(st), mix(top3)(st), div3([class_("loop-foot")])([span_([text5(lengthWord(top3)(st))]), span4([class_("loop-marks")])(map48(mark3)(marks2(st)))])]);
             };
           };
         };
@@ -24579,9 +25481,9 @@
   };
 
   // output/Itajara.Surface.Looper.Statement/index.js
-  var show28 = /* @__PURE__ */ show(showNumber);
+  var show31 = /* @__PURE__ */ show(showNumber);
   var show113 = /* @__PURE__ */ show(showInt);
-  var map48 = /* @__PURE__ */ map(functorArray);
+  var map49 = /* @__PURE__ */ map(functorArray);
   var elem8 = /* @__PURE__ */ elem2(eqInt);
   var append113 = /* @__PURE__ */ append(semigroupArray);
   var sort5 = /* @__PURE__ */ sort(ordInt);
@@ -24643,13 +25545,13 @@
     return [];
   };
   var secs2 = function(n) {
-    return show28(toNumber(round2(n * 100)) / 100) + " s";
+    return show31(toNumber(round2(n * 100)) / 100) + " s";
   };
   var read5 = function(label11) {
-    return function(value20) {
+    return function(value21) {
       return new Read({
         label: label11,
-        value: value20,
+        value: value21,
         alarm: false
       });
     };
@@ -24698,10 +25600,10 @@
     };
   };
   var alarmed = function(label11) {
-    return function(value20) {
+    return function(value21) {
       return new Read({
         label: label11,
-        value: value20,
+        value: value21,
         alarm: true
       });
     };
@@ -24717,7 +25619,7 @@
           if (otherwise) {
             return [new Said(" On tape, each pass leaves "), new Field({
               label: "what a pass leaves of what was under it",
-              value: show28(fl.fbDb),
+              value: show31(fl.fbDb),
               unit: " dB",
               min: -24,
               max: 0,
@@ -24757,7 +25659,7 @@
           return new Choice({
             label: "what a launch waits for (rig-wide)",
             value: show113(q2),
-            options: map48(function(n) {
+            options: map49(function(n) {
               return {
                 value: show113(n),
                 text: launchPhrase(n),
@@ -24823,7 +25725,7 @@
               }
               ;
               return [];
-            })())(map48(function(b2) {
+            })())(map49(function(b2) {
               return {
                 value: show113(b2),
                 text: barsPhrase(b2),
@@ -24940,13 +25842,13 @@
   };
 
   // output/Itajara.Surface.Looper.TwisterMap/index.js
-  var show29 = /* @__PURE__ */ show(showInt);
-  var map49 = /* @__PURE__ */ map(functorArray);
+  var show33 = /* @__PURE__ */ show(showInt);
+  var map50 = /* @__PURE__ */ map(functorArray);
   var append114 = /* @__PURE__ */ append(semigroupArray);
   var tab = function(showing) {
     return function(goTo) {
       return function(p2) {
-        var label11 = [span4([class_("twister-tab-num")])([text5(show29(p2.bank + 1 | 0))]), text5(p2.name)];
+        var label11 = [span4([class_("twister-tab-num")])([text5(show33(p2.bank + 1 | 0))]), text5(p2.name)];
         var $15 = showing === p2.bank;
         if ($15) {
           return span4([class_("twister-tab on")])(label11);
@@ -24960,7 +25862,7 @@
   };
   var tabs = function(showing) {
     return function(goTo) {
-      return div3([class_("twister-tabs")])(map49(tab(showing)(goTo))(pages));
+      return div3([class_("twister-tabs")])(map50(tab(showing)(goTo))(pages));
     };
   };
   var status2 = function(v) {
@@ -24971,7 +25873,7 @@
       ;
       if (v) {
         if (v1 instanceof Just && v1.value0 !== pinnedLayer) {
-          return new Just("The device is on its own block " + (show29(v1.value0 + 1 | 0) + " and has not gone back to block 1, so the encoders are not where this card says they are."));
+          return new Just("The device is on its own block " + (show33(v1.value0 + 1 | 0) + " and has not gone back to block 1, so the encoders are not where this card says they are."));
         }
         ;
         return Nothing.value;
@@ -24986,7 +25888,7 @@
     };
     var heldKey = span4([class_("twister-phase")])([span4([class_("twister-swatch tone-teal")])([]), text5("held at zero")]);
     var empty8 = span4([class_("twister-phase")])([span4([class_("twister-swatch tone-off")])([]), text5("empty")]);
-    return div3([class_("twister-phases")])([h4_([text5("A loop's colour, on page 1")]), div3([class_("twister-phase-row")])(append114(map49(one3)(phaseKey))([heldKey, empty8]))]);
+    return div3([class_("twister-phases")])([h4_([text5("A loop's colour, on page 1")]), div3([class_("twister-phase-row")])(append114(map50(one3)(phaseKey))([heldKey, empty8]))]);
   })();
   var cell = function(c) {
     if (c.name === "") {
@@ -25057,7 +25959,7 @@
             }
             ;
             if (v instanceof Just) {
-              return append114([p([class_("twister-page-note")])([text5(v.value0.note)]), div3([class_("twister-grid")])(map49(cell)(v.value0.cells))])((function() {
+              return append114([p([class_("twister-page-note")])([text5(v.value0.note)]), div3([class_("twister-grid")])(map50(cell)(v.value0.cells))])((function() {
                 var $31 = v.value0.bank === 0;
                 if ($31) {
                   return [phases];
@@ -25076,19 +25978,19 @@
   };
 
   // output/Itajara.Surface.Looper.Page/index.js
-  var bind26 = /* @__PURE__ */ bind(bindMaybe);
-  var show30 = /* @__PURE__ */ show(showInt);
+  var bind27 = /* @__PURE__ */ bind(bindMaybe);
+  var show34 = /* @__PURE__ */ show(showInt);
   var type_24 = /* @__PURE__ */ type_17(isPropInputType);
-  var value16 = /* @__PURE__ */ value12(isPropString);
+  var value17 = /* @__PURE__ */ value12(isPropString);
   var append115 = /* @__PURE__ */ append(semigroupArray);
-  var map50 = /* @__PURE__ */ map(functorArray);
+  var map51 = /* @__PURE__ */ map(functorArray);
   var div16 = /* @__PURE__ */ div(euclideanRingInt);
   var parts = function(h) {
     return function(ports2) {
       return function(extras) {
         return function(state4) {
           var saveRow = (function() {
-            var v = bind26(state4.looper)(function(l) {
+            var v = bind27(state4.looper)(function(l) {
               return index2(l.loops)(state4.looperFocus);
             });
             if (v instanceof Nothing) {
@@ -25096,9 +25998,9 @@
             }
             ;
             if (v instanceof Just) {
-              var label11 = "loop " + show30(state4.looperFocus + 1 | 0);
+              var label11 = "loop " + show34(state4.looperFocus + 1 | 0);
               var empty8 = v.value0.layers === 0 || v.value0.loopFrames === 0;
-              return div3([class_("looper-save")])([label_([text5("Save " + (label11 + " as"))]), input2([type_24(InputText.value), value16(state4.looperSaveName), placeholder3("loop" + (show30(state4.looperFocus + 1 | 0) + "-date-time")), disabled10(!state4.looperStatus.connected), onValueInput(h.setSaveName)]), button([class_("looper-btn small"), disabled10(!state4.looperStatus.connected || empty8), title2((function() {
+              return div3([class_("looper-save")])([label_([text5("Save " + (label11 + " as"))]), input2([type_24(InputText.value), value17(state4.looperSaveName), placeholder3("loop" + (show34(state4.looperFocus + 1 | 0) + "-date-time")), disabled10(!state4.looperStatus.connected), onValueInput(h.setSaveName)]), button([class_("looper-btn small"), disabled10(!state4.looperStatus.connected || empty8), title2((function() {
                 if (empty8) {
                   return label11 + " has nothing to save yet";
                 }
@@ -25132,7 +26034,7 @@
             })()));
           };
           var recipeCard = function(r) {
-            return div3([class_("recipe")])(append115([h4_([text5(r.name)]), p([class_("recipe-why")])([text5(r.why)]), ol([class_("recipe-steps")])(map50(recipeStep)(r.steps))])((function() {
+            return div3([class_("recipe")])(append115([h4_([text5(r.name)]), p([class_("recipe-why")])([text5(r.why)]), ol([class_("recipe-steps")])(map51(recipeStep)(r.steps))])((function() {
               if (r.note instanceof Nothing) {
                 return [];
               }
@@ -25163,7 +26065,7 @@
             })(find2(function(pg) {
               return pg.bank === state4.twisterPage;
             })(pages));
-            return reading2("twister")("page " + (show30(state4.twisterPage + 1 | 0) + (" \xB7 " + name19)))(false);
+            return reading2("twister")("page " + (show34(state4.twisterPage + 1 | 0) + (" \xB7 " + name19)))(false);
           })();
           var readings2 = (function() {
             if (state4.looper instanceof Nothing) {
@@ -25181,14 +26083,14 @@
                   return "no clock";
                 }
                 ;
-                return show30(round2(state4.looper.value0.linkTempo)) + " bpm";
+                return show34(round2(state4.looper.value0.linkTempo)) + " bpm";
               })())(state4.looper.value0.linkAnchors === 0), reading2("metre")((function() {
                 var $36 = state4.looper.value0.linkAnchors === 0;
                 if ($36) {
                   return "\u2014";
                 }
                 ;
-                return show30(round2(state4.looper.value0.linkQuantum)) + "/4";
+                return show34(round2(state4.looper.value0.linkQuantum)) + "/4";
               })())(false), reading2("bar")((function() {
                 var $37 = state4.looper.value0.barFrames === 0;
                 if ($37) {
@@ -25203,13 +26105,13 @@
                   ;
                   return "";
                 })();
-              })())(state4.looper.value0.barFrames === 0), reading2("selected")("loop " + show30(state4.looperFocus + 1 | 0))(false), reading2("input")(inputWords(state4.looper.value0)(focused2))(false), reading2("length")((function() {
+              })())(state4.looper.value0.barFrames === 0), reading2("selected")("loop " + show34(state4.looperFocus + 1 | 0))(false), reading2("input")(inputWords(state4.looper.value0)(focused2))(false), reading2("length")((function() {
                 var $39 = bars === 0;
                 if ($39) {
                   return "not set";
                 }
                 ;
-                return show30(bars) + (function() {
+                return show34(bars) + (function() {
                   var $40 = bars === 1;
                   if ($40) {
                     return " bar";
@@ -25246,7 +26148,7 @@
             return li([class_("looper-log-line")])(append115([span_([text5(l.text)])])((function() {
               var $43 = l.times > 1;
               if ($43) {
-                return [span4([class_("looper-log-times")])([text5("\xD7" + show30(l.times))])];
+                return [span4([class_("looper-log-times")])([text5("\xD7" + show34(l.times))])];
               }
               ;
               return [];
@@ -25285,11 +26187,11 @@
             }
             ;
             if (state4.looperPanel instanceof Just && state4.looperPanel.value0 instanceof PanelEdit) {
-              return modal("is-edit")("Edit \u2014 loop " + show30(state4.looperFocus + 1 | 0))([editPanel2, saveRow]);
+              return modal("is-edit")("Edit \u2014 loop " + show34(state4.looperFocus + 1 | 0))([editPanel2, saveRow]);
             }
             ;
             if (state4.looperPanel instanceof Just && state4.looperPanel.value0 instanceof PanelRecipes) {
-              return modal("")("Recipes \u2014 what to press, and what should happen")([div3([class_("recipes")])(append115([p([class_("recipes-preamble")])([text5(preamble)])])(map50(recipeCard)(recipes)))]);
+              return modal("")("Recipes \u2014 what to press, and what should happen")([div3([class_("recipes")])(append115([p([class_("recipes-preamble")])([text5(preamble)])])(map51(recipeCard)(recipes)))]);
             }
             ;
             throw new Error("Failed pattern match at Itajara.Surface.Looper.Page (line 251, column 11 - line 283, column 10): " + [state4.looperPanel.constructor.name]);
@@ -25304,7 +26206,7 @@
             return p([class_("looper-conn down")])([text5((function() {
               var $53 = state4.looperStatus.connected && stale2;
               if ($53) {
-                return "Connected, but the picture is " + (show30(div16(round2(state4.looperSnapshotAge / 100))(10)) + " s old.");
+                return "Connected, but the picture is " + (show34(div16(round2(state4.looperSnapshotAge / 100))(10)) + " s old.");
               }
               ;
               if (state4.looperStatus.connected) {
@@ -25341,7 +26243,7 @@
               return p([class_("looper-log-empty")])([text5("Nothing pressed yet.")]);
             }
             ;
-            return ol([class_("looper-log")])(map50(logLine)(state4.looperLog));
+            return ol([class_("looper-log")])(map51(logLine)(state4.looperLog));
           })()]);
           var twisterCard = div3([class_("looper-side-card")])(append115([cardHead("The Twister, live")(new Just(new Tuple(PanelTwister.value, "what each encoder does")))])(extras.twisterCard));
           var boardCard = div3([class_("looper-side-card is-board")])([cardHead("The MC6")(new Just(new Tuple(PanelBoard.value, "the board, full size"))), render3(h.simulate)(face(state4.looperBankShown))]);
@@ -25357,7 +26259,7 @@
             }
             ;
             if (state4.looper instanceof Just && state4.looper.value0.reopens > 0) {
-              return p([class_("looper-muted")])([text5("Audio device recovered " + (show30(state4.looper.value0.reopens) + ((function() {
+              return p([class_("looper-muted")])([text5("Audio device recovered " + (show34(state4.looper.value0.reopens) + ((function() {
                 var $64 = state4.looper.value0.reopens === 1;
                 if ($64) {
                   return " time";
@@ -25395,8 +26297,8 @@
   };
 
   // output/Itajara.Surface.Looper.TwisterCard/index.js
-  var bind27 = /* @__PURE__ */ bind(bindMaybe);
-  var map51 = /* @__PURE__ */ map(functorArray);
+  var bind28 = /* @__PURE__ */ bind(bindMaybe);
+  var map52 = /* @__PURE__ */ map(functorArray);
   var render6 = function(page) {
     var cell2 = function(c) {
       return div3([class_("twister-card-cell" + (function() {
@@ -25408,7 +26310,7 @@
         return "";
       })()), style(maybe("")(function(ink2) {
         return "border-left-color:" + ink2;
-      })(bind27(c.tone)(swatchNamed)))])([text5(c.name)]);
+      })(bind28(c.tone)(swatchNamed)))])([text5(c.name)]);
     };
     var v = find2(function(candidate) {
       return candidate.bank === page;
@@ -25418,7 +26320,7 @@
     }
     ;
     if (v instanceof Just) {
-      return div3([class_("twister-card")])([div3([class_("twister-card-title")])([text5(v.value0.name)]), div3([class_("twister-card-grid")])(map51(cell2)(v.value0.cells))]);
+      return div3([class_("twister-card")])([div3([class_("twister-card-title")])([text5(v.value0.name)]), div3([class_("twister-card-grid")])(map52(cell2)(v.value0.cells))]);
     }
     ;
     throw new Error("Failed pattern match at Itajara.Surface.Looper.TwisterCard (line 32, column 15 - line 38, column 8): " + [v.constructor.name]);
@@ -25426,18 +26328,18 @@
 
   // output/Quadrat.Loop/index.js
   var type_25 = /* @__PURE__ */ type_17(isPropInputType);
-  var value17 = /* @__PURE__ */ value12(isPropString);
-  var map52 = /* @__PURE__ */ map(functorArray);
+  var value18 = /* @__PURE__ */ value12(isPropString);
+  var map53 = /* @__PURE__ */ map(functorArray);
   var append116 = /* @__PURE__ */ append(semigroupArray);
-  var bind28 = /* @__PURE__ */ bind(bindAff);
+  var bind29 = /* @__PURE__ */ bind(bindAff);
   var applySecond4 = /* @__PURE__ */ applySecond(applyAff);
   var pure23 = /* @__PURE__ */ pure(applicativeAff);
-  var modify_5 = /* @__PURE__ */ modify_2(monadStateHalogenM);
-  var discard8 = /* @__PURE__ */ discard(discardUnit);
-  var discard13 = /* @__PURE__ */ discard8(bindHalogenM);
+  var modify_6 = /* @__PURE__ */ modify_2(monadStateHalogenM);
+  var discard9 = /* @__PURE__ */ discard(discardUnit);
+  var discard13 = /* @__PURE__ */ discard9(bindHalogenM);
   var log4 = /* @__PURE__ */ log3(monadEffectEffect);
-  var show31 = /* @__PURE__ */ show(showInt);
-  var bind112 = /* @__PURE__ */ bind(bindHalogenM);
+  var show35 = /* @__PURE__ */ show(showInt);
+  var bind113 = /* @__PURE__ */ bind(bindHalogenM);
   var $$void11 = /* @__PURE__ */ $$void(functorHalogenM);
   var get4 = /* @__PURE__ */ get(monadStateHalogenM);
   var traverse_7 = /* @__PURE__ */ traverse_(applicativeHalogenM)(foldableArray);
@@ -25446,12 +26348,12 @@
   var for_5 = /* @__PURE__ */ for_(applicativeHalogenM);
   var for_12 = /* @__PURE__ */ for_5(foldableMaybe);
   var insert7 = /* @__PURE__ */ insert(ordString);
-  var when7 = /* @__PURE__ */ when(applicativeHalogenM);
+  var when8 = /* @__PURE__ */ when(applicativeHalogenM);
   var map118 = /* @__PURE__ */ map(functorHalogenM);
   var $$for2 = /* @__PURE__ */ $$for(applicativeHalogenM)(traversableArray);
   var voidRight3 = /* @__PURE__ */ voidRight(functorHalogenM);
   var for_23 = /* @__PURE__ */ for_5(foldableArray);
-  var bind29 = /* @__PURE__ */ bind(bindMaybe);
+  var bind210 = /* @__PURE__ */ bind(bindMaybe);
   var $$delete4 = /* @__PURE__ */ $$delete(ordString);
   var eqRec2 = /* @__PURE__ */ eqRec();
   var eqRowCons2 = /* @__PURE__ */ eqRowCons(eqRowNil)();
@@ -25515,7 +26417,7 @@
     }
   })(eqInt))));
   var notEq42 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqMaybe(eqInt));
-  var eq23 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqLooperPanel));
+  var eq24 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqLooperPanel));
   var PressLoop = /* @__PURE__ */ (function() {
     function PressLoop2(value0) {
       this.value0 = value0;
@@ -25876,7 +26778,7 @@
     };
     return NotFollowed2;
   })();
-  var view2 = function(wrap4) {
+  var view3 = function(wrap4) {
     return function(drawer) {
       return function(st) {
         var settings2 = {
@@ -25908,8 +26810,8 @@
         var sendAll = div3([class_("q-actbar")])([button([class_("q-slot is-toggle"), title2("Save every loop that holds something, and load each into Conspicillum as a tape"), onClick(function(v) {
           return wrap4(SendToConspicillum.value);
         })])([text5("Send the loops to Conspicillum")])]);
-        var said2 = function(text8) {
-          return p([class_("twister-map-status")])([text5(text8)]);
+        var said2 = function(text9) {
+          return p([class_("twister-map-status")])([text5(text9)]);
         };
         var part2 = function(v) {
           if (v instanceof Said) {
@@ -25927,12 +26829,12 @@
           }
           ;
           if (v instanceof Field) {
-            return span_([input2([class_("q-slot is-num"), type_25(InputNumber.value), value17(v.value0.value), min5(v.value0.min), max6(v.value0.max), step3(new Step(v.value0.step)), title2(v.value0.label), onValueChange(v.value0.intent)]), text5(v.value0.unit)]);
+            return span_([input2([class_("q-slot is-num"), type_25(InputNumber.value), value18(v.value0.value), min5(v.value0.min), max6(v.value0.max), step3(new Step(v.value0.step)), title2(v.value0.label), onValueChange(v.value0.intent)]), text5(v.value0.unit)]);
           }
           ;
           if (v instanceof Choice) {
-            return select3([class_("q-slot"), title2(v.value0.label), onValueChange(v.value0.intent)])(map52(function(o) {
-              return option([value17(o.value), selected2(o.value === v.value0.value), disabled10(o.off)])([text5(o.text)]);
+            return select3([class_("q-slot"), title2(v.value0.label), onValueChange(v.value0.intent)])(map53(function(o) {
+              return option([value18(o.value), selected2(o.value === v.value0.value), disabled10(o.off)])([text5(o.text)]);
             })(v.value0.options));
           }
           ;
@@ -25943,8 +26845,8 @@
           gauge: defaultStatement.gauge,
           report: defaultStatement.report,
           class_: "q-say is-loop",
-          sentences: map52(map52(part2))(sentences(settings2)(st.looper)(st.looperFocus)),
-          warnings: map52(function(w) {
+          sentences: map53(map53(part2))(sentences(settings2)(st.looper)(st.looperFocus)),
+          warnings: map53(function(w) {
             return p([class_("q-clash is-soft")])([text5(w)]);
           })(warnings(st.looper))
         });
@@ -26095,7 +26997,7 @@
   };
   var projected = function(tries) {
     return function(name19) {
-      return bind28(toAffE(projectTape(name19)))(function(answer) {
+      return bind29(toAffE(projectTape(name19)))(function(answer) {
         var $218 = !answer.ok && (tries > 1 && contains("not kept")(answer.output));
         if ($218) {
           return applySecond4(delay(500))(projected(tries - 1 | 0)(name19));
@@ -26106,8 +27008,8 @@
     };
   };
   var note2 = function(dictMonadAff) {
-    return function(text8) {
-      return modify_5(function(s) {
+    return function(text9) {
+      return modify_6(function(s) {
         var $219 = {};
         for (var $220 in s) {
           if ({}.hasOwnProperty.call(s, $220)) {
@@ -26116,7 +27018,7 @@
           ;
         }
         ;
-        $219.looperLog = pushLog(text8)(s.looperLog);
+        $219.looperLog = pushLog(text9)(s.looperLog);
         return $219;
       });
     };
@@ -26129,13 +27031,13 @@
         return discard13(liftEffect10(log4("looper: " + (describe(action2) + (function() {
           var $222 = late >= 1;
           if ($222) {
-            return " (" + (show31(round2(late)) + " ms late)");
+            return " (" + (show35(round2(late)) + " ms late)");
           }
           ;
           return "";
         })()))))(function() {
           if (action2 instanceof Command) {
-            return bind112(liftEffect10(send(action2.value0 + ("@" + show31(round2(late))))))(function(ok) {
+            return bind113(liftEffect10(send(action2.value0 + ("@" + show35(round2(late))))))(function(ok) {
               return note1((function() {
                 if (ok) {
                   return describe(action2);
@@ -26147,7 +27049,7 @@
           }
           ;
           if (action2 instanceof Focus) {
-            return discard13(modify_5(function(v) {
+            return discard13(modify_6(function(v) {
               var $226 = {};
               for (var $227 in v) {
                 if ({}.hasOwnProperty.call(v, $227)) {
@@ -26159,7 +27061,7 @@
               $226.looperFocus = action2.value0;
               return $226;
             }))(function() {
-              return $$void11(liftEffect10(send(show31(action2.value0))));
+              return $$void11(liftEffect10(send(show35(action2.value0))));
             });
           }
           ;
@@ -26184,7 +27086,7 @@
     var runAction1 = runAction(dictMonadAff);
     return function(loop2) {
       return function(duty) {
-        return bind112(get4)(function(st) {
+        return bind113(get4)(function(st) {
           return traverse_7(runAction1(0))(perform(rigOf(st))(new OnLoop(loop2))(duty));
         });
       };
@@ -26205,7 +27107,7 @@
         }
         ;
         if (v instanceof Do) {
-          return bind112(get4)(function(st) {
+          return bind113(get4)(function(st) {
             return traverse_7(runAction1(0))(perform(rigOf(st))(v.value0)(v.value1));
           });
         }
@@ -26214,7 +27116,7 @@
       };
     };
   };
-  var initial2 = /* @__PURE__ */ (function() {
+  var initial3 = /* @__PURE__ */ (function() {
     return {
       looperStatus: {
         connected: false,
@@ -26242,9 +27144,9 @@
   var start3 = function(dictMonadAff) {
     var liftEffect10 = liftEffect(monadEffectHalogenM(dictMonadAff.MonadEffect0()));
     return function(wrap4) {
-      return bind112(get4)(function(st) {
+      return bind113(get4)(function(st) {
         if (st.twisterFollow instanceof NotAsked) {
-          return discard13(modify_5(function(v) {
+          return discard13(modify_6(function(v) {
             var $238 = {};
             for (var $239 in v) {
               if ({}.hasOwnProperty.call(v, $239)) {
@@ -26256,8 +27158,8 @@
             $238.twisterFollow = Asking.value;
             return $238;
           }))(function() {
-            return bind112(liftEffect10(pageHostImpl))(function(host3) {
-              var url = "ws://" + (host3 + (":" + show31(hubPort)));
+            return bind113(liftEffect10(pageHostImpl))(function(host3) {
+              var url = "ws://" + (host3 + (":" + show35(hubPort)));
               return $$void11(subscribe2(makeEmitter(function(emit) {
                 return function __do4() {
                   requestHubAccess({
@@ -26280,7 +27182,7 @@
   };
   var followBoard = function(dictMonadAff) {
     return function(press) {
-      return modify_5(function(v) {
+      return modify_6(function(v) {
         var $245 = {};
         for (var $246 in v) {
           if ({}.hasOwnProperty.call(v, $246)) {
@@ -26312,20 +27214,20 @@
   var focused = function(dictMonadAff) {
     var runAction1 = runAction(dictMonadAff);
     return function(duty) {
-      return bind112(get4)(function(st) {
+      return bind113(get4)(function(st) {
         return traverse_7(runAction1(0))(perform(rigOf(st))(Focused.value)(duty));
       });
     };
   };
   var findTwister = function(dictMonadAff) {
     var liftEffect10 = liftEffect(monadEffectHalogenM(dictMonadAff.MonadEffect0()));
-    return bind112(get4)(function(st) {
+    return bind113(get4)(function(st) {
       if (st.twisterFollow instanceof Following && st.twisterFollow.value0.port instanceof Nothing) {
-        return bind112(liftEffect10(findOutput(st.twisterFollow.value0.access)(port2)))(function(found) {
+        return bind113(liftEffect10(findOutput(st.twisterFollow.value0.access)(port2)))(function(found) {
           return for_12(found)(function(output2) {
             var id4 = outputPort(output2).id;
             return discard13(liftEffect10(watchPort(st.twisterFollow.value0.access)(id4)))(function() {
-              return modify_5(function(v) {
+              return modify_6(function(v) {
                 var $249 = {};
                 for (var $250 in v) {
                   if ({}.hasOwnProperty.call(v, $250)) {
@@ -26348,7 +27250,7 @@
       return pure111(unit);
     });
   };
-  var handle2 = function(dictMonadAff) {
+  var handle3 = function(dictMonadAff) {
     var liftEffect10 = liftEffect(monadEffectHalogenM(dictMonadAff.MonadEffect0()));
     var focused1 = focused(dictMonadAff);
     var note1 = note2(dictMonadAff);
@@ -26361,7 +27263,7 @@
     return function(wrap4) {
       var hold = function(key2) {
         return function(value1) {
-          return modify_5(function(s) {
+          return modify_6(function(s) {
             var $255 = {};
             for (var $256 in s) {
               if ({}.hasOwnProperty.call(s, $256)) {
@@ -26377,10 +27279,10 @@
       };
       return function(v) {
         if (v instanceof PressLoop) {
-          return bind112(get4)(function(st) {
+          return bind113(get4)(function(st) {
             var $259 = st.looperFocus === v.value0;
             if ($259) {
-              return modify_5(function(v12) {
+              return modify_6(function(v12) {
                 var $260 = {};
                 for (var $261 in v12) {
                   if ({}.hasOwnProperty.call(v12, $261)) {
@@ -26395,7 +27297,7 @@
               });
             }
             ;
-            return discard13(modify_5(function(v12) {
+            return discard13(modify_6(function(v12) {
               var $263 = {};
               for (var $264 in v12) {
                 if ({}.hasOwnProperty.call(v12, $264)) {
@@ -26407,7 +27309,7 @@
               $263.looperFocus = v.value0;
               return $263;
             }))(function() {
-              return $$void11(liftEffect10(send(show31(v.value0))));
+              return $$void11(liftEffect10(send(show35(v.value0))));
             });
           });
         }
@@ -26430,7 +27332,7 @@
         ;
         if (v instanceof SetBars2) {
           return for_12(fromString2(v.value0))(function(n) {
-            return when7(n > 0)(focused1(new SetBars(n)));
+            return when8(n > 0)(focused1(new SetBars(n)));
           });
         }
         ;
@@ -26442,7 +27344,7 @@
           ;
           if (v1 instanceof Just) {
             return discard13(followBoard1(v1.value0))(function() {
-              return bind112(get4)(function(st) {
+              return bind113(get4)(function(st) {
                 return traverse_7(runAction1(deferralOf(defaultDeferral)(v1.value0)))(act(rigOf(st))(v1.value0));
               });
             });
@@ -26452,12 +27354,12 @@
         }
         ;
         if (v instanceof ShowTwisterPage) {
-          return bind112(get4)(function(st) {
+          return bind113(get4)(function(st) {
             if (st.twisterFollow instanceof Following && st.twisterFollow.value0.port instanceof Just) {
               return liftEffect10(askHolder(st.twisterFollow.value0.access)(st.twisterFollow.value0.port.value0)(pageRequest(v.value0)));
             }
             ;
-            return modify_5(function(v12) {
+            return modify_6(function(v12) {
               var $281 = {};
               for (var $282 in v12) {
                 if ({}.hasOwnProperty.call(v12, $282)) {
@@ -26473,7 +27375,7 @@
         }
         ;
         if (v instanceof OpenPanel) {
-          return modify_5(function(v12) {
+          return modify_6(function(v12) {
             var $285 = {};
             for (var $286 in v12) {
               if ({}.hasOwnProperty.call(v12, $286)) {
@@ -26493,7 +27395,7 @@
         }
         ;
         if (v instanceof SetSaveName) {
-          return modify_5(function(v12) {
+          return modify_6(function(v12) {
             var $290 = {};
             for (var $291 in v12) {
               if ({}.hasOwnProperty.call(v12, $291)) {
@@ -26508,9 +27410,9 @@
         }
         ;
         if (v instanceof Save) {
-          return bind112(get4)(function(st) {
+          return bind113(get4)(function(st) {
             return discard13(runAction1(0)(new Command(at(st.looperFocus)(new SaveTake(v.value0)))))(function() {
-              return modify_5(function(v12) {
+              return modify_6(function(v12) {
                 var $294 = {};
                 for (var $295 in v12) {
                   if ({}.hasOwnProperty.call(v12, $295)) {
@@ -26527,26 +27429,26 @@
         }
         ;
         if (v instanceof SendToConspicillum) {
-          return bind112(get4)(function(st) {
-            return bind112(liftEffect10(stampImpl))(function(stamp) {
+          return bind113(get4)(function(st) {
+            return bind113(liftEffect10(stampImpl))(function(stamp) {
               var held2 = filter2(function(lp) {
                 return lp.layers > 0;
               })(maybe([])(function(v12) {
                 return v12.loops;
               })(st.looper));
-              return discard13(when7($$null2(held2))(note1("no loop holds anything to send.")))(function() {
-                return bind112(map118(catMaybes2)($$for2(held2)(function(lp) {
+              return discard13(when8($$null2(held2))(note1("no loop holds anything to send.")))(function() {
+                return bind113(map118(catMaybes2)($$for2(held2)(function(lp) {
                   if (lp.recording) {
-                    return voidRight3(Nothing.value)(note1("loop " + (show31(lp.index + 1 | 0) + " is recording; it was not sent.")));
+                    return voidRight3(Nothing.value)(note1("loop " + (show35(lp.index + 1 | 0) + " is recording; it was not sent.")));
                   }
                   ;
-                  var name19 = "loop" + (show31(lp.index + 1 | 0) + ("-" + stamp));
+                  var name19 = "loop" + (show35(lp.index + 1 | 0) + ("-" + stamp));
                   return discard13(runAction1(0)(new Command(at(lp.index)(new SaveTake(name19)))))(function() {
                     return pure111(new Just(name19));
                   });
                 })))(function(names2) {
                   return $$void11(fork(for_23(names2)(function(name19) {
-                    return bind112(liftAff2(projected(12)(name19)))(function(answer) {
+                    return bind113(liftAff2(projected(12)(name19)))(function(answer) {
                       return note1((function() {
                         if (answer.ok) {
                           return answer.output;
@@ -26629,10 +27531,10 @@
         }
         ;
         if (v instanceof ShiftStart2) {
-          return bind112(get4)(function(st) {
+          return bind113(get4)(function(st) {
             var rotNow = maybe(0)(function(v12) {
               return v12.rot;
-            })(bind29(st.looper)(function(s) {
+            })(bind210(st.looper)(function(s) {
               return index2(s.loops)(v.value0);
             }));
             return discard13(hold("rot")(rotNow + v.value1 | 0))(function() {
@@ -26646,7 +27548,7 @@
         }
         ;
         if (v instanceof EditDone) {
-          return modify_5(function(s) {
+          return modify_6(function(s) {
             var $325 = {};
             for (var $326 in s) {
               if ({}.hasOwnProperty.call(s, $326)) {
@@ -26661,7 +27563,7 @@
         }
         ;
         if (v instanceof HubAnswered && v.value0 instanceof Left) {
-          return modify_5(function(v12) {
+          return modify_6(function(v12) {
             var $329 = {};
             for (var $330 in v12) {
               if ({}.hasOwnProperty.call(v12, $330)) {
@@ -26676,7 +27578,7 @@
         }
         ;
         if (v instanceof HubAnswered && v.value0 instanceof Right) {
-          return discard13(modify_5(function(v12) {
+          return discard13(modify_6(function(v12) {
             var $334 = {};
             for (var $335 in v12) {
               if ({}.hasOwnProperty.call(v12, $335)) {
@@ -26714,10 +27616,10 @@
         }
         ;
         if (v instanceof TwisterSent) {
-          return bind112(get4)(function(st) {
+          return bind113(get4)(function(st) {
             if (st.twisterFollow instanceof Following && (st.twisterFollow.value0.port instanceof Just && st.twisterFollow.value0.port.value0 === v.value0)) {
               return for_12(pageShown(v.value1))(function(page) {
-                return when7(page !== st.twisterPage)(modify_5(function(v12) {
+                return when8(page !== st.twisterPage)(modify_6(function(v12) {
                   var $340 = {};
                   for (var $341 in v12) {
                     if ({}.hasOwnProperty.call(v12, $341)) {
@@ -26751,7 +27653,7 @@
       }
       ;
       if (otherwise) {
-        return " (and " + (show31((now - seen | 0) - 1 | 0) + " more the poll did not catch)");
+        return " (and " + (show35((now - seen | 0) - 1 | 0) + " more the poll did not catch)");
       }
       ;
       throw new Error("Failed pattern match at Quadrat.Loop (line 289, column 1 - line 289, column 31): " + [seen.constructor.name, now.constructor.name]);
@@ -26763,11 +27665,11 @@
     var onLoop1 = onLoop(dictMonadAff);
     return function(previous) {
       return function(peaks) {
-        return bind112(liftEffect10(status))(function(status3) {
-          return bind112(liftEffect10(snapshotAge))(function(age) {
-            return bind112(get4)(function(cur) {
+        return bind113(liftEffect10(status))(function(status3) {
+          return bind113(liftEffect10(snapshotAge))(function(age) {
+            return bind113(get4)(function(cur) {
               var age$prime = floor(age / 500) * 500;
-              return discard13(when7(notEq1(cur.looperStatus)(status3) || cur.looperSnapshotAge !== age$prime)(modify_5(function(v) {
+              return discard13(when8(notEq1(cur.looperStatus)(status3) || cur.looperSnapshotAge !== age$prime)(modify_6(function(v) {
                 var $350 = {};
                 for (var $351 in v) {
                   if ({}.hasOwnProperty.call(v, $351)) {
@@ -26781,7 +27683,7 @@
                 return $350;
               })))(function() {
                 return discard13(for_12(peaks)(function(pk) {
-                  return when7(pk.loop >= 0 && notEq32(cur.looperPeaks)(new Just(pk)))(modify_5(function(v) {
+                  return when8(pk.loop >= 0 && notEq32(cur.looperPeaks)(new Just(pk)))(modify_6(function(v) {
                     var $353 = {};
                     for (var $354 in v) {
                       if ({}.hasOwnProperty.call(v, $354)) {
@@ -26795,7 +27697,7 @@
                   }));
                 }))(function() {
                   return discard13(for_12(cur.looper)(function(snap) {
-                    return discard13(when7(notEq42(cur.looperSelectedSeen)(new Just(snap.selected)))(modify_5(function(v) {
+                    return discard13(when8(notEq42(cur.looperSelectedSeen)(new Just(snap.selected)))(modify_6(function(v) {
                       var $356 = {};
                       for (var $357 in v) {
                         if ({}.hasOwnProperty.call(v, $357)) {
@@ -26808,7 +27710,7 @@
                       $356.looperSelectedSeen = new Just(snap.selected);
                       return $356;
                     })))(function() {
-                      return discard13(when7(snap.ackSeq !== cur.looperAckSeq && snap.ack !== "")(modify_5(function(s) {
+                      return discard13(when8(snap.ackSeq !== cur.looperAckSeq && snap.ack !== "")(modify_6(function(s) {
                         var $359 = {};
                         for (var $360 in s) {
                           if ({}.hasOwnProperty.call(s, $360)) {
@@ -26821,14 +27723,14 @@
                         $359.looperAckSeq = snap.ackSeq;
                         return $359;
                       })))(function() {
-                        return when7(snap.nLoops !== nLoops && maybe(true)(function(p2) {
+                        return when8(snap.nLoops !== nLoops && maybe(true)(function(p2) {
                           return p2.nLoops !== snap.nLoops;
-                        })(previous))(note1("this surface is laid out for " + (show31(nLoops) + (" loops; the daemon has " + (show31(snap.nLoops) + ". Loops past that cannot be reached from here.")))));
+                        })(previous))(note1("this surface is laid out for " + (show35(nLoops) + (" loops; the daemon has " + (show35(snap.nLoops) + ". Loops past that cannot be reached from here.")))));
                       });
                     });
                   }))(function() {
-                    return bind112(get4)(function(now) {
-                      return when7(eq23(now.looperPanel)(new Just(PanelEdit.value)))(for_12(bind29(now.looper)(function(s) {
+                    return bind113(get4)(function(now) {
+                      return when8(eq24(now.looperPanel)(new Just(PanelEdit.value)))(for_12(bind210(now.looper)(function(s) {
                         return index2(s.loops)(now.looperFocus);
                       }))(function(lp) {
                         var key2 = (function() {
@@ -26837,11 +27739,11 @@
                             return "";
                           }
                           ;
-                          return show31(now.looperFocus) + (":" + (show31(lp.layers) + (":" + show31(maybe(0)(function(v) {
+                          return show35(now.looperFocus) + (":" + (show35(lp.layers) + (":" + show35(maybe(0)(function(v) {
                             return v.born;
                           })(last2(lp.shapes))))));
                         })();
-                        return when7(key2 !== "" && key2 !== now.looperPeaksKey)(discard13(modify_5(function(v) {
+                        return when8(key2 !== "" && key2 !== now.looperPeaksKey)(discard13(modify_6(function(v) {
                           var $363 = {};
                           for (var $364 in v) {
                             if ({}.hasOwnProperty.call(v, $364)) {
@@ -26870,7 +27772,7 @@
   // output/Quadrat.Pitch/index.js
   var sortWith7 = /* @__PURE__ */ sortWith(ordNumber);
   var mod12 = /* @__PURE__ */ mod(euclideanRingInt);
-  var show32 = /* @__PURE__ */ show(showInt);
+  var show36 = /* @__PURE__ */ show(showInt);
   var div8 = /* @__PURE__ */ div(euclideanRingInt);
   var voltsForHz = function(t) {
     return function(hz) {
@@ -26915,7 +27817,7 @@
   };
   var noteName2 = function(n) {
     var names2 = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-    return fromMaybe("?")(index2(names2)(mod12(n)(12))) + show32(div8(n)(12) - 1 | 0);
+    return fromMaybe("?")(index2(names2)(mod12(n)(12))) + show36(div8(n)(12) - 1 | 0);
   };
   var noteHz = function(n) {
     return 440 * pow(2)((toNumber(n) - 69) / 12);
@@ -27155,7 +28057,7 @@
   var max17 = /* @__PURE__ */ max(ordInt);
   var clamp6 = /* @__PURE__ */ clamp(ordInt);
   var max18 = /* @__PURE__ */ max(ordNumber);
-  var show33 = /* @__PURE__ */ show(showNumber);
+  var show37 = /* @__PURE__ */ show(showNumber);
   var intercalate3 = /* @__PURE__ */ intercalate2(monoidString);
   var append117 = /* @__PURE__ */ append(semigroupArray);
   var el2 = function(name19) {
@@ -27190,7 +28092,7 @@
       return function(props) {
         var pt = function(a2) {
           return function(b2) {
-            return show33(a2) + ("," + show33(b2));
+            return show37(a2) + ("," + show37(b2));
           };
         };
         var y = function(v) {
@@ -27218,7 +28120,7 @@
 
   // output/Quadrat.RebusView/index.js
   var bind30 = /* @__PURE__ */ bind(bindMaybe);
-  var show34 = /* @__PURE__ */ show(showInt);
+  var show38 = /* @__PURE__ */ show(showInt);
   var aspect = function(box) {
     var v = drop3(2)(split(" ")(box));
     if (v.length === 2) {
@@ -27245,7 +28147,7 @@
         }
         ;
         if (v instanceof Just) {
-          return new Just(el2("svg")([attr3("viewBox")(v.value0.box), attr3("height")(show34(round2(o.height))), attr3("width")(show34(round2(o.height * aspect(v.value0.box)))), attr3("class")("q-rebusicon"), attr3("role")("img"), attr3("aria-label")(p2.icon)])([el2("path")([attr3("d")(v.value0.path), attr3("fill")((function() {
+          return new Just(el2("svg")([attr3("viewBox")(v.value0.box), attr3("height")(show38(round2(o.height))), attr3("width")(show38(round2(o.height * aspect(v.value0.box)))), attr3("class")("q-rebusicon"), attr3("role")("img"), attr3("aria-label")(p2.icon)])([el2("path")([attr3("d")(v.value0.path), attr3("fill")((function() {
             if (o.mono) {
               return "currentColor";
             }
@@ -27267,22 +28169,22 @@
   };
 
   // output/Rebus.Canonical/index.js
-  var map53 = /* @__PURE__ */ map(functorArray);
-  var show35 = /* @__PURE__ */ show(showInt);
+  var map54 = /* @__PURE__ */ map(functorArray);
+  var show39 = /* @__PURE__ */ show(showInt);
   var Chords = function(x) {
     return x;
   };
   var chordsOf2 = /* @__PURE__ */ (function() {
-    var $16 = map53(sort(ordInt));
+    var $16 = map54(sort(ordInt));
     return function($17) {
       return Chords($16($17));
     };
   })();
   var canonicalChords = {
     canonical: function(v) {
-      return joinWith(" ")(map53((function() {
+      return joinWith(" ")(map54((function() {
         var $18 = joinWith(",");
-        var $19 = map53(show35);
+        var $19 = map54(show39);
         return function($20) {
           return $18($19($20));
         };
@@ -27312,8 +28214,8 @@
   // output/Rebus/index.js
   var mod13 = /* @__PURE__ */ mod(euclideanRingInt);
   var elem9 = /* @__PURE__ */ elem2(eqInt);
-  var append20 = /* @__PURE__ */ append(semigroupArray);
-  var map54 = /* @__PURE__ */ map(functorArray);
+  var append21 = /* @__PURE__ */ append(semigroupArray);
+  var map55 = /* @__PURE__ */ map(functorArray);
   var One = /* @__PURE__ */ (function() {
     function One2() {
     }
@@ -27379,8 +28281,8 @@
   };
   var hashWith = function(seed) {
     return function(mult) {
-      return function(text8) {
-        var chars = toCharArray(text8);
+      return function(text9) {
+        var chars = toCharArray(text9);
         var go2 = function($copy_h) {
           return function($copy_i) {
             var $tco_var_h = $copy_h;
@@ -27439,7 +28341,7 @@
   }];
   var indicesFor = function(d) {
     return function(w) {
-      return function(text8) {
+      return function(text9) {
         var wanted = widthToInt(w);
         var n = deckSize(d);
         var avoid = function($copy_used) {
@@ -27494,7 +28396,7 @@
                 ;
                 if (v instanceof Just) {
                   $tco_var_i = i2 + 1 | 0;
-                  $copy_acc = append20(acc)([avoid(acc)(mod13(hashWith(v.value0.seed)(v.value0.mult)(text8))(n))]);
+                  $copy_acc = append21(acc)([avoid(acc)(mod13(hashWith(v.value0.seed)(v.value0.mult)(text9))(n))]);
                   return;
                 }
                 ;
@@ -27548,7 +28450,7 @@
               })();
               $tco_var_i = i2 + 1 | 0;
               $tco_var_prev = c;
-              $copy_acc = append20(acc)([{
+              $copy_acc = append21(acc)([{
                 icon: v.value0,
                 color: colorAt(c)
               }]);
@@ -27573,8 +28475,8 @@
   };
   var rebusOfWithWidth = function(w) {
     return function(d) {
-      return function(text8) {
-        return glyphFor(map54(iconAt(d))(indicesFor(d)(w)(text8)));
+      return function(text9) {
+        return glyphFor(map55(iconAt(d))(indicesFor(d)(w)(text9)));
       };
     };
   };
@@ -27675,7 +28577,7 @@
 
   // output/Quadrat.Curve/index.js
   var mod14 = /* @__PURE__ */ mod(euclideanRingInt);
-  var map55 = /* @__PURE__ */ map(functorArray);
+  var map56 = /* @__PURE__ */ map(functorArray);
   var identity14 = /* @__PURE__ */ identity(categoryFn);
   var clamp7 = /* @__PURE__ */ clamp(ordNumber);
   var max19 = /* @__PURE__ */ max(ordInt);
@@ -28028,7 +28930,7 @@
         }
         ;
         if (otherwise) {
-          return map55(function(i2) {
+          return map56(function(i2) {
             return lerpAt(xs)(toNumber(i2) / toNumber(n - 1 | 0) * toNumber(v - 1 | 0));
           })(range2(0)(n - 1 | 0));
         }
@@ -28232,7 +29134,7 @@
       }
       ;
       if (otherwise) {
-        return map55(function(i2) {
+        return map56(function(i2) {
           return at3(sh)(toNumber(i2) / toNumber(n - 1 | 0));
         })(range2(0)(n - 1 | 0));
       }
@@ -28279,11 +29181,11 @@
   // output/Quadrat.Sweep/index.js
   var clamp8 = /* @__PURE__ */ clamp(ordNumber);
   var clamp12 = /* @__PURE__ */ clamp(ordInt);
-  var map56 = /* @__PURE__ */ map(functorArray);
-  var eq15 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqInt));
+  var map57 = /* @__PURE__ */ map(functorArray);
+  var eq16 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqInt));
   var max20 = /* @__PURE__ */ max(ordInt);
   var map119 = /* @__PURE__ */ map(functorMaybe);
-  var show36 = /* @__PURE__ */ show(showInt);
+  var show40 = /* @__PURE__ */ show(showInt);
   var min8 = /* @__PURE__ */ min(ordInt);
   var map213 = /* @__PURE__ */ map(functorEffect);
   var show114 = /* @__PURE__ */ show(showNumber);
@@ -28765,7 +29667,7 @@
           curve: (function() {
             var $102 = q2.kind === "drawn";
             if ($102) {
-              return new Drawn(map56(clamp8(0)(1))(q2.values));
+              return new Drawn(map57(clamp8(0)(1))(q2.values));
             }
             ;
             var $103 = q2.kind === "held";
@@ -28790,7 +29692,7 @@
     return {
       encoding: enc,
       extent: ext,
-      params: map56(one3(nAxes))(p2.params),
+      params: map57(one3(nAxes))(p2.params),
       trigger: {
         gate: some(p2.gate),
         es5: some(p2.es5),
@@ -28859,7 +29761,7 @@
         pacedFor: p2.pacedFor,
         usePaced: p2.usePaced,
         params: filter2(function(q2) {
-          return isJust(q2.pitch) || !(q2.name === "pitch" && eq15(q2.cv)(v.value0.cv));
+          return isJust(q2.pitch) || !(q2.name === "pitch" && eq16(q2.cv)(v.value0.cv));
         })(p2.params)
       };
     }
@@ -28960,7 +29862,7 @@
               };
             })(q2.cc);
           })(live),
-          means: map56(function(q2) {
+          means: map57(function(q2) {
             return {
               name: q2.name,
               at: v(q2)(cell2),
@@ -29048,11 +29950,11 @@
   };
   var jackSaid = function(b2) {
     if (b2 >= 8 && b2 <= 15) {
-      return "ES-9 jack " + show36(b2 - 7 | 0);
+      return "ES-9 jack " + show40(b2 - 7 | 0);
     }
     ;
     if (otherwise) {
-      return "CV bus " + show36(b2);
+      return "CV bus " + show40(b2);
     }
     ;
     throw new Error("Failed pattern match at Quadrat.Sweep (line 246, column 1 - line 246, column 26): " + [b2.constructor.name]);
@@ -29118,7 +30020,7 @@
     return {
       encoding: name18(p2.encoding),
       extent: p2.extent,
-      params: map56(one3)(p2.params),
+      params: map57(one3)(p2.params),
       gate: fromMaybe(-1 | 0)(p2.trigger.gate),
       es5: fromMaybe(-1 | 0)(p2.trigger.es5),
       gateLevel: p2.trigger.gateLevel,
@@ -29163,7 +30065,7 @@
       paced: p2.paced,
       pacedFor: p2.pacedFor,
       usePaced: p2.usePaced,
-      params: map56(function(q2) {
+      params: map57(function(q2) {
         return {
           axis: q2.axis,
           cc: q2.cc,
@@ -29197,17 +30099,17 @@
   };
   var fingerprint = function(p2) {
     var ofParam = function(q2) {
-      return joinWith("~")([q2.name, maybe("-")(show36)(q2.cv), show114(q2.cvLo), show114(q2.cvHi), maybe("-")(show36)(q2.esx), maybe("-")(show36)(q2.cc), show36(q2.ccLo), show36(q2.ccHi), show36(q2.channel), maybe("-")(function(ps) {
-        return ps.label + (":" + (show36(ps.noteLo) + ("-" + show36(ps.noteHi))));
+      return joinWith("~")([q2.name, maybe("-")(show40)(q2.cv), show114(q2.cvLo), show114(q2.cvHi), maybe("-")(show40)(q2.esx), maybe("-")(show40)(q2.cc), show40(q2.ccLo), show40(q2.ccHi), show40(q2.channel), maybe("-")(function(ps) {
+        return ps.label + (":" + (show40(ps.noteLo) + ("-" + show40(ps.noteHi))));
       })(q2.pitch), (function() {
         if (q2.off) {
           return "off";
         }
         ;
         return "on";
-      })(), joinWith(",")(map56(show114)(valuesFor(p2)(q2)))]);
+      })(), joinWith(",")(map57(show114)(valuesFor(p2)(q2)))]);
     };
-    return joinWith("|")(append118([joinWith(",")(map56(show36)(p2.extent)), show36(p2.settleMs), maybe("-")(show36)(p2.trigger.gate), maybe("-")(show36)(p2.trigger.es5), show114(p2.trigger.gateLevel), maybe("-")(show36)(p2.trigger.note), show36(p2.trigger.channel) + ("/" + (show36(p2.trigger.velocity) + ("/" + show36(p2.trigger.ms))))])(map56(ofParam)(p2.params)));
+    return joinWith("|")(append118([joinWith(",")(map57(show40)(p2.extent)), show40(p2.settleMs), maybe("-")(show40)(p2.trigger.gate), maybe("-")(show40)(p2.trigger.es5), show114(p2.trigger.gateLevel), maybe("-")(show40)(p2.trigger.note), show40(p2.trigger.channel) + ("/" + (show40(p2.trigger.velocity) + ("/" + show40(p2.trigger.ms))))])(map57(ofParam)(p2.params)));
   };
   var pacedStale = function(p2) {
     return !$$null2(p2.paced) && p2.pacedFor !== fingerprint(p2);
@@ -29287,7 +30189,7 @@
       return !used(a2) && sizeOfAxis(p2)(a2) > 1;
     })(range2(0)(length3(axs) - 1 | 0));
     var nameOf = function(a2) {
-      return maybe("axis " + show36(a2))(function(v) {
+      return maybe("axis " + show40(a2))(function(v) {
         return v.name;
       })(index2(axs)(a2));
     };
@@ -29296,43 +30198,43 @@
       return Nothing.value;
     }
     ;
-    return new Just(joinWith(" and ")(map56(function(a2) {
-      return nameOf(a2) + (" \xD7 " + show36(sizeOfAxis(p2)(a2)));
-    })(bare)) + (" carries no parameter, so those are repeats. Every parameter is on " + (joinWith(" and ")(map56(nameOf)(filter2(used)(range2(0)(length3(axs) - 1 | 0)))) + " \u2014 a grid needs one on each axis.")));
+    return new Just(joinWith(" and ")(map57(function(a2) {
+      return nameOf(a2) + (" \xD7 " + show40(sizeOfAxis(p2)(a2)));
+    })(bare)) + (" carries no parameter, so those are repeats. Every parameter is on " + (joinWith(" and ")(map57(nameOf)(filter2(used)(range2(0)(length3(axs) - 1 | 0)))) + " \u2014 a grid needs one on each axis.")));
   };
   var claimsOf = function(p2) {
     var ofTrigger = catMaybes2([map119(function(b2) {
       return {
-        key: "cv" + show36(b2),
+        key: "cv" + show40(b2),
         place: jackSaid(b2),
         who: "the trigger's gate"
       };
     })(p2.trigger.gate), map119(function(b2) {
       return {
-        key: "es5" + show36(b2),
-        place: "ES-5 gate " + show36(b2 + 1 | 0),
+        key: "es5" + show40(b2),
+        place: "ES-5 gate " + show40(b2 + 1 | 0),
         who: "the trigger's gate"
       };
     })(p2.trigger.es5)]);
     var ofParam = function(i2) {
       return function(q2) {
-        var me = q2.name + (" (parameter " + (show36(i2 + 1 | 0) + ")"));
+        var me = q2.name + (" (parameter " + (show40(i2 + 1 | 0) + ")"));
         return catMaybes2([map119(function(b2) {
           return {
-            key: "cv" + show36(b2),
+            key: "cv" + show40(b2),
             place: jackSaid(b2),
             who: me
           };
         })(q2.cv), map119(function(x) {
           return {
-            key: "esx" + show36(x),
-            place: "ESX-8CV channel " + show36(x + 1 | 0),
+            key: "esx" + show40(x),
+            place: "ESX-8CV channel " + show40(x + 1 | 0),
             who: me
           };
         })(q2.esx), map119(function(c) {
           return {
-            key: "cc" + (show36(q2.channel) + ("/" + show36(c))),
-            place: "MIDI CC " + (show36(c) + (" on channel " + show36(q2.channel))),
+            key: "cc" + (show40(q2.channel) + ("/" + show40(c))),
+            place: "MIDI CC " + (show40(c) + (" on channel " + show40(q2.channel))),
             who: me
           };
         })(q2.cc)]);
@@ -29383,7 +30285,7 @@
         return map119(function(h) {
           return {
             place: h.place,
-            who: map56(function(v1) {
+            who: map57(function(v1) {
               return v1.who;
             })(v)
           };
@@ -29392,12 +30294,12 @@
       ;
       return Nothing.value;
     };
-    return mapMaybe2(pick)(nub3(map56(function(v) {
+    return mapMaybe2(pick)(nub3(map57(function(v) {
       return v.key;
     })(cs)));
   };
   var centreValue = function(c) {
-    return show36(c.root) + (":" + c.tonality);
+    return show40(c.root) + (":" + c.tonality);
   };
   var centreChoices = /* @__PURE__ */ (function() {
     var names2 = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -29410,7 +30312,7 @@
     })(bind31(range2(0)(11))(function(pc) {
       return bind31(["major", "minor"])(function(ton) {
         return pure25({
-          v: show36(pc) + (":" + ton),
+          v: show40(pc) + (":" + ton),
           t: pcName(pc) + (" " + ton)
         });
       });
@@ -29535,7 +30437,7 @@
               usePaced: p2.usePaced,
               encoding: v2.value0,
               extent: defaultExtent(v2.value0),
-              params: map56(function(q2) {
+              params: map57(function(q2) {
                 return {
                   cc: q2.cc,
                   ccHi: q2.ccHi,
@@ -29607,7 +30509,7 @@
             paced: p2.paced,
             pacedFor: p2.pacedFor,
             usePaced: p2.usePaced,
-            params: snoc2(p2.params)(param3("param " + show36(length3(p2.params) + 1 | 0))(8 + length3(p2.params) | 0))
+            params: snoc2(p2.params)(param3("param " + show40(length3(p2.params) + 1 | 0))(8 + length3(p2.params) | 0))
           };
         };
       }
@@ -30370,12 +31272,12 @@
   };
 
   // output/Quadrat.SweepView/index.js
-  var show37 = /* @__PURE__ */ show(showInt);
+  var show41 = /* @__PURE__ */ show(showInt);
   var show115 = /* @__PURE__ */ show(showNumber);
-  var map57 = /* @__PURE__ */ map(functorArray);
+  var map58 = /* @__PURE__ */ map(functorArray);
   var type_26 = /* @__PURE__ */ type_17(isPropInputType);
-  var value18 = /* @__PURE__ */ value12(isPropString);
-  var eq16 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqInt));
+  var value19 = /* @__PURE__ */ value12(isPropString);
+  var eq17 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqInt));
   var append119 = /* @__PURE__ */ append(semigroupArray);
   var max21 = /* @__PURE__ */ max(ordInt);
   var add1 = /* @__PURE__ */ add(semiringNumber);
@@ -30388,15 +31290,15 @@
   var min9 = /* @__PURE__ */ min(ordInt);
   var triggerLine = function(p2) {
     if (p2.trigger.gate instanceof Just) {
-      return "bus " + (show37(p2.trigger.gate.value0) + (" \xB7 ES-9 jack " + show37(p2.trigger.gate.value0 - 7 | 0)));
+      return "bus " + (show41(p2.trigger.gate.value0) + (" \xB7 ES-9 jack " + show41(p2.trigger.gate.value0 - 7 | 0)));
     }
     ;
     if (p2.trigger.es5 instanceof Just) {
-      return "ES-5 gate " + show37(p2.trigger.es5.value0 + 1 | 0);
+      return "ES-5 gate " + show41(p2.trigger.es5.value0 + 1 | 0);
     }
     ;
     if (p2.trigger.note instanceof Just) {
-      return "note " + (show37(p2.trigger.note.value0) + (function() {
+      return "note " + (show41(p2.trigger.note.value0) + (function() {
         var $64 = p2.port === "";
         if ($64) {
           return " \xB7 no MIDI port";
@@ -30444,17 +31346,17 @@
   var el3 = function(nm) {
     return elementNS("http://www.w3.org/2000/svg")(nm);
   };
-  var cls5 = function($133) {
+  var cls6 = function($133) {
     return class_(ClassName($133));
   };
   var settings = function(h) {
     var objections2 = (function() {
       var v = objections(h.plan.encoding)(h.plan.extent);
       if (v.length === 0) {
-        return div3([cls5("q-swnote")])([text5("about " + (show37(round2(toNumber(total(h.plan.extent) * (h.plan.settleMs + h.plan.spacingMs | 0) | 0) / 1e3)) + " s to record"))]);
+        return div3([cls6("q-swnote")])([text5("about " + (show41(round2(toNumber(total(h.plan.extent) * (h.plan.settleMs + h.plan.spacingMs | 0) | 0) / 1e3)) + " s to record"))]);
       }
       ;
-      return div3([cls5("q-swnote is-bad")])(map57(function(o) {
+      return div3([cls6("q-swnote is-bad")])(map58(function(o) {
         return div_([text5(o)]);
       })(v));
     })();
@@ -30463,7 +31365,7 @@
         return function(act2) {
           return function(w) {
             return function(title4) {
-              return label4([cls5("q-stack"), title2(title4)])([span_([text5(lbl)]), input2([type_26(InputText.value), value18(v), style3("width: " + (show37((w * 11 | 0) + 18 | 0) + "px")), onValueInput(function($134) {
+              return label4([cls6("q-stack"), title2(title4)])([span_([text5(lbl)]), input2([type_26(InputText.value), value19(v), style3("width: " + (show41((w * 11 | 0) + 18 | 0) + "px")), onValueInput(function($134) {
                 return h.msg(act2($134));
               })])]);
             };
@@ -30473,9 +31375,9 @@
     };
     var extentField = function(i2) {
       return function(ax) {
-        return label4([cls5("q-stack"), title2(ax.name + (" \u2014 picked by " + ax.picked))])([span_([text5(ax.name + "s")]), (function() {
+        return label4([cls6("q-stack"), title2(ax.name + (" \u2014 picked by " + ax.picked))])([span_([text5(ax.name + "s")]), (function() {
           if (ax.free) {
-            return input2([type_26(InputNumber.value), value18(show37(fromMaybe(1)(index2(h.plan.extent)(i2)))), min5(toNumber(fromMaybe(1)(head(ax.sizes)))), max6(toNumber(fromMaybe(1)(last2(ax.sizes)))), onValueInput((function() {
+            return input2([type_26(InputNumber.value), value19(show41(fromMaybe(1)(index2(h.plan.extent)(i2)))), min5(toNumber(fromMaybe(1)(head(ax.sizes)))), max6(toNumber(fromMaybe(1)(last2(ax.sizes)))), onValueInput((function() {
               var $135 = SetExtent.create(i2);
               return function($136) {
                 return h.msg($135($136));
@@ -30488,22 +31390,22 @@
             return function($138) {
               return h.msg($137($138));
             };
-          })())])(map57(function(n) {
-            return option([value18(show37(n)), selected2(eq16(index2(h.plan.extent)(i2))(new Just(n)))])([text5(show37(n))]);
+          })())])(map58(function(n) {
+            return option([value19(show41(n)), selected2(eq17(index2(h.plan.extent)(i2))(new Just(n)))])([text5(show41(n))]);
           })(ax.sizes));
         })()]);
       };
     };
     var axs = axes(h.plan.encoding);
-    var encodingRow = div3([cls5("q-swrow")])(append119((function() {
+    var encodingRow = div3([cls6("q-swrow")])(append119((function() {
       var $73 = length3(axs) > 1;
       if ($73) {
         return mapWithIndex2(extentField)(axs);
       }
       ;
       return [];
-    })())([field2("settle ms")(show37(h.plan.settleMs))(SetSettle.create)(4)("after setting the parameters, before the trigger \u2014 too short and a cell is a blend of itself and its neighbour"), field2("spacing ms")(show37(h.plan.spacingMs))(SetSpacing.create)(5)("trigger to trigger; long enough for the sound to finish AND for a gap to be visible after it"), field2("guard ms")(show37(h.plan.guardMs))(SetGuard.create)(4)("how long BEFORE the next trigger a region closes \u2014 the counterpart to lead. Nothing was closing a region before the sound it does not want, so the boundary sat exactly where the next attack lands.")]));
-    return div3([cls5("q-sweep")])([encodingRow, objections2]);
+    })())([field2("settle ms")(show41(h.plan.settleMs))(SetSettle.create)(4)("after setting the parameters, before the trigger \u2014 too short and a cell is a blend of itself and its neighbour"), field2("spacing ms")(show41(h.plan.spacingMs))(SetSpacing.create)(5)("trigger to trigger; long enough for the sound to finish AND for a gap to be visible after it"), field2("guard ms")(show41(h.plan.guardMs))(SetGuard.create)(4)("how long BEFORE the next trigger a region closes \u2014 the counterpart to lead. Nothing was closing a region before the sound it does not want, so the boundary sat exactly where the next attack lands.")]));
+    return div3([cls6("q-sweep")])([encodingRow, objections2]);
   };
   var attr4 = function(k) {
     return function(v) {
@@ -30536,7 +31438,7 @@
         return "";
       })())])((function() {
         if (drawn) {
-          return map57(bar)(mapWithIndex2(function(i2) {
+          return map58(bar)(mapWithIndex2(function(i2) {
             return function(v) {
               return {
                 i: i2,
@@ -30557,7 +31459,7 @@
           return function(v) {
             return function(act2) {
               return function(title4) {
-                return label4([cls5("q-stack is-tiny"), title2(title4)])([span_([text5(lbl)]), input2([type_26(InputText.value), value18(v), style3("width: " + (show37((w * 10 | 0) + 16 | 0) + "px")), onValueInput(function($139) {
+                return label4([cls6("q-stack is-tiny"), title2(title4)])([span_([text5(lbl)]), input2([type_26(InputText.value), value19(v), style3("width: " + (show41((w * 10 | 0) + 16 | 0) + "px")), onValueInput(function($139) {
                   return h.msg(act2($139));
                 })])]);
               };
@@ -30567,7 +31469,7 @@
       };
       var sectionHead = function(label11) {
         return function(hint) {
-          return div3([cls5("q-swsec")])([span4([cls5("q-arm-label")])([text5(label11)]), span4([cls5("q-muted")])([text5(hint)])]);
+          return div3([cls6("q-swsec")])([span4([cls6("q-arm-label")])([text5(label11)]), span4([cls6("q-muted")])([text5(hint)])]);
         };
       };
       var routing = function(q2) {
@@ -30584,7 +31486,7 @@
         })();
         var jackOf = function(b2) {
           if (b2 >= 8 && b2 <= 15) {
-            return " (ES-9 jack " + (show37(b2 - 7 | 0) + ")");
+            return " (ES-9 jack " + (show41(b2 - 7 | 0) + ")");
           }
           ;
           if (otherwise) {
@@ -30594,11 +31496,11 @@
           throw new Error("Failed pattern match at Quadrat.SweepView (line 841, column 7 - line 843, column 25): " + [b2.constructor.name]);
         };
         var parts2 = catMaybes2([map120(function(b2) {
-          return "cv " + (show37(b2) + (jackOf(b2) + volts));
+          return "cv " + (show41(b2) + (jackOf(b2) + volts));
         })(q2.cv), map120(function(k) {
-          return "esx " + (show37(k) + volts);
+          return "esx " + (show41(k) + volts);
         })(q2.esx), map120(function(c) {
-          return "cc " + (show37(c) + (" ch " + (show37(q2.channel) + ("  " + (show37(q2.ccLo) + (" \u2192 " + show37(q2.ccHi)))))));
+          return "cc " + (show41(c) + (" ch " + (show41(q2.channel) + ("  " + (show41(q2.ccLo) + (" \u2192 " + show41(q2.ccHi)))))));
         })(q2.cc)]);
         var $82 = $$null2(parts2);
         if ($82) {
@@ -30617,7 +31519,7 @@
         return "table is empty";
       };
       var pitchFace = function(ps) {
-        var vs = map57(function(v) {
+        var vs = map58(function(v) {
           return v.volts;
         })(ps.table);
         var voltsAt = function(n) {
@@ -30638,7 +31540,7 @@
         var lg = function(hz) {
           return log(max110(1)(hz)) / log(2);
         };
-        var ls = map57(function(pt) {
+        var ls = map58(function(pt) {
           return lg(pt.hz);
         })(ps.table);
         var lhi = fromMaybe(1)(last2(sort6(ls)));
@@ -30647,19 +31549,19 @@
         var y = function(l) {
           return 1 - (l - llo) / spanL;
         };
-        var pts = intercalate4(" ")(map57(function(pt) {
+        var pts = intercalate4(" ")(map58(function(pt) {
           return show115(x(pt.volts)) + ("," + show115(y(lg(pt.hz))));
         })(ps.table));
         var $87 = $$null2(ps.table);
         if ($87) {
-          return div3([cls5("q-fixedface")])([]);
+          return div3([cls6("q-fixedface")])([]);
         }
         ;
         return el3("svg")([attr4("viewBox")("0 0 1 1"), attr4("preserveAspectRatio")("none"), attr4("class")("q-pitchface")])([rule(ps.noteLo), rule(ps.noteHi), el3("polyline")([attr4("points")(pts), attr4("class")("q-pitchline")])([])]);
       };
       var pacingFoot = (function() {
         if ($$null2(h.plan.paced)) {
-          return show37(h.plan.spacingMs) + " ms flat";
+          return show41(h.plan.spacingMs) + " ms flat";
         }
         ;
         if (pacedStale(h.plan)) {
@@ -30671,7 +31573,7 @@
         }
         ;
         if (otherwise) {
-          return show37(h.plan.spacingMs) + " ms flat \u2014 measured, unused";
+          return show41(h.plan.spacingMs) + " ms flat \u2014 measured, unused";
         }
         ;
         throw new Error("Failed pattern match at Quadrat.SweepView (line 720, column 3 - line 724, column 73): ");
@@ -30689,12 +31591,12 @@
       })(h.plan.params)));
       var triggerFace = (function() {
         var n = total(h.plan.extent);
-        var measEnds = scanl2(add1)(0)(map57(toNumber)(h.plan.paced));
+        var measEnds = scanl2(add1)(0)(map58(toNumber)(h.plan.paced));
         var measStarts = cons2(0)(fromMaybe([])(init2(measEnds)));
         var measTot = fromMaybe(0)(last2(measEnds));
         var fresh2 = !$$null2(h.plan.paced) && !pacedStale(h.plan);
         var flatEvery = toNumber(max21(1)(h.plan.spacingMs));
-        var flatStarts = map57(function(i2) {
+        var flatStarts = map58(function(i2) {
           return toNumber(i2) * flatEvery;
         })(range2(0)(n - 1 | 0));
         var flatTot = toNumber(n) * flatEvery;
@@ -30714,7 +31616,7 @@
         };
         return el3("svg")([attr4("viewBox")("0 0 1 1"), attr4("preserveAspectRatio")("none"), attr4("class")("q-trigface")])(append119((function() {
           if (fresh2) {
-            return map57(tick(0.08)(0.44))(measStarts);
+            return map58(tick(0.08)(0.44))(measStarts);
           }
           ;
           return [];
@@ -30724,7 +31626,7 @@
           }
           ;
           return "";
-        })())])(map57(tick((function() {
+        })())])(map58(tick((function() {
           if (fresh2) {
             return 0.56;
           }
@@ -30740,7 +31642,7 @@
       })();
       var onOff2 = function(i2) {
         return function(q2) {
-          return button([cls5("q-swtoggle" + (function() {
+          return button([cls6("q-swtoggle" + (function() {
             if (q2.off) {
               return "";
             }
@@ -30766,7 +31668,7 @@
       var mini = function(txt) {
         return function(title4) {
           return function(act2) {
-            return button([cls5("q-swmini"), title2(title4), onClick(function(v) {
+            return button([cls6("q-swmini"), title2(title4), onClick(function(v) {
               return act2;
             })])([text5(txt)]);
           };
@@ -30776,7 +31678,7 @@
         var white = function(n) {
           return elem10(mod15(n)(12))([0, 2, 4, 5, 7, 9, 11]);
         };
-        var sung = map57(noteAt2(x.spec.noteLo)(x.spec.noteHi))(valuesFor(h.plan)(x.q));
+        var sung = map58(noteAt2(x.spec.noteLo)(x.spec.noteHi))(valuesFor(h.plan)(x.q));
         var want = {
           lo: min9(x.spec.noteLo)(x.spec.noteHi),
           hi: max21(x.spec.noteLo)(x.spec.noteHi)
@@ -30815,16 +31717,16 @@
             return "";
           })())])([]);
         };
-        return el3("svg")([attr4("viewBox")("0 0 1 1"), attr4("preserveAspectRatio")("none"), attr4("class")("q-keys")])(append119(map57(whiteKey)(whites))(map57(blackKey)(filter2(function($140) {
+        return el3("svg")([attr4("viewBox")("0 0 1 1"), attr4("preserveAspectRatio")("none"), attr4("class")("q-keys")])(append119(map58(whiteKey)(whites))(map58(blackKey)(filter2(function($140) {
           return !white($140);
         })(ns))));
       };
       var hzSpan = function(t) {
-        return show37(round2(t.loHz)) + ("\u2013" + (show37(round2(t.hiHz)) + " Hz"));
+        return show41(round2(t.loHz)) + ("\u2013" + (show41(round2(t.hiHz)) + " Hz"));
       };
-      var newPitch = div3([cls5("q-swrow")])([label4([cls5("q-stack")])([span_([text5("instrument")]), select3([cls5("q-swsel"), title2("a calibration table from `deepstar tune` \u2014 it names a SIGNAL PATH, not a module, so it is only true for the jack it was swept from"), onValueChange(h.addPitch)])(cons2(option([value18(""), selected2(true)])([text5("\u2014 no pitch sweep \u2014")]))(map57(function(t) {
-        return option([value18(t.label)])([text5(t.label + ("  " + hzSpan(t)))]);
-      })(h.tables)))]), span4([cls5("q-muted")])([text5((function() {
+      var newPitch = div3([cls6("q-swrow")])([label4([cls6("q-stack")])([span_([text5("instrument")]), select3([cls6("q-swsel"), title2("a calibration table from `deepstar tune` \u2014 it names a SIGNAL PATH, not a module, so it is only true for the jack it was swept from"), onValueChange(h.addPitch)])(cons2(option([value19(""), selected2(true)])([text5("\u2014 no pitch sweep \u2014")]))(map58(function(t) {
+        return option([value19(t.label)])([text5(t.label + ("  " + hzSpan(t)))]);
+      })(h.tables)))]), span4([cls6("q-muted")])([text5((function() {
         var $98 = h.tablesErr !== "";
         if ($98) {
           return h.tablesErr;
@@ -30839,13 +31741,13 @@
       })())])]);
       var pitchPick = function(i2) {
         return function(q2) {
-          return span4([cls5("q-swgroup q-swpitch")])([label4([cls5("q-swtiny")])([span_([text5("pitch")]), select3([cls5("q-swsel"), title2("a calibration table from `deepstar tune` \u2014 it names a SIGNAL PATH, not a module, so it is only true for the jack it was swept from"), onValueChange(h.pickPitch(i2))])(cons2(option([value18(""), selected2(isNothing(q2.pitch))])([text5("\u2014 not pitch \u2014")]))(map57(function(t) {
-            return option([value18(t.label), selected2(maybe(false)(function(ps) {
+          return span4([cls6("q-swgroup q-swpitch")])([label4([cls6("q-swtiny")])([span_([text5("pitch")]), select3([cls6("q-swsel"), title2("a calibration table from `deepstar tune` \u2014 it names a SIGNAL PATH, not a module, so it is only true for the jack it was swept from"), onValueChange(h.pickPitch(i2))])(cons2(option([value19(""), selected2(isNothing(q2.pitch))])([text5("\u2014 not pitch \u2014")]))(map58(function(t) {
+            return option([value19(t.label), selected2(maybe(false)(function(ps) {
               return ps.label === t.label;
             })(q2.pitch))])([text5(t.label + ("  " + hzSpan(t)))]);
           })(h.tables)))]), (function() {
             if (q2.pitch instanceof Nothing) {
-              return span4([cls5("q-swhint")])([text5((function() {
+              return span4([cls6("q-swhint")])([text5((function() {
                 var $101 = h.tablesErr !== "";
                 if ($101) {
                   return h.tablesErr;
@@ -30861,7 +31763,7 @@
             }
             ;
             if (q2.pitch instanceof Just) {
-              return span_([tiny("from")(4)(show37(q2.pitch.value0.noteLo))(SetPitchLo.create(i2))("the lowest note, as a MIDI number \u2014 60 is C4, 12 to an octave. The top follows from the number of samples."), span4([cls5("q-swhint")])([text5(noteName2(q2.pitch.value0.noteLo) + (" \u2013 " + (noteName2(q2.pitch.value0.noteHi) + (" chromatic \xB7 " + reach(q2.pitch.value0)))))])]);
+              return span_([tiny("from")(4)(show41(q2.pitch.value0.noteLo))(SetPitchLo.create(i2))("the lowest note, as a MIDI number \u2014 60 is C4, 12 to an octave. The top follows from the number of samples."), span4([cls6("q-swhint")])([text5(noteName2(q2.pitch.value0.noteLo) + (" \u2013 " + (noteName2(q2.pitch.value0.noteHi) + (" chromatic \xB7 " + reach(q2.pitch.value0)))))])]);
             }
             ;
             throw new Error("Failed pattern match at Quadrat.SweepView (line 918, column 9 - line 942, column 16): " + [q2.pitch.constructor.name]);
@@ -30870,7 +31772,7 @@
       };
       var where_ = function(i2) {
         return function(q2) {
-          return div3([cls5("q-swwhere")])([span4([cls5("q-swgroup")])([tiny("cv bus")(3)(maybe("")(show37)(q2.cv))(SetCv.create(i2))("es9-daemon bus \u2014 8 is ES-9 panel jack 1, 15 is jack 8; blank for none"), tiny("esx")(2)(maybe("")(show37)(q2.esx))(SetEsx.create(i2))("ESX-8CV channel 0-7, through Silent Way on one expander bus. 12-bit, so coarser than a panel jack; blank for none"), tiny("at 0")(4)(num(q2.cvLo))(SetCvLo.create(i2))("what 0 means on either, -1 to 1 (1.0 is FULL output: this path is not halved)"), tiny("at 1")(4)(num(q2.cvHi))(SetCvHi.create(i2))("what 1 means on either")]), span4([cls5("q-swgroup")])([tiny("cc")(3)(maybe("")(show37)(q2.cc))(SetCc.create(i2))("controller number; blank for none"), tiny("at 0")(3)(show37(q2.ccLo))(SetCcLo.create(i2))("controller value at 0"), tiny("at 1")(3)(show37(q2.ccHi))(SetCcHi.create(i2))("controller value at 1"), tiny("ch")(2)(show37(q2.channel))(SetChannel.create(i2))("MIDI channel")]), (function() {
+          return div3([cls6("q-swwhere")])([span4([cls6("q-swgroup")])([tiny("cv bus")(3)(maybe("")(show41)(q2.cv))(SetCv.create(i2))("es9-daemon bus \u2014 8 is ES-9 panel jack 1, 15 is jack 8; blank for none"), tiny("esx")(2)(maybe("")(show41)(q2.esx))(SetEsx.create(i2))("ESX-8CV channel 0-7, through Silent Way on one expander bus. 12-bit, so coarser than a panel jack; blank for none"), tiny("at 0")(4)(num(q2.cvLo))(SetCvLo.create(i2))("what 0 means on either, -1 to 1 (1.0 is FULL output: this path is not halved)"), tiny("at 1")(4)(num(q2.cvHi))(SetCvHi.create(i2))("what 1 means on either")]), span4([cls6("q-swgroup")])([tiny("cc")(3)(maybe("")(show41)(q2.cc))(SetCc.create(i2))("controller number; blank for none"), tiny("at 0")(3)(show41(q2.ccLo))(SetCcLo.create(i2))("controller value at 0"), tiny("at 1")(3)(show41(q2.ccHi))(SetCcHi.create(i2))("controller value at 1"), tiny("ch")(2)(show41(q2.channel))(SetChannel.create(i2))("MIDI channel")]), (function() {
             var $104 = isJust(q2.pitch);
             if ($104) {
               return pitchPick(i2)(q2);
@@ -30881,22 +31783,22 @@
         };
       };
       var fixedCard = function(c) {
-        return div3([cls5("q-pcard is-fixed" + (function() {
+        return div3([cls6("q-pcard is-fixed" + (function() {
           if (c.moot) {
             return " is-idle";
           }
           ;
           return "";
-        })())])([div3([cls5("q-curvecard")])([button([cls5("q-curveface"), title2("open the " + (c.name + " settings")), onClick(function(v) {
+        })())])([div3([cls6("q-curvecard")])([button([cls6("q-curveface"), title2("open the " + (c.name + " settings")), onClick(function(v) {
           return c.act;
-        })])([c.face]), div3([cls5("q-curvefoot")])([span4([cls5("q-curvelabel")])([text5(c.foot)]), mini("open")("change the " + c.name)(c.act)])]), div3([cls5("q-curveparam")])([div3([cls5("q-swtop")])([span4([cls5("q-swname is-static")])([text5(c.name)])]), div3([cls5("q-swsays")])([text5(c.says), c.bar])])]);
+        })])([c.face]), div3([cls6("q-curvefoot")])([span4([cls6("q-curvelabel")])([text5(c.foot)]), mini("open")("change the " + c.name)(c.act)])]), div3([cls6("q-curveparam")])([div3([cls6("q-swtop")])([span4([cls6("q-swname is-static")])([text5(c.name)])]), div3([cls6("q-swsays")])([text5(c.says), c.bar])])]);
       };
       var field2 = function(lbl) {
         return function(v) {
           return function(act2) {
             return function(w) {
               return function(title4) {
-                return label4([cls5("q-stack"), title2(title4)])([span_([text5(lbl)]), input2([type_26(InputText.value), value18(v), style3("width: " + (show37((w * 11 | 0) + 18 | 0) + "px")), onValueInput(function($141) {
+                return label4([cls6("q-stack"), title2(title4)])([span_([text5(lbl)]), input2([type_26(InputText.value), value19(v), style3("width: " + (show41((w * 11 | 0) + 18 | 0) + "px")), onValueInput(function($141) {
                   return h.msg(act2($141));
                 })])]);
               };
@@ -30904,9 +31806,9 @@
           };
         };
       };
-      var trigger = div3([cls5("q-swrow is-trig")])([field2("gate bus")(maybe("")(show37)(h.plan.trigger.gate))(SetGate.create)(3)("an es9-daemon bus pulsed to fire the sound; 15 is ES-9 panel jack 8"), field2("level")(num(h.plan.trigger.gateLevel))(SetGateLevel.create)(4)("how high that pulse goes, -1 to 1"), field2("es5 gate")(maybe("")(show37)(h.plan.trigger.es5))(SetEs5.create)(3)("one of the ES-5's own eight gates, 0-7. No level \u2014 they have none. Fires alongside the bus gate if both are set"), field2("note")(maybe("")(show37)(h.plan.trigger.note))(SetNote.create)(4)("a MIDI note to play instead of, or as well as, the gate"), field2("ch")(show37(h.plan.trigger.channel))(SetTrigChannel.create)(3)("MIDI channel for the note"), field2("vel")(show37(h.plan.trigger.velocity))(SetVelocity.create)(4)("how hard"), field2("hold ms")(show37(h.plan.trigger.ms))(SetHold.create)(4)("how long it is held"), label4([cls5("q-stack")])([span_([text5("midi out")]), select3([onValueChange(function($142) {
+      var trigger = div3([cls6("q-swrow is-trig")])([field2("gate bus")(maybe("")(show41)(h.plan.trigger.gate))(SetGate.create)(3)("an es9-daemon bus pulsed to fire the sound; 15 is ES-9 panel jack 8"), field2("level")(num(h.plan.trigger.gateLevel))(SetGateLevel.create)(4)("how high that pulse goes, -1 to 1"), field2("es5 gate")(maybe("")(show41)(h.plan.trigger.es5))(SetEs5.create)(3)("one of the ES-5's own eight gates, 0-7. No level \u2014 they have none. Fires alongside the bus gate if both are set"), field2("note")(maybe("")(show41)(h.plan.trigger.note))(SetNote.create)(4)("a MIDI note to play instead of, or as well as, the gate"), field2("ch")(show41(h.plan.trigger.channel))(SetTrigChannel.create)(3)("MIDI channel for the note"), field2("vel")(show41(h.plan.trigger.velocity))(SetVelocity.create)(4)("how hard"), field2("hold ms")(show41(h.plan.trigger.ms))(SetHold.create)(4)("how long it is held"), label4([cls6("q-stack")])([span_([text5("midi out")]), select3([onValueChange(function($142) {
         return h.msg(SetPort.create($142));
-      })])(cons2(option([value18(""), selected2(h.plan.port === "")])([text5((function() {
+      })])(cons2(option([value19(""), selected2(h.plan.port === "")])([text5((function() {
         var $106 = $$null2(h.ports);
         if ($106) {
           var $107 = h.portsWhy === "";
@@ -30918,34 +31820,34 @@
         }
         ;
         return "none";
-      })())]))(map57(function(o) {
-        return option([value18(o), selected2(o === h.plan.port)])([text5(o)]);
+      })())]))(map58(function(o) {
+        return option([value19(o), selected2(o === h.plan.port)])([text5(o)]);
       })(h.ports)))])]);
       var triggerSection = div_([sectionHead("Trigger")("who strikes the instrument \u2014 and so whether the take divides by its own schedule or by finding the sounds afterwards"), (function() {
         if (h.rigFires) {
           return trigger;
         }
         ;
-        return span4([cls5("q-muted")])([text5("You are striking it, so the rig sends nothing. The onsets are found in the take afterwards.")]);
+        return span4([cls6("q-muted")])([text5("You are striking it, so the rig sends nothing. The onsets are found in the take afterwards.")]);
       })()]);
       var cell2 = function(i2) {
         return function(j2) {
           return function(v) {
             var pc = round2(v * 100);
-            return div3([cls5("q-swcell")])([input2([cls5("q-swslider"), type_26(InputRange.value), min5(0), max6(100), step3(new Step(1)), value18(show37(pc)), title2(show37(j2 + 1 | 0) + (": " + (show37(pc) + "%"))), onValueInput((function() {
+            return div3([cls6("q-swcell")])([input2([cls6("q-swslider"), type_26(InputRange.value), min5(0), max6(100), step3(new Step(1)), value19(show41(pc)), title2(show41(j2 + 1 | 0) + (": " + (show41(pc) + "%"))), onValueInput((function() {
               var $143 = SetValue.create(i2)(j2);
               return function($144) {
                 return h.msg($143($144));
               };
-            })())]), span4([cls5("q-swval")])([text5(show37(pc))]), span4([cls5("q-swidx")])([text5(show37(j2 + 1 | 0))])]);
+            })())]), span4([cls6("q-swval")])([text5(show41(pc))]), span4([cls6("q-swidx")])([text5(show41(j2 + 1 | 0))])]);
           };
         };
       };
       var axs = axes(h.plan.encoding);
       var pitchBar = function(x) {
-        return span4([cls5("q-swaxisbar")])(append119(mapWithIndex2(function(a2) {
+        return span4([cls6("q-swaxisbar")])(append119(mapWithIndex2(function(a2) {
           return function(ax) {
-            return button([cls5("q-swaxisbtn" + (function() {
+            return button([cls6("q-swaxisbtn" + (function() {
               var $109 = !x.q.off && a2 === x.q.axis;
               if ($109) {
                 return " is-on";
@@ -30956,7 +31858,7 @@
               return h.msg(new SetAxis(x.i, a2));
             })])([text5(ax.name)]);
           };
-        })(axs))([button([cls5("q-swaxisbtn is-none" + (function() {
+        })(axs))([button([cls6("q-swaxisbtn is-none" + (function() {
           if (x.q.off) {
             return " is-on";
           }
@@ -30969,14 +31871,14 @@
       var sliders = function(i2) {
         return function(q2) {
           var vs = valuesFor(h.plan)(q2);
-          return div3([cls5("q-desk")])([div3([cls5("q-deskhead")])([text5(q2.name + (" \u2014 " + (show37(length3(vs)) + (" values along " + maybe("the axis")(function(v) {
+          return div3([cls6("q-desk")])([div3([cls6("q-deskhead")])([text5(q2.name + (" \u2014 " + (show41(length3(vs)) + (" values along " + maybe("the axis")(function(v) {
             return v.name;
-          })(index2(axs)(q2.axis))))))]), where_(i2)(q2), div3([cls5("q-deskgrid")])(mapWithIndex2(cell2(i2))(vs))]);
+          })(index2(axs)(q2.axis))))))]), where_(i2)(q2), div3([cls6("q-deskgrid")])(mapWithIndex2(cell2(i2))(vs))]);
         };
       };
       var axisBar = function(i2) {
         return function(q2) {
-          return span4([cls5("q-swaxisbar" + (function() {
+          return span4([cls6("q-swaxisbar" + (function() {
             var $111 = length3(axs) < 2;
             if ($111) {
               return " is-lone";
@@ -30985,7 +31887,7 @@
             return "";
           })())])(mapWithIndex2(function(a2) {
             return function(ax) {
-              return button([cls5("q-swaxisbtn" + (function() {
+              return button([cls6("q-swaxisbtn" + (function() {
                 var $112 = a2 === q2.axis;
                 if ($112) {
                   return " is-on";
@@ -31008,38 +31910,38 @@
       };
       var pitchRow = function(i2) {
         return function(q2) {
-          return append119([div3([cls5("q-curveparam is-pitch")])([div3([cls5("q-swtop")])([input2([cls5("q-swname"), type_26(InputText.value), value18(q2.name), title2("what this parameter is called on the instrument"), onValueInput((function() {
+          return append119([div3([cls6("q-curveparam is-pitch")])([div3([cls6("q-swtop")])([input2([cls6("q-swname"), type_26(InputText.value), value19(q2.name), title2("what this parameter is called on the instrument"), onValueInput((function() {
             var $145 = SetName.create(i2);
             return function($146) {
               return h.msg($145($146));
             };
           })())]), mini((function() {
-            var $114 = eq16(h.open)(new Just(i2));
+            var $114 = eq17(h.open)(new Just(i2));
             if ($114) {
               return "close";
             }
             ;
             return "open";
           })())("place every note by hand")(h.openParam((function() {
-            var $115 = eq16(h.open)(new Just(i2));
+            var $115 = eq17(h.open)(new Just(i2));
             if ($115) {
               return Nothing.value;
             }
             ;
             return new Just(i2);
-          })())), onOff2(i2)(q2), button([cls5("q-swmini is-drop"), title2("remove this parameter"), onClick(function(v) {
+          })())), onOff2(i2)(q2), button([cls6("q-swmini is-drop"), title2("remove this parameter"), onClick(function(v) {
             return h.msg(new DropParam(i2));
-          })])([text5("\xD7")])]), div3([cls5("q-swsays")])([text5(routing(q2)), axisBar(i2)(q2)]), (function() {
+          })])([text5("\xD7")])]), div3([cls6("q-swsays")])([text5(routing(q2)), axisBar(i2)(q2)]), (function() {
             var $116 = isDrawn(q2.curve) || label10(q2.curve) !== "Linear";
             if ($116) {
-              return div3([cls5("q-swwarn")])([text5("shaped by " + (label10(q2.curve) + " \u2014 the notes are not evenly spaced")), button([cls5("q-swfix"), title2("back to one degree per step"), onClick(function(v) {
+              return div3([cls6("q-swwarn")])([text5("shaped by " + (label10(q2.curve) + " \u2014 the notes are not evenly spaced")), button([cls6("q-swfix"), title2("back to one degree per step"), onClick(function(v) {
                 return h.msg(new NextShape(i2));
               })])([text5("next shape")])]);
             }
             ;
             return text5("");
           })()])])((function() {
-            var $117 = eq16(h.open)(new Just(i2));
+            var $117 = eq17(h.open)(new Just(i2));
             if ($117) {
               return [sliders(i2)(q2)];
             }
@@ -31050,13 +31952,13 @@
       };
       var plainRow = function(i2) {
         return function(q2) {
-          return append119([div3([cls5("q-pcard" + (function() {
+          return append119([div3([cls6("q-pcard" + (function() {
             if (q2.off) {
               return " is-off";
             }
             ;
             return "";
-          })())])([div3([cls5("q-curvecard")])([button([cls5("q-curveface"), title2((function() {
+          })())])([div3([cls6("q-curvecard")])([button([cls6("q-curveface"), title2((function() {
             var $119 = isDrawn(q2.curve);
             if ($119) {
               return "drawn by hand \u2014 open it to change the values";
@@ -31065,15 +31967,15 @@
             return "click for the next shape";
           })()), onClick(function(v) {
             return h.msg(new NextShape(i2));
-          })])([thumb(valuesFor(h.plan)(q2))(isDrawn(q2.curve))]), div3([cls5("q-curvefoot")])([span4([cls5("q-curvelabel")])([text5(label10(q2.curve))]), mini("\u2194")("reverse it \u2014 the falling half of a pair")(h.msg(new FlipCurve(i2))), mini((function() {
-            var $120 = eq16(h.open)(new Just(i2));
+          })])([thumb(valuesFor(h.plan)(q2))(isDrawn(q2.curve))]), div3([cls6("q-curvefoot")])([span4([cls6("q-curvelabel")])([text5(label10(q2.curve))]), mini("\u2194")("reverse it \u2014 the falling half of a pair")(h.msg(new FlipCurve(i2))), mini((function() {
+            var $120 = eq17(h.open)(new Just(i2));
             if ($120) {
               return "close";
             }
             ;
             return "open";
           })())("place every value by hand")(h.openParam((function() {
-            var $121 = eq16(h.open)(new Just(i2));
+            var $121 = eq17(h.open)(new Just(i2));
             if ($121) {
               return Nothing.value;
             }
@@ -31086,15 +31988,15 @@
             }
             ;
             return text5("");
-          })(), onOff2(i2)(q2)])]), div3([cls5("q-curveparam")])([div3([cls5("q-swtop")])([input2([cls5("q-swname"), type_26(InputText.value), value18(q2.name), title2("what this parameter is called on the instrument"), onValueInput((function() {
+          })(), onOff2(i2)(q2)])]), div3([cls6("q-curveparam")])([div3([cls6("q-swtop")])([input2([cls6("q-swname"), type_26(InputText.value), value19(q2.name), title2("what this parameter is called on the instrument"), onValueInput((function() {
             var $147 = SetName.create(i2);
             return function($148) {
               return h.msg($147($148));
             };
-          })())]), button([cls5("q-swmini is-drop"), title2("remove this parameter"), onClick(function(v) {
+          })())]), button([cls6("q-swmini is-drop"), title2("remove this parameter"), onClick(function(v) {
             return h.msg(new DropParam(i2));
-          })])([text5("\xD7")])]), div3([cls5("q-swsays")])([text5(routing(q2)), axisBar(i2)(q2)])])])])((function() {
-            var $123 = eq16(h.open)(new Just(i2));
+          })])([text5("\xD7")])]), div3([cls6("q-swsays")])([text5(routing(q2)), axisBar(i2)(q2)])])])])((function() {
+            var $123 = eq17(h.open)(new Just(i2));
             if ($123) {
               return [sliders(i2)(q2)];
             }
@@ -31128,19 +32030,19 @@
           };
         })(h.plan.params));
       };
-      var paramsSection = div3([cls5((function() {
+      var paramsSection = div3([cls6((function() {
         if (h.rigFires) {
           return "";
         }
         ;
         return "is-moot";
-      })())])([sectionHead("Parameter sweep")("optional \u2014 one curve for every knob you want moved across the take"), div3([cls5("q-curves")])(append119([fixedCard({
+      })())])([sectionHead("Parameter sweep")("optional \u2014 one curve for every knob you want moved across the take"), div3([cls6("q-curves")])(append119([fixedCard({
         name: "Trigger",
         says: triggerLine(h.plan),
         foot: pacingFoot,
         face: triggerFace,
         bar: text5(""),
-        moot: eq16(h.plan.trigger.gate)(Nothing.value) && (eq16(h.plan.trigger.es5)(Nothing.value) && eq16(h.plan.trigger.note)(Nothing.value)),
+        moot: eq17(h.plan.trigger.gate)(Nothing.value) && (eq17(h.plan.trigger.es5)(Nothing.value) && eq17(h.plan.trigger.note)(Nothing.value)),
         act: h.openTrigger
       }), fixedCard({
         name: "Pitch",
@@ -31152,7 +32054,7 @@
             return v.spec;
           })($149));
         })(thePitch),
-        face: maybe(div3([cls5("q-fixedface")])([]))(keyboardFace)(thePitch),
+        face: maybe(div3([cls6("q-fixedface")])([]))(keyboardFace)(thePitch),
         bar: maybe(text5(""))(pitchBar)(thePitch),
         moot: maybe(true)(function($150) {
           return (function(v) {
@@ -31162,10 +32064,10 @@
           })($150));
         })(thePitch),
         act: h.openPitch
-      })])(rowsWhere(false))), div3([cls5("q-swadd")])([button([cls5("q-plain"), disabled10(length3(h.plan.params) >= 8), title2("one curve for every parameter you want to move"), onClick(function(v) {
+      })])(rowsWhere(false))), div3([cls6("q-swadd")])([button([cls6("q-plain"), disabled10(length3(h.plan.params) >= 8), title2("one curve for every parameter you want to move"), onClick(function(v) {
         return h.msg(AddParam.value);
-      })])([text5("+ curve")]), span4([cls5("q-muted")])([text5("A parameter with no curve is held. Click a curve to step through the shapes; open it to place every value by hand.")])])]);
-      var pitchSection = div3([cls5((function() {
+      })])([text5("+ curve")]), span4([cls6("q-muted")])([text5("A parameter with no curve is held. Click a curve to step through the shapes; open it to place every value by hand.")])])]);
+      var pitchSection = div3([cls6((function() {
         if (h.rigFires) {
           return "";
         }
@@ -31173,7 +32075,7 @@
         return "is-moot";
       })())])([sectionHead("Pitch sweep")("optional \u2014 a measured table turns notes into the volts this instrument needs for them"), (function() {
         if (thePitch instanceof Just) {
-          return div3([cls5("q-calib")])([div3([cls5("q-calibpic")])([pitchFace(thePitch.value0.spec)]), span4([cls5("q-muted")])([text5("volts across, pitch up \u2014 " + (thePitch.value0.spec.label + " tracks V/oct where this is straight. The two rules are the notes this run asks for; outside the measured span the realiser clamps and every hit comes back on one pitch."))])]);
+          return div3([cls6("q-calib")])([div3([cls6("q-calibpic")])([pitchFace(thePitch.value0.spec)]), span4([cls6("q-muted")])([text5("volts across, pitch up \u2014 " + (thePitch.value0.spec.label + " tracks V/oct where this is straight. The two rules are the notes this run asks for; outside the measured span the realiser clamps and every hit comes back on one pitch."))])]);
         }
         ;
         if (thePitch instanceof Nothing) {
@@ -31186,12 +32088,12 @@
           return isJust(q2.pitch);
         })(h.plan.params);
         if ($131) {
-          return div3([cls5("q-curves")])(rowsWhere(true));
+          return div3([cls6("q-curves")])(rowsWhere(true));
         }
         ;
         return newPitch;
       })()]);
-      return div3([cls5("q-sweep")])((function() {
+      return div3([cls6("q-sweep")])((function() {
         if (which === 0) {
           return [triggerSection];
         }
@@ -31216,12 +32118,12 @@
 
   // output/Quadrat.Main/index.js
   var sort7 = /* @__PURE__ */ sort(ordNumber);
-  var map58 = /* @__PURE__ */ map(functorArray);
+  var map59 = /* @__PURE__ */ map(functorArray);
   var sortWith8 = /* @__PURE__ */ sortWith(ordNumber);
   var nub4 = /* @__PURE__ */ nub2(ordInt);
   var sort1 = /* @__PURE__ */ sort(ordInt);
   var eqArray3 = /* @__PURE__ */ eqArray(eqInt);
-  var eq17 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqArray3));
+  var eq18 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(eqArray3));
   var max22 = /* @__PURE__ */ max(ordInt);
   var max111 = /* @__PURE__ */ max(ordNumber);
   var add3 = /* @__PURE__ */ add(semiringInt);
@@ -31229,30 +32131,30 @@
   var get5 = /* @__PURE__ */ get(monadStateHalogenM);
   var for_6 = /* @__PURE__ */ for_(applicativeHalogenM);
   var for_13 = /* @__PURE__ */ for_6(foldableMaybe);
-  var discard9 = /* @__PURE__ */ discard(discardUnit);
-  var discard14 = /* @__PURE__ */ discard9(bindHalogenM);
+  var discard10 = /* @__PURE__ */ discard(discardUnit);
+  var discard14 = /* @__PURE__ */ discard10(bindHalogenM);
   var unless3 = /* @__PURE__ */ unless(applicativeHalogenM);
   var $$void12 = /* @__PURE__ */ $$void(functorHalogenM);
-  var when8 = /* @__PURE__ */ when(applicativeHalogenM);
+  var when9 = /* @__PURE__ */ when(applicativeHalogenM);
   var for_24 = /* @__PURE__ */ for_(applicativeEffect)(foldableArray);
-  var show38 = /* @__PURE__ */ show(showInt);
+  var show42 = /* @__PURE__ */ show(showInt);
   var div17 = /* @__PURE__ */ div(euclideanRingInt);
-  var append21 = /* @__PURE__ */ append(semigroupArray);
+  var append22 = /* @__PURE__ */ append(semigroupArray);
   var elem11 = /* @__PURE__ */ elem2(eqString);
   var lookup8 = /* @__PURE__ */ lookup(ordString);
   var elem1 = /* @__PURE__ */ elem2(eqKind);
   var join4 = /* @__PURE__ */ join(bindArray);
   var mod16 = /* @__PURE__ */ mod(euclideanRingInt);
-  var modify_6 = /* @__PURE__ */ modify_2(monadStateHalogenM);
+  var modify_7 = /* @__PURE__ */ modify_2(monadStateHalogenM);
   var show116 = /* @__PURE__ */ show(showNumber);
-  var bind113 = /* @__PURE__ */ bind(bindMaybe);
+  var bind114 = /* @__PURE__ */ bind(bindMaybe);
   var map121 = /* @__PURE__ */ map(functorMaybe);
   var min10 = /* @__PURE__ */ min(ordNumber);
   var eqMaybe2 = /* @__PURE__ */ eqMaybe(eqString);
-  var eq24 = /* @__PURE__ */ eq(eqMaybe2);
+  var eq25 = /* @__PURE__ */ eq(eqMaybe2);
   var pure26 = /* @__PURE__ */ pure(applicativeMaybe);
   var type_27 = /* @__PURE__ */ type_17(isPropInputType);
-  var value19 = /* @__PURE__ */ value12(isPropString);
+  var value20 = /* @__PURE__ */ value12(isPropString);
   var intercalate5 = /* @__PURE__ */ intercalate2(monoidArray);
   var slot3 = /* @__PURE__ */ slot()({
     reflectSymbol: function() {
@@ -31274,6 +32176,11 @@
   var monoIsSymbol = {
     reflectSymbol: function() {
       return "mono";
+    }
+  };
+  var fromIsSymbol = {
+    reflectSymbol: function() {
+      return "from";
     }
   };
   var srcIsSymbol = {
@@ -31307,15 +32214,11 @@
       return "full";
     }
   };
-  var eq6 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(/* @__PURE__ */ eqRec3(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons3({
+  var eq6 = /* @__PURE__ */ eq(/* @__PURE__ */ eqMaybe(/* @__PURE__ */ eqRec3(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons3({
     reflectSymbol: function() {
       return "sources";
     }
-  })(/* @__PURE__ */ eqArray(/* @__PURE__ */ eqRec3(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons3(nameIsSymbol)(eqString))()(monoIsSymbol)(eqBoolean))()({
-    reflectSymbol: function() {
-      return "from";
-    }
-  })(eqString))()({
+  })(/* @__PURE__ */ eqArray(/* @__PURE__ */ eqRec3(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons3(nameIsSymbol)(eqString))()(monoIsSymbol)(eqBoolean))()(fromIsSymbol)(eqString))()({
     reflectSymbol: function() {
       return "db";
     }
@@ -31336,6 +32239,14 @@
       return "ringSecs";
     }
   })(eqNumber))()({
+    reflectSymbol: function() {
+      return "residual";
+    }
+  })(/* @__PURE__ */ eqRec3(/* @__PURE__ */ eqRowCons(/* @__PURE__ */ eqRowCons3({
+    reflectSymbol: function() {
+      return "samples";
+    }
+  })(eqNumber))()(fromIsSymbol)(eqString))))()({
     reflectSymbol: function() {
       return "reopens";
     }
@@ -31601,6 +32512,10 @@
     }
   })(eqBoolean))()({
     reflectSymbol: function() {
+      return "device";
+    }
+  })(eqString))()({
+    reflectSymbol: function() {
       return "click";
     }
   })(eqBoolean))()({
@@ -31665,14 +32580,14 @@
   var notEq33 = /* @__PURE__ */ notEq(eqDivider);
   var fromFoldable8 = /* @__PURE__ */ fromFoldable4(foldableArray)(ordInt);
   var pure27 = /* @__PURE__ */ pure(applicativeHalogenM);
-  var bind210 = /* @__PURE__ */ bind(bindEffect);
+  var bind211 = /* @__PURE__ */ bind(bindEffect);
   var for_33 = /* @__PURE__ */ for_6(foldableArray);
   var identity15 = /* @__PURE__ */ identity(categoryFn);
   var traverse4 = /* @__PURE__ */ traverse(traversableArray)(applicativeEffect);
   var map214 = /* @__PURE__ */ map(functorEffect);
   var fromFoldable1 = /* @__PURE__ */ fromFoldable3(ordString)(foldableArray);
   var forever2 = /* @__PURE__ */ forever(monadRecAff);
-  var discard25 = /* @__PURE__ */ discard9(bindAff);
+  var discard25 = /* @__PURE__ */ discard10(bindAff);
   var liftEffect9 = /* @__PURE__ */ liftEffect(monadEffectAff);
   var notEq6 = /* @__PURE__ */ notEq(/* @__PURE__ */ eqArray(eqString));
   var notEq7 = /* @__PURE__ */ notEq(eqMaybe2);
@@ -32340,15 +33255,15 @@
   var eq10 = /* @__PURE__ */ eq(eqFill);
   var notEq10 = /* @__PURE__ */ notEq(eqFill);
   var wontKeepOf = function(st) {
-    var loud = fromMaybe(0)(last2(sort7(map58(function(v) {
+    var loud = fromMaybe(0)(last2(sort7(map59(function(v) {
       return v.peak;
     })(st.regions))));
     if (st.takeIsDry) {
       return new Just("this take is the measuring pass, which runs at the flat spacing by construction \u2014 so every sample carries the silence the measurement exists to remove. Press Record for the real one.");
     }
     ;
-    var $982 = !$$null2(st.regions) && loud < 3e-3;
-    if ($982) {
+    var $1000 = !$$null2(st.regions) && loud < 3e-3;
+    if ($1000) {
       return new Just("the loudest sample in this take peaks at silence. Check the input is the one the module is patched to, and that a gate makes it move.");
     }
     ;
@@ -32371,7 +33286,7 @@
       })(st.sweep.params);
     }
     ;
-    throw new Error("Failed pattern match at Quadrat.Main (line 2912, column 3 - line 2914, column 73): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Quadrat.Main (line 2914, column 3 - line 2916, column 73): " + [v.constructor.name]);
   };
   var tailQuietMs = 1200;
   var tailMaxMs = 3e4;
@@ -32392,10 +33307,10 @@
               return snoc2(acc)([h]);
             };
             if (v instanceof Just) {
-              var $986 = last2(v.value0);
-              if ($986 instanceof Just) {
-                var $987 = h.at - $986.value0.at <= 50;
-                if ($987) {
+              var $1004 = last2(v.value0);
+              if ($1004 instanceof Just) {
+                var $1005 = h.at - $1004.value0.at <= 50;
+                if ($1005) {
                   return fromMaybe(acc)(modifyAt2(length3(acc) - 1 | 0)(function(g) {
                     return snoc2(g)(h);
                   })(acc));
@@ -32410,20 +33325,20 @@
             return v1(true);
           };
         };
-        var grouped = map58((function() {
-          var $1685 = map58(function(v) {
+        var grouped = map59((function() {
+          var $1703 = map59(function(v) {
             return v.note;
           });
-          return function($1686) {
-            return nub4(sort1($1685($1686)));
+          return function($1704) {
+            return nub4(sort1($1703($1704)));
           };
         })())(foldl2(clump)([])(mine));
-        return filter2(function($1687) {
-          return !$$null2($1687);
+        return filter2(function($1705) {
+          return !$$null2($1705);
         })(mapWithIndex2(function(i2) {
           return function(g) {
-            var $990 = eq17(index2(grouped)(i2 - 1 | 0))(new Just(g));
-            if ($990) {
+            var $1008 = eq18(index2(grouped)(i2 - 1 | 0))(new Just(g));
+            if ($1008) {
               return [];
             }
             ;
@@ -32455,15 +33370,15 @@
       return "How";
     }
     ;
-    throw new Error("Failed pattern match at Quadrat.Main (line 2980, column 12 - line 2985, column 25): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Quadrat.Main (line 2982, column 12 - line 2987, column 25): " + [v.constructor.name]);
   };
   var settledFor = function(pk) {
     return function(total2) {
       return function(rs) {
         var n = length3(pk.hi);
         var mag = function(v) {
-          var $992 = v < 0;
-          if ($992) {
+          var $1010 = v < 0;
+          if ($1010) {
             return -v | 0;
           }
           ;
@@ -32472,12 +33387,12 @@
         var ampAt = function(i2) {
           return max22(mag(fromMaybe(0)(index2(pk.hi)(i2))))(mag(fromMaybe(0)(index2(pk.lo)(i2))));
         };
-        var amps = map58(ampAt)(range2(0)(max22(0)(n - 1 | 0)));
+        var amps = map59(ampAt)(range2(0)(max22(0)(n - 1 | 0)));
         var sorted = sort1(amps);
         var loudest = toNumber(fromMaybe(1)(last2(sorted)));
         var scale = (function() {
-          var $993 = loudest <= 0;
-          if ($993) {
+          var $1011 = loudest <= 0;
+          if ($1011) {
             return 1;
           }
           ;
@@ -32501,7 +33416,7 @@
             peak: toNumber(fromMaybe(0)(last2(sort1(inside)))) / scale
           };
         };
-        return map58(one3)(rs);
+        return map59(one3)(rs);
       };
     };
   };
@@ -32515,7 +33430,7 @@
             set: step5.cv,
             esx: step5.esx
           })))))))(function() {
-            return when8(st.sweep.port !== "")(liftEffect12(for_24(step5.cc)(function(c) {
+            return when9(st.sweep.port !== "")(liftEffect12(for_24(step5.cc)(function(c) {
               return sendCc({
                 port: st.sweep.port,
                 channel: c.channel,
@@ -32529,7 +33444,7 @@
     };
   };
   var secs22 = function(d) {
-    return show38(div17(round2(d * 100))(100));
+    return show42(div17(round2(d * 100))(100));
   };
   var restCv = function(dictMonadAff) {
     var liftAff2 = liftAff(monadAffHalogenM(dictMonadAff));
@@ -32537,17 +33452,17 @@
       var slots3 = nub4(mapMaybe2(function(v) {
         return v.esx;
       })(st.sweep.params));
-      var buses = nub4(append21(mapMaybe2(function(v) {
+      var buses = nub4(append22(mapMaybe2(function(v) {
         return v.cv;
       })(st.sweep.params))(catMaybes2([st.sweep.trigger.gate])));
       return unless3($$null2(buses) && $$null2(slots3))($$void12(liftAff2(attempt(toAffE(setCv({
-        set: map58(function(b2) {
+        set: map59(function(b2) {
           return {
             bus: b2,
             level: 0
           };
         })(buses),
-        esx: map58(function(k) {
+        esx: map59(function(k) {
           return {
             slot: k,
             level: 0
@@ -32581,7 +33496,7 @@
       return "calibrate";
     }
     ;
-    throw new Error("Failed pattern match at Quadrat.Main (line 2997, column 11 - line 3002, column 31): " + [v.constructor.name]);
+    throw new Error("Failed pattern match at Quadrat.Main (line 2999, column 11 - line 3004, column 31): " + [v.constructor.name]);
   };
   var sideState = function(st) {
     return function(pg) {
@@ -32610,8 +33525,8 @@
     ;
     if (otherwise) {
       var k = (function() {
-        var $998 = elem1(st.kind)(transect);
-        if ($998) {
+        var $1016 = elem1(st.kind)(transect);
+        if ($1016) {
           return st.kind;
         }
         ;
@@ -32685,6 +33600,8 @@
         twisterHeardBank: st.twisterHeardBank,
         twisterFollow: st.twisterFollow,
         looperSaveName: st.looperSaveName,
+        calTab: st.calTab,
+        calLatency: st.calLatency,
         calLabel: st.calLabel,
         calModule: st.calModule,
         calWhere: st.calWhere,
@@ -32712,7 +33629,7 @@
       };
     }
     ;
-    throw new Error("Failed pattern match at Quadrat.Main (line 645, column 1 - line 645, column 26): " + [st.constructor.name]);
+    throw new Error("Failed pattern match at Quadrat.Main (line 647, column 1 - line 647, column 26): " + [st.constructor.name]);
   };
   var notesIn = function(heard3) {
     return function(t0) {
@@ -32723,7 +33640,7 @@
   };
   var noteName3 = function(n) {
     var names2 = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-    return fromMaybe("?")(index2(names2)(mod16(n)(12))) + show38(div17(n)(12) - 1 | 0);
+    return fromMaybe("?")(index2(names2)(mod16(n)(12))) + show42(div17(n)(12) - 1 | 0);
   };
   var note3 = function(m) {
     return function(s) {
@@ -32797,6 +33714,8 @@
         twisterHeardBank: s.twisterHeardBank,
         twisterFollow: s.twisterFollow,
         looperSaveName: s.looperSaveName,
+        calTab: s.calTab,
+        calLatency: s.calLatency,
         calLabel: s.calLabel,
         calModule: s.calModule,
         calWhere: s.calWhere,
@@ -32827,7 +33746,7 @@
     return function(v) {
       var c = render(v);
       return bind32(liftEffect12(send(c + "@0")))(function(ok) {
-        return unless3(ok)(modify_6(note3("no daemon \u2014 " + (c + " went nowhere"))));
+        return unless3(ok)(modify_7(note3("no daemon \u2014 " + (c + " went nowhere"))));
       });
     };
   };
@@ -32929,7 +33848,7 @@
     var liftEffect12 = liftEffect(monadEffectHalogenM(dictMonadAff.MonadEffect0()));
     return function(st) {
       return for_13(st.against)(function(c) {
-        return when8(isPhrase(c) && st.sweep.port !== "")(liftEffect12(hushPort({
+        return when9(isPhrase(c) && st.sweep.port !== "")(liftEffect12(hushPort({
           port: st.sweep.port,
           channel: st.sweep.trigger.channel
         })));
@@ -32968,7 +33887,7 @@
         })();
         var ms = gateAt(c)(i2);
         var at4 = 1e3 * fromMaybe(0)(index2(c.onsets)(i2));
-        return map58(function(n) {
+        return map59(function(n) {
           return {
             note: n,
             velocity: v,
@@ -32987,7 +33906,7 @@
   };
   var dryProbeMs = 8e3;
   var dbNow = function(s) {
-    var ix = fromMaybe(1)(bind113(s.looper)(function(t) {
+    var ix = fromMaybe(1)(bind114(s.looper)(function(t) {
       var v = findIndex2(function(x) {
         return x.name === s.sweep.source;
       })(t.sources);
@@ -33003,11 +33922,11 @@
         })(t.sources));
       }
       ;
-      throw new Error("Failed pattern match at Quadrat.Main (line 2431, column 9 - line 2433, column 73): " + [v.constructor.name]);
+      throw new Error("Failed pattern match at Quadrat.Main (line 2433, column 9 - line 2435, column 73): " + [v.constructor.name]);
     }));
     return maybe(-120)(function(v) {
       return v.db;
-    })(bind113(s.looper)(function(t) {
+    })(bind114(s.looper)(function(t) {
       return index2(t.sources)(ix - 1 | 0);
     }));
   };
@@ -33015,8 +33934,8 @@
     var fromRig = function(pick) {
       return maybe(-120)(function(v) {
         return v.db;
-      })(bind113(s.looper)(function(rig) {
-        return bind113(pick(rig))(function(i2) {
+      })(bind114(s.looper)(function(rig) {
+        return bind114(pick(rig))(function(i2) {
           return index2(rig.sources)(i2 - 1 | 0);
         });
       }));
@@ -33040,7 +33959,7 @@
     if (s.page instanceof CalibratePage) {
       return maybe(-120)(function(v) {
         return v.db;
-      })(bind113(s.looper)(function(rig) {
+      })(bind114(s.looper)(function(rig) {
         return find2(function(source2) {
           return source2.name === s.calSource;
         })(rig.sources);
@@ -33060,10 +33979,10 @@
     };
   };
   var chordsOutside = function(xs) {
-    var v = map58(function($1688) {
-      return show38((function(v12) {
+    var v = map59(function($1706) {
+      return show42((function(v12) {
         return v12 + 1 | 0;
-      })($1688));
+      })($1706));
     })(xs);
     if (v.length === 1) {
       return "chord " + v[0];
@@ -33079,14 +33998,14 @@
   var scoreShelf = function(st) {
     var card2 = function(c) {
       var says2 = (function() {
-        var $1024 = isPhrase(c);
-        if ($1024) {
-          return "\u266A " + (show38(length3(phraseNotesOf(c))) + " notes, played once, kept whole");
+        var $1042 = isPhrase(c);
+        if ($1042) {
+          return "\u266A " + (show42(length3(phraseNotesOf(c))) + " notes, played once, kept whole");
         }
         ;
-        return show38(length3(c.chords)) + " chords, one sample each";
+        return show42(length3(c.chords)) + " chords, one sample each";
       })();
-      var on2 = eq24(map121(function(v) {
+      var on2 = eq25(map121(function(v) {
         return v.hash;
       })(st.against))(new Just(c.hash));
       return button([class_((function() {
@@ -33104,41 +34023,41 @@
       })()), onClick(function(v) {
         return new PlayAgainst(c);
       })])([span4([class_("q-shelf-name")])([text5(c.name)]), span4([class_("q-shelf-key")])([text5((function() {
-        var $1027 = c.key === "";
-        if ($1027) {
+        var $1045 = c.key === "";
+        if ($1045) {
           return "no key";
         }
         ;
-        var $1028 = $$null2(c.outside);
-        if ($1028) {
+        var $1046 = $$null2(c.outside);
+        if ($1046) {
           return keyWords(c.key);
         }
         ;
         return "written in " + (keyWords(c.key) + (" \xB7 " + (chordsOutside(c.outside) + " outside it")));
       })())]), span4([class_("q-shelf-says")])([text5(says2 + ((function() {
-        var $1029 = isPhrase(c);
-        if ($1029) {
+        var $1047 = isPhrase(c);
+        if ($1047) {
           return ", " + (secs22(toNumber(phraseMs(c)) / 1e3) + " s");
         }
         ;
         return "";
       })() + (" \xB7 from " + c.source)))])]);
     };
-    return section([class_("q-shelf")])(append21([div3([class_("q-shelf-head")])([span4([class_("q-shelf-title")])([text5("Published by Triggerfish")]), button([class_("q-declared-refresh"), title2("re-read what Triggerfish has published"), onClick(function(v) {
+    return section([class_("q-shelf")])(append22([div3([class_("q-shelf-head")])([span4([class_("q-shelf-title")])([text5("Published by Triggerfish")]), button([class_("q-declared-refresh"), title2("re-read what Triggerfish has published"), onClick(function(v) {
       return FetchDeclared.value;
     })])([text5("\u21BB")])])])((function() {
-      var $1030 = $$null2(st.declared);
-      if ($1030) {
+      var $1048 = $$null2(st.declared);
+      if ($1048) {
         return [p([class_("q-shelf-none")])([text5("Nothing yet. Send a progression or a clip from Vetula or Odonus.")])];
       }
       ;
-      return map58(card2)(st.declared);
+      return map59(card2)(st.declared);
     })()));
   };
   var centreOfKey = function(txt) {
     var tonalityOf = function(m) {
-      var $1031 = elem11(m)(["Aeolian", "Dorian", "Phrygian", "Locrian", "minor", "HarmonicMinor", "MelodicMinor", "LocrianNat6", "DorianSharp4", "Ultralocrian", "DorianFlat2", "LocrianNat2"]);
-      if ($1031) {
+      var $1049 = elem11(m)(["Aeolian", "Dorian", "Phrygian", "Locrian", "minor", "HarmonicMinor", "MelodicMinor", "LocrianNat6", "DorianSharp4", "Ultralocrian", "DorianFlat2", "LocrianNat2"]);
+      if ($1049) {
         return "minor";
       }
       ;
@@ -33170,9 +34089,9 @@
     var khz = function(n) {
       return fmt(toNumber(n) / 1e3) + " kHz";
     };
-    return bind113(st.looper)(function(top3) {
-      var $1036 = top3.sampleRate <= 0 || top3.sampleRate === cardRate;
-      if ($1036) {
+    return bind114(st.looper)(function(top3) {
+      var $1054 = top3.sampleRate <= 0 || top3.sampleRate === cardRate;
+      if ($1054) {
         return Nothing.value;
       }
       ;
@@ -33207,91 +34126,91 @@
               });
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Main (line 1841, column 3 - line 1851, column 27): " + [v.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Main (line 1843, column 3 - line 1853, column 27): " + [v.constructor.name]);
           })())(function() {
             return discard14(send1(new Capture(src9)))(function() {
               return discard14(for_13(st.sweepFork)(kill))(function() {
-                return discard14(modify_6(function(v) {
-                  var $1039 = {};
-                  for (var $1040 in v) {
-                    if ({}.hasOwnProperty.call(v, $1040)) {
-                      $1039[$1040] = v[$1040];
+                return discard14(modify_7(function(v) {
+                  var $1057 = {};
+                  for (var $1058 in v) {
+                    if ({}.hasOwnProperty.call(v, $1058)) {
+                      $1057[$1058] = v[$1058];
                     }
                     ;
                   }
                   ;
-                  $1039.sweepFork = Nothing.value;
-                  $1039.sweepAt = Nothing.value;
-                  return $1039;
+                  $1057.sweepFork = Nothing.value;
+                  $1057.sweepAt = Nothing.value;
+                  return $1057;
                 }))(function() {
-                  return discard14(modify_6(function(v) {
-                    var $1042 = {};
-                    for (var $1043 in v) {
-                      if ({}.hasOwnProperty.call(v, $1043)) {
-                        $1042[$1043] = v[$1043];
+                  return discard14(modify_7(function(v) {
+                    var $1060 = {};
+                    for (var $1061 in v) {
+                      if ({}.hasOwnProperty.call(v, $1061)) {
+                        $1060[$1061] = v[$1061];
                       }
                       ;
                     }
                     ;
-                    $1042.kept = false;
-                    $1042.confirmKeep = false;
-                    return $1042;
+                    $1060.kept = false;
+                    $1060.confirmKeep = false;
+                    return $1060;
                   }))(function() {
-                    return discard14(modify_6(function(v) {
-                      var $1045 = {};
-                      for (var $1046 in v) {
-                        if ({}.hasOwnProperty.call(v, $1046)) {
-                          $1045[$1046] = v[$1046];
+                    return discard14(modify_7(function(v) {
+                      var $1063 = {};
+                      for (var $1064 in v) {
+                        if ({}.hasOwnProperty.call(v, $1064)) {
+                          $1063[$1064] = v[$1064];
                         }
                         ;
                       }
                       ;
-                      $1045.opened = Nothing.value;
-                      $1045.peaks = Nothing.value;
-                      $1045.shownSecs = Nothing.value;
-                      return $1045;
+                      $1063.opened = Nothing.value;
+                      $1063.peaks = Nothing.value;
+                      $1063.shownSecs = Nothing.value;
+                      return $1063;
                     }))(function() {
                       return discard14(liftEffect12(forgetHeard))(function() {
-                        return discard14(modify_6(function(v) {
-                          var $1048 = {};
-                          for (var $1049 in v) {
-                            if ({}.hasOwnProperty.call(v, $1049)) {
-                              $1048[$1049] = v[$1049];
+                        return discard14(modify_7(function(v) {
+                          var $1066 = {};
+                          for (var $1067 in v) {
+                            if ({}.hasOwnProperty.call(v, $1067)) {
+                              $1066[$1067] = v[$1067];
                             }
                             ;
                           }
                           ;
-                          $1048.heard = [];
-                          return $1048;
+                          $1066.heard = [];
+                          return $1066;
                         }))(function() {
                           return discard14(liftEffect12(saveRun({
                             take: "",
                             schedule: []
                           })))(function() {
-                            return discard14(when8(wantsAName(st))(bind32(liftEffect12(slugFor(st.kind)))(function(n) {
-                              return modify_6(function(v) {
-                                var $1051 = {};
-                                for (var $1052 in v) {
-                                  if ({}.hasOwnProperty.call(v, $1052)) {
-                                    $1051[$1052] = v[$1052];
+                            return discard14(when9(wantsAName(st))(bind32(liftEffect12(slugFor(st.kind)))(function(n) {
+                              return modify_7(function(v) {
+                                var $1069 = {};
+                                for (var $1070 in v) {
+                                  if ({}.hasOwnProperty.call(v, $1070)) {
+                                    $1069[$1070] = v[$1070];
                                   }
                                   ;
                                 }
                                 ;
-                                $1051.name = n;
-                                return $1051;
+                                $1069.name = n;
+                                return $1069;
                               });
                             })))(function() {
-                              return modify_6((function() {
-                                var $1689 = note3((function() {
+                              return modify_7((function() {
+                                var $1707 = note3((function() {
                                   if (trimHead) {
                                     return prompt(st.kind);
                                   }
                                   ;
                                   return "recording \u2014 the run starts in a moment";
                                 })());
-                                return function($1690) {
-                                  return $1689((function(v) {
+                                return function($1708) {
+                                  return $1707((function(v) {
                                     return {
                                       kind: v.kind,
                                       bars: v.bars,
@@ -33358,6 +34277,8 @@
                                       twisterHeardBank: v.twisterHeardBank,
                                       twisterFollow: v.twisterFollow,
                                       looperSaveName: v.looperSaveName,
+                                      calTab: v.calTab,
+                                      calLatency: v.calLatency,
                                       calLabel: v.calLabel,
                                       calModule: v.calModule,
                                       calWhere: v.calWhere,
@@ -33385,7 +34306,7 @@
                                       schedule: [],
                                       overran: false
                                     };
-                                  })($1690));
+                                  })($1708));
                                 };
                               })());
                             });
@@ -33423,10 +34344,10 @@
         })(cap(st));
       }
       ;
-      throw new Error("Failed pattern match at Quadrat.Main (line 3118, column 14 - line 3120, column 41): " + [st.shownSecs.constructor.name]);
+      throw new Error("Failed pattern match at Quadrat.Main (line 3120, column 14 - line 3122, column 41): " + [st.shownSecs.constructor.name]);
     }
     ;
-    throw new Error("Failed pattern match at Quadrat.Main (line 3116, column 15 - line 3120, column 41): " + [st.opened.constructor.name]);
+    throw new Error("Failed pattern match at Quadrat.Main (line 3118, column 15 - line 3122, column 41): " + [st.opened.constructor.name]);
   };
   var buckets = 4e3;
   var believed = function(st) {
@@ -33440,11 +34361,11 @@
       })(st.heard);
     }
     ;
-    throw new Error("Failed pattern match at Quadrat.Main (line 2584, column 1 - line 2584, column 38): " + [st.constructor.name]);
+    throw new Error("Failed pattern match at Quadrat.Main (line 2586, column 1 - line 2586, column 38): " + [st.constructor.name]);
   };
   var takeZero = function(st) {
-    return bind113(head(believed(st)))(function(first) {
-      return bind113(head(st.regions))(function(r0) {
+    return bind114(head(believed(st)))(function(first) {
+      return bind114(head(st.regions))(function(r0) {
         return pure26(first.at - r0.start * 1e3);
       });
     });
@@ -33467,7 +34388,7 @@
           })(st.looper.value0.sources);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 3047, column 17 - line 3049, column 80): " + [st.looper.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 3049, column 17 - line 3051, column 80): " + [st.looper.constructor.name]);
       };
       var stale2 = filter2(function(u2) {
         return believes(u2.source);
@@ -33478,7 +34399,7 @@
         }
         ;
         if (!$$null2(stale2)) {
-          return say("warn")([strong_([text5("The looper is running on a stale channel map.")]), text5(" It still believes " + (joinWith(", ")(map58(function(v) {
+          return say("warn")([strong_([text5("The looper is running on a stale channel map.")]), text5(" It still believes " + (joinWith(", ")(map59(function(v) {
             return v.source;
           })(stale2)) + " is available, but the device says otherwise \u2014 so it was started when that interface was present and has gone on reading the channels it worked out then. Those numbers now belong to something else, or to nothing. ")), strong_([text5("Restart the looper.")]), text5(" Switching the interface back on is not enough on its own.")]);
         }
@@ -33492,18 +34413,18 @@
         }
         ;
         if (otherwise) {
-          return say("note")([text5("Unreachable: " + (joinWith(", ")(map58(function(u2) {
+          return say("note")([text5("Unreachable: " + (joinWith(", ")(map59(function(u2) {
             return u2.source + (" (" + (u2.says + ")"));
           })(c.unreachable)) + ". Everything else resolves."))]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 3055, column 3 - line 3088, column 12): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 3057, column 3 - line 3090, column 12): ");
       })();
       return div3([class_("q-scrim")])([div3([class_("q-modal is-audio")])([div3([class_("q-modalhead")])([h2_([text5("where the sound comes in")]), button([class_("q-plain"), onClick(function(v) {
         return CloseAudio.value;
-      })])([text5("done")])]), div3([class_("q-setpage")])(append21(verdict)([div3([class_("q-factlab")])([text5((function() {
-        var $1062 = c.device === "";
-        if ($1062) {
+      })])([text5("done")])]), div3([class_("q-setpage")])(append22(verdict)([div3([class_("q-factlab")])([text5((function() {
+        var $1080 = c.device === "";
+        if ($1080) {
           return "the report";
         }
         ;
@@ -33522,8 +34443,8 @@
         }
         ;
         if (isJust(st.sweep.trigger.note)) {
-          var $1063 = contains("FH-2")(st.sweep.port);
-          if ($1063) {
+          var $1081 = contains("FH-2")(st.sweep.port);
+          if ($1081) {
             return "fh2";
           }
           ;
@@ -33538,7 +34459,7 @@
           return "es9";
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4270, column 3 - line 4275, column 24): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 4272, column 3 - line 4277, column 24): ");
       })();
       var tagline = (function() {
         if (st.page instanceof Bench) {
@@ -33561,7 +34482,7 @@
           return "measure an oscillator, keep its table";
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4413, column 13 - line 4418, column 61): " + [st.page.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4415, column 13 - line 4420, column 61): " + [st.page.constructor.name]);
       })();
       var sweepHandlers = {
         ports: st.midiPorts,
@@ -33604,15 +34525,15 @@
           return [];
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4931, column 16 - line 4941, column 17): " + [st.opened.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4933, column 16 - line 4943, column 17): " + [st.opened.constructor.name]);
       };
       var strayRegions = (function() {
         var lastEnd = fromMaybe(0)(map121(function(v) {
           return v.end;
         })(last2(st.regions)));
         var held2 = heldSecs(st);
-        var $1074 = isJust(st.opened) || ($$null2(st.regions) || (held2 <= 0 || lastEnd <= held2 + 0.5));
-        if ($1074) {
+        var $1092 = isJust(st.opened) || ($$null2(st.regions) || (held2 <= 0 || lastEnd <= held2 + 0.5));
+        if ($1092) {
           return text5("");
         }
         ;
@@ -33637,14 +34558,14 @@
             })(st.looper.value0.sources)) | 0;
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 4592, column 7 - line 4594, column 77): " + [v.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 4594, column 7 - line 4596, column 77): " + [v.constructor.name]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4589, column 12 - line 4594, column 77): " + [st.looper.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4591, column 12 - line 4596, column 77): " + [st.looper.constructor.name]);
       })();
       var srcName = maybe("?")(function(v) {
         return v.name;
-      })(bind113(st.looper)(function(top3) {
+      })(bind114(st.looper)(function(top3) {
         return index2(top3.sources)(srcNow - 1 | 0);
       }));
       var sourceLost = (function() {
@@ -33652,12 +34573,12 @@
           return false;
         };
         if (st.looper instanceof Just) {
-          var $1080 = st.sweep.source !== "";
-          if ($1080) {
-            var $1081 = all2(function(s0) {
+          var $1098 = st.sweep.source !== "";
+          if ($1098) {
+            var $1099 = all2(function(s0) {
               return s0.name !== st.sweep.source;
             })(st.looper.value0.sources);
-            if ($1081) {
+            if ($1099) {
               return true;
             }
             ;
@@ -33680,21 +34601,21 @@
           })])([text5("rename")]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4210, column 20 - line 4218, column 29): " + [st.looper.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4212, column 20 - line 4220, column 29): " + [st.looper.constructor.name]);
       })();
-      var slotHold = input2([class_("q-slot is-num"), type_27(InputNumber.value), value19(show38(st.sweep.trigger.ms)), min5(10), max6(3e4), title2("how long each chord is held before note-off \u2014 the rest of the cell is its decay"), onValueInput(function($1691) {
-        return SweepMsg.create(SetHold.create($1691));
+      var slotHold = input2([class_("q-slot is-num"), type_27(InputNumber.value), value20(show42(st.sweep.trigger.ms)), min5(10), max6(3e4), title2("how long each chord is held before note-off \u2014 the rest of the cell is its decay"), onValueInput(function($1709) {
+        return SweepMsg.create(SetHold.create($1709));
       })]);
       var slotExtent = (function() {
         if (st.sweep.extent.length === 1) {
-          return input2([class_("q-slot is-num"), type_27(InputNumber.value), value19(show38(st["sweep"]["extent"][0])), min5(1), max6(512), title2("how many samples this run makes"), onValueInput(function(v) {
+          return input2([class_("q-slot is-num"), type_27(InputNumber.value), value20(show42(st["sweep"]["extent"][0])), min5(1), max6(512), title2("how many samples this run makes"), onValueInput(function(v) {
             return new SweepMsg(new SetExtent(0, v));
           })]);
         }
         ;
         return span4([class_("q-slotgrid")])(intercalate5([span4([class_("q-by")])([text5("\xD7")])])(mapWithIndex2(function(a2) {
           return function(n) {
-            return [input2([class_("q-slot is-num"), type_27(InputNumber.value), value19(show38(n)), min5(1), max6(512), title2(maybe("")(function(ax) {
+            return [input2([class_("q-slot is-num"), type_27(InputNumber.value), value20(show42(n)), min5(1), max6(512), title2(maybe("")(function(ax) {
               return "how many " + (ax.name + ("s \u2014 along this axis the choice is made by " + ax.picked));
             })(index2(axes(st.sweep.encoding))(a2))), onValueInput(function(v) {
               return new SweepMsg(new SetExtent(a2, v));
@@ -33730,8 +34651,8 @@
         };
       };
       var setName14 = (function() {
-        var $1087 = st.name === "";
-        if ($1087) {
+        var $1105 = st.name === "";
+        if ($1105) {
           return "set";
         }
         ;
@@ -33739,8 +34660,8 @@
       })();
       var sentenceKind = function(k) {
         if (k instanceof Bars2) {
-          var $1089 = k.value0 === 1;
-          if ($1089) {
+          var $1107 = k.value0 === 1;
+          if ($1107) {
             return "bar";
           }
           ;
@@ -33757,32 +34678,32 @@
                 return v.t;
               })(find2(function(o) {
                 return o.v === cur;
-              })(opts))))]), select3([class_("q-slotsel"), onValueChange(act2)])(map58(function(o) {
-                return option([value19(o.v), selected2(o.v === cur)])([text5(o.t)]);
+              })(opts))))]), select3([class_("q-slotsel"), onValueChange(act2)])(map59(function(o) {
+                return option([value20(o.v), selected2(o.v === cur)])([text5(o.t)]);
               })(opts))]);
             };
           };
         };
       };
-      var slotCentre = sel("q-slot")(centreValue(st.sweep.centre))(function($1692) {
-        return SweepMsg.create(SetCentre.create($1692));
+      var slotCentre = sel("q-slot")(centreValue(st.sweep.centre))(function($1710) {
+        return SweepMsg.create(SetCentre.create($1710));
       })(centreChoices);
-      var slotEncoding = sel("q-slot")(name18(st.sweep.encoding))(function($1693) {
-        return SweepMsg.create(PickEncoding.create($1693));
-      })(map58(function(e) {
+      var slotEncoding = sel("q-slot")(name18(st.sweep.encoding))(function($1711) {
+        return SweepMsg.create(PickEncoding.create($1711));
+      })(map59(function(e) {
         return {
           v: name18(e),
           t: label9(e)
         };
       })(all6));
-      var slotKind = sel("q-slot")(name16(st.kind))(PickKindNamed.create)(map58(function(k) {
+      var slotKind = sel("q-slot")(name16(st.kind))(PickKindNamed.create)(map59(function(k) {
         return {
           v: name16(k),
           t: sentenceKind(k)
         };
       })(transect));
       var slotScore = function(c) {
-        return sel("q-slot")(c.hash)(PickScore.create)(map58(function(x) {
+        return sel("q-slot")(c.hash)(PickScore.create)(map59(function(x) {
           return {
             v: x.hash,
             t: x.name
@@ -33795,7 +34716,7 @@
         }
         ;
         if (st.looper instanceof Just) {
-          return sel("q-slot")(srcName)(PickSource.create)(map58(function(src9) {
+          return sel("q-slot")(srcName)(PickSource.create)(map59(function(src9) {
             return {
               v: src9.name,
               t: labelFor(st)(src9.name) + (function() {
@@ -33809,7 +34730,7 @@
           })(st.looper.value0.sources));
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4187, column 16 - line 4194, column 23): " + [st.looper.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4189, column 16 - line 4196, column 23): " + [st.looper.constructor.name]);
       })();
       var slotTrigger = sel("q-slot")(triggerBy)(SetTriggerBy.create)([{
         v: "es9",
@@ -33824,14 +34745,14 @@
         v: "midi",
         t: "MIDI"
       }]);
-      var scheduled = div3([class_("q-dividers")])([span4([class_("q-arm-label")])([text5("Divide")]), span4([class_("q-chips")])([span4([class_("q-chip on")])([text5("by the schedule")])]), label4([class_("q-field is-tight")])([span_([text5("lead ms")]), input2([type_27(InputNumber.value), value19(show38(st.sweep.leadMs)), min5(-500), max6(2e3), title2("how long after a trigger its sound is in the take"), onValueChange(SetLead2.create)])]), span4([class_("q-muted")])([text5(show38(length3(st.schedule)) + " triggers, timed by the daemon as it recorded them \u2014 nothing was detected, so nothing could be missed")])]);
+      var scheduled = div3([class_("q-dividers")])([span4([class_("q-arm-label")])([text5("Divide")]), span4([class_("q-chips")])([span4([class_("q-chip on")])([text5("by the schedule")])]), label4([class_("q-field is-tight")])([span_([text5("lead ms")]), input2([type_27(InputNumber.value), value20(show42(st.sweep.leadMs)), min5(-500), max6(2e3), title2("how long after a trigger its sound is in the take"), onValueChange(SetLead2.create)])]), span4([class_("q-muted")])([text5(show42(length3(st.schedule)) + " triggers, timed by the daemon as it recorded them \u2014 nothing was detected, so nothing could be missed")])]);
       var saidAs = function(ns) {
-        return joinWith(" ")(map58(noteName2)(ns));
+        return joinWith(" ")(map59(noteName2)(ns));
       };
       var running = isJust(st.sweepFork);
       var runStepsC = (function() {
-        var $1094 = $$null2(st.schedule);
-        if ($1094) {
+        var $1112 = $$null2(st.schedule);
+        if ($1112) {
           return [];
         }
         ;
@@ -33842,7 +34763,7 @@
         return fmt(toNumber(startsAt(st.sweep)(n)) / 1e3) + " s";
       })();
       var rangeSays = (function() {
-        var ns = sort1(map58(function(v2) {
+        var ns = sort1(map59(function(v2) {
           return v2.note;
         })(believed(st)));
         var v = last2(ns);
@@ -33860,7 +34781,7 @@
         ;
         return "";
       })();
-      var portTally = map58(function(nm) {
+      var portTally = map59(function(nm) {
         return {
           name: nm,
           n: length3(filter2(function(h) {
@@ -33876,8 +34797,8 @@
           return "";
         }
         ;
-        return "Heard so far: " + (joinWith(", ")(map58(function(t) {
-          return t.name + (" " + show38(t.n));
+        return "Heard so far: " + (joinWith(", ")(map59(function(t) {
+          return t.name + (" " + show42(t.n));
         })(v)) + ".");
       })();
       var playedAt = function(i2) {
@@ -33895,7 +34816,7 @@
           return [];
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4917, column 16 - line 4923, column 17): " + [st.opened.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4919, column 16 - line 4925, column 17): " + [st.opened.constructor.name]);
       };
       var planCell = function(steps2) {
         return function(i2) {
@@ -33903,8 +34824,8 @@
             return div3([class_("q-cellbar")])([span4([class_("q-cellbar-f"), style4("width:" + (show116(max111(0)(min10(100)(m.at * 100))) + "%"))])([])]);
           };
           var pacedFor = (function() {
-            var $1106 = pacedStale(st.sweep);
-            if ($1106) {
+            var $1124 = pacedStale(st.sweep);
+            if ($1124) {
               return Nothing.value;
             }
             ;
@@ -33919,15 +34840,15 @@
           var pitched2 = find2(function(m) {
             return m.note >= 0;
           })(means);
-          return catMaybes2([new Just(span4([class_("q-seg-n")])([text5(maybe(show38(i2 + 1 | 0))(function(m) {
+          return catMaybes2([new Just(span4([class_("q-seg-n")])([text5(maybe(show42(i2 + 1 | 0))(function(m) {
             return noteName2(m.note);
           })(pitched2))])), (function() {
-            var $1107 = $$null2(others);
-            if ($1107) {
+            var $1125 = $$null2(others);
+            if ($1125) {
               return Nothing.value;
             }
             ;
-            return new Just(div3([class_("q-cellbars")])(map58(slider)(others)));
+            return new Just(div3([class_("q-cellbars")])(map59(slider)(others)));
           })(), map121(function(ms) {
             return span4([class_("q-cellpaced")])([text5(fmt(toNumber(ms) / 1e3) + " s")]);
           })(pacedFor)]);
@@ -33955,7 +34876,7 @@
       var slotCalib = sel("q-slot")(fromMaybe("")(pitchLabel))(AddPitch.create)(cons2({
         v: "",
         t: "\u2014 none, unpitched \u2014"
-      })(map58(function(t) {
+      })(map59(function(t) {
         return {
           v: t.label,
           t: t.label
@@ -33965,8 +34886,8 @@
         return function(label11) {
           return function(why) {
             return button([class_("q-pill is-" + (pageKey(pg) + (function() {
-              var $1109 = eq9(st.page)(pg);
-              if ($1109) {
+              var $1127 = eq9(st.page)(pg);
+              if ($1127) {
                 return " on";
               }
               ;
@@ -33984,7 +34905,7 @@
         var have = !$$null2(st.sweep.paced);
         return div3([class_("q-pacing")])([div3([class_("q-gridhead")])([span_([text5("Spacing")])]), label4([class_("q-pace-opt")])([input2([type_27(InputRadio.value), name15("pacing"), checked2(!st.sweep.usePaced), onChange(function(v) {
           return new UsePaced(false);
-        })]), text5(" flat \u2014 " + (show38(st.sweep.spacingMs) + " ms for every cell"))]), label4([class_("q-pace-opt" + (function() {
+        })]), text5(" flat \u2014 " + (show42(st.sweep.spacingMs) + " ms for every cell"))]), label4([class_("q-pace-opt" + (function() {
           if (have) {
             return "";
           }
@@ -33999,8 +34920,8 @@
           ;
           return " measured per cell \u2014 nothing measured yet";
         })())]), div3([class_("q-pace-act")])([span4([class_("q-muted")])([text5((function() {
-          var $1112 = !have;
-          if ($1112) {
+          var $1130 = !have;
+          if ($1130) {
             return "Measure, in the action bar, runs the sweep once at the flat spacing and keeps only how long each cell took to go quiet";
           }
           ;
@@ -34010,8 +34931,8 @@
           ;
           return "these describe the sweep as it stands";
         })())])]), (function() {
-          var $1114 = !have;
-          if ($1114) {
+          var $1132 = !have;
+          if ($1132) {
             return text5("");
           }
           ;
@@ -34023,7 +34944,7 @@
                 }
                 ;
                 return "";
-              })())])([text5(show38(i2 + 1 | 0) + (": " + (fmt(toNumber(ms) / 1e3) + " s")))]);
+              })())])([text5(show42(i2 + 1 | 0) + (": " + (fmt(toNumber(ms) / 1e3) + " s")))]);
             };
           })(st.sweep.paced));
         })()]);
@@ -34057,32 +34978,32 @@
           return Nothing.value;
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 5276, column 3 - line 5293, column 26): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 5278, column 3 - line 5295, column 26): ");
       })();
-      var notesFromPick = sel("q-slot is-small")(st.sweep.notesFrom)(function($1694) {
-        return SweepMsg.create(SetNotesFrom.create($1694));
+      var notesFromPick = sel("q-slot is-small")(st.sweep.notesFrom)(function($1712) {
+        return SweepMsg.create(SetNotesFrom.create($1712));
       })(cons2({
         v: "",
         t: "\u2014 choose an input \u2014"
-      })(map58(function(nm) {
+      })(map59(function(nm) {
         return {
           v: nm,
           t: nm
         };
       })(st.midiIn)));
-      var notesChanPick = sel("q-slot is-small")(show38(st.sweep.notesChan))(function($1695) {
-        return SweepMsg.create(SetNotesChan.create($1695));
+      var notesChanPick = sel("q-slot is-small")(show42(st.sweep.notesChan))(function($1713) {
+        return SweepMsg.create(SetNotesChan.create($1713));
       })(cons2({
         v: "0",
         t: "any channel"
-      })(map58(function(c) {
+      })(map59(function(c) {
         return {
-          v: show38(c),
-          t: "channel " + show38(c)
+          v: show42(c),
+          t: "channel " + show42(c)
         };
       })(range2(1)(16))));
       var nameIcons = function(nm) {
-        return map58(function(icon) {
+        return map59(function(icon) {
           return {
             icon,
             color: ""
@@ -34117,7 +35038,7 @@
         }
         ;
         if (!measHave) {
-          return show38(st.sweep.spacingMs) + " ms flat \u2014 not measured";
+          return show42(st.sweep.spacingMs) + " ms flat \u2014 not measured";
         }
         ;
         if (measStale) {
@@ -34128,10 +35049,10 @@
           return fmt(toNumber(startsAt(st.sweep)(total(st.sweep.extent))) / 1e3) + " s measured, per cell";
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 3440, column 3 - line 3447, column 37): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 3442, column 3 - line 3449, column 37): ");
       })();
       var measureWants = !measHave || measStale;
-      var loudest = fromMaybe(0)(last2(sort7(map58(function(v) {
+      var loudest = fromMaybe(0)(last2(sort7(map59(function(v) {
         return v.peak;
       })(st.regions))));
       var spread = (function() {
@@ -34140,16 +35061,16 @@
         }
         ;
         if (loudest < 3e-3) {
-          return span4([class_("q-warn")])([text5("nothing was recorded \u2014 the loudest sample in this take peaks at " + (show38(round2(loudest * 1e5)) + "/100000, which is silence. The input had nothing playing into it."))]);
+          return span4([class_("q-warn")])([text5("nothing was recorded \u2014 the loudest sample in this take peaks at " + (show42(round2(loudest * 1e5)) + "/100000, which is silence. The input had nothing playing into it."))]);
         }
         ;
         if (otherwise) {
           var rng = function(f) {
-            var xs = sort7(map58(f)(st.regions));
+            var xs = sort7(map59(f)(st.regions));
             var lo = fromMaybe(0)(head(xs));
             var hi = fromMaybe(0)(last2(xs));
-            var $1116 = lo <= 0;
-            if ($1116) {
+            var $1134 = lo <= 0;
+            if ($1134) {
               return 0;
             }
             ;
@@ -34170,18 +35091,18 @@
             return "q-muted";
           })())])([text5((function() {
             if (flat) {
-              return "these " + (show38(length3(st.regions)) + " are within a few percent of each other on level AND brightness \u2014 whatever was meant to change did not reach the instrument");
+              return "these " + (show42(length3(st.regions)) + " are within a few percent of each other on level AND brightness \u2014 whatever was meant to change did not reach the instrument");
             }
             ;
             return "level \xD7" + (fmt(rp2) + (", brightness \xD7" + fmt(rz)));
           })())]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 5346, column 3 - line 5381, column 77): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 5348, column 3 - line 5383, column 77): ");
       })();
       var listening = (function() {
         var recent = takeEnd(20)(st.levels);
-        var padded = append21(replicate(20 - length3(recent) | 0)(0))(recent);
+        var padded = append22(replicate(20 - length3(recent) | 0)(0))(recent);
         var w = 1 / toNumber(20);
         var bar = function(i2) {
           return function(v) {
@@ -34224,8 +35145,8 @@
         })())])]);
       })();
       var keySays = (function() {
-        var $1124 = keyed3(st.kind);
-        if ($1124) {
+        var $1142 = keyed3(st.kind);
+        if ($1142) {
           return [text5(" in "), slotCentre];
         }
         ;
@@ -34247,7 +35168,7 @@
           return [text5(" written in "), keyReading(c.key), text5(" (" + (chordsOutside(c.outside) + " outside it)"))];
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 3812, column 3 - line 3817, column 72): " + [c.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 3814, column 3 - line 3819, column 72): " + [c.constructor.name]);
       };
       var keepBlock = div3([class_("q-keep")])([span4([class_("q-acthead")])([text5("Keep")]), (function() {
         var v = rateSays(st);
@@ -34259,7 +35180,7 @@
           return p([class_("q-rate")])([text5(v.value0)]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 5206, column 9 - line 5208, column 77): " + [v.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 5208, column 9 - line 5210, column 77): " + [v.constructor.name]);
       })(), (function() {
         if (st.confirmKeep) {
           return span4([class_("q-twoverbs")])([button([class_("q-plain is-replacing"), disabled10(st.saving), title2("the whole directory is deleted first \u2014 this is a replacement, not a merge"), onClick(function(v) {
@@ -34271,7 +35192,7 @@
         ;
         return button([class_("q-plain is-go"), disabled10(st.saving || (isEmpty2(st.keep) || isJust(wontKeep))), title2("cut the kept pieces into a set, measure them, and write the description beside them"), onClick(function(v) {
           return AskKeep.value;
-        })])([text5("Keep " + (show38(size2(st.keep)) + " samples"))]);
+        })])([text5("Keep " + (show42(size2(st.keep)) + " samples"))]);
       })(), (function() {
         if (wontKeep instanceof Nothing) {
           return text5("");
@@ -34281,7 +35202,7 @@
           return span4([class_("q-warn")])([text5(wontKeep.value0)]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 5243, column 9 - line 5245, column 84): " + [wontKeep.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 5245, column 9 - line 5247, column 84): " + [wontKeep.constructor.name]);
       })(), (function() {
         if (notesMissing instanceof Nothing) {
           return text5("");
@@ -34291,7 +35212,7 @@
           return span4([class_("q-scratch")])([text5(notesMissing.value0)]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 5258, column 9 - line 5260, column 87): " + [notesMissing.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 5260, column 9 - line 5262, column 87): " + [notesMissing.constructor.name]);
       })(), span4([class_("q-dest")])([text5("\u2192 samples/" + setName14)]), (function() {
         if (st.kept) {
           return span4([class_("q-scratch is-kept")])([text5("kept")]);
@@ -34329,8 +35250,8 @@
         }
         ;
         if (st.looper instanceof Just) {
-          return div3([class_("q-inputs")])(append21([p([class_("q-note")])([text5("Name each input after whatever is plugged into it. The name on the right is the one the daemon was launched with and is what a stored set records, so renaming here never orphans a set \u2014 and clearing a name puts that one back.")])])(map58(function(src9) {
-            return label4([class_("q-inputrow")])([input2([class_("q-slot is-name"), type_27(InputText.value), value19(maybe("")(function(v) {
+          return div3([class_("q-inputs")])(append22([p([class_("q-note")])([text5("Name each input after whatever is plugged into it. The name on the right is the one the daemon was launched with and is what a stored set records, so renaming here never orphans a set \u2014 and clearing a name puts that one back.")])])(map59(function(src9) {
+            return label4([class_("q-inputrow")])([input2([class_("q-slot is-name"), type_27(InputText.value), value20(maybe("")(function(v) {
               return v.label;
             })(find2(function(r) {
               return r.wire === src9.name;
@@ -34350,7 +35271,7 @@
           })(st.looper.value0.sources)));
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4234, column 17 - line 4263, column 31): " + [st.looper.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4236, column 17 - line 4265, column 31): " + [st.looper.constructor.name]);
       })();
       var innerN = (function() {
         if (st.sweep.extent.length === 2 && st["sweep"]["extent"][1] > 1) {
@@ -34372,7 +35293,7 @@
         }
         ;
         if (otherwise) {
-          return map58(function(k) {
+          return map59(function(k) {
             return {
               lo: k * innerN | 0,
               hi: min1(n)((k + 1 | 0) * innerN | 0)
@@ -34380,7 +35301,7 @@
           })(range2(0)(div17(n - 1 | 0)(innerN)));
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4863, column 3 - line 4868, column 47): " + [n.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4865, column 3 - line 4870, column 47): " + [n.constructor.name]);
       };
       var holdSays = (function() {
         if (st.against instanceof Nothing) {
@@ -34388,25 +35309,25 @@
         }
         ;
         if (st.against instanceof Just && isPhrase(st.against.value0)) {
-          return [text5(", played once at its own times over " + (show38(div17(round2(toNumber(phraseMs(st.against.value0)) / 100))(10)) + " s"))];
+          return [text5(", played once at its own times over " + (show42(div17(round2(toNumber(phraseMs(st.against.value0)) / 100))(10)) + " s"))];
         }
         ;
         if (st.against instanceof Just) {
           return [text5(", holding each "), slotHold, text5(" ms")];
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4302, column 14 - line 4307, column 69): " + [st.against.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4304, column 14 - line 4309, column 69): " + [st.against.constructor.name]);
       })();
       var handPanel = div3([class_("q-hand")])([p([class_("q-blurb")])([text5(blurb(st.kind)), text5(" Captured from " + (labelFor(st)(srcName) + (" as it comes" + (", and folded to " + ((function() {
-        var $1147 = eq43(foldsTo(st.kind))(ToMono.value);
-        if ($1147) {
+        var $1165 = eq43(foldsTo(st.kind))(ToMono.value);
+        if ($1165) {
           return "mono";
         }
         ;
         return "stereo";
       })() + (" on the way to a card" + (function() {
-        var $1148 = voicesOn(st.kind) === 2;
-        if ($1148) {
+        var $1166 = voicesOn(st.kind) === 2;
+        if ($1166) {
           return " \u2014 where it takes two of the four voices.";
         }
         ;
@@ -34431,8 +35352,8 @@
       };
       var dividerBtn = function(dv) {
         return button([class_("q-chip" + (function() {
-          var $1150 = eq54(dv)(st.divider);
-          if ($1150) {
+          var $1168 = eq54(dv)(st.divider);
+          if ($1168) {
             return " on";
           }
           ;
@@ -34451,12 +35372,12 @@
         }
         ;
         if (!$$null2(st.schedule)) {
-          var $1151 = length3(st.regions) === length3(st.schedule);
-          if ($1151) {
+          var $1169 = length3(st.regions) === length3(st.schedule);
+          if ($1169) {
             return text5("");
           }
           ;
-          return span4([class_("q-warn")])([text5("the run made " + (show38(length3(st.schedule)) + (" hits and the take holds " + (show38(length3(st.regions)) + " \u2014 the recording ended before the run did"))))]);
+          return span4([class_("q-warn")])([text5("the run made " + (show42(length3(st.schedule)) + (" hits and the take holds " + (show42(length3(st.regions)) + " \u2014 the recording ended before the run did"))))]);
         }
         ;
         if (length3(st.regions) === total(st.sweep.extent)) {
@@ -34464,14 +35385,14 @@
         }
         ;
         if (otherwise) {
-          return span4([class_("q-warn")])([text5("you swept " + (show38(total(st.sweep.extent)) + (" samples and this divided into " + (show38(length3(st.regions)) + " \u2014 try another divider, or a wider gap, before sending it"))))]);
+          return span4([class_("q-warn")])([text5("you swept " + (show42(total(st.sweep.extent)) + (" samples and this divided into " + (show42(length3(st.regions)) + " \u2014 try another divider, or a wider gap, before sending it"))))]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 5413, column 3 - line 5430, column 80): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 5415, column 3 - line 5432, column 80): ");
       })();
       var cp = cap(st);
       var elapsed = maybe("0")(function(c) {
-        return show38(floor2(c.secs));
+        return show42(floor2(c.secs));
       })(cp);
       var hasTake = isJust(st.opened) || maybe(false)(function(v) {
         return v.holds;
@@ -34486,17 +35407,17 @@
         }
         ;
         if (otherwise) {
-          return div3([class_("q-dividers")])([span4([class_("q-arm-label")])([text5("Divide")]), div3([class_("q-chips")])(map58(dividerBtn)(all5(st.equalN))), (function() {
-            var $1152 = needsCount(st.divider);
-            if ($1152) {
-              return label4([class_("q-field is-tight")])([span_([text5("pieces")]), input2([type_27(InputNumber.value), value19(show38(st.equalN)), min5(2), max6(128), onValueInput(SetEqualN.create)])]);
+          return div3([class_("q-dividers")])([span4([class_("q-arm-label")])([text5("Divide")]), div3([class_("q-chips")])(map59(dividerBtn)(all5(st.equalN))), (function() {
+            var $1170 = needsCount(st.divider);
+            if ($1170) {
+              return label4([class_("q-field is-tight")])([span_([text5("pieces")]), input2([type_27(InputNumber.value), value20(show42(st.equalN)), min5(2), max6(128), onValueInput(SetEqualN.create)])]);
             }
             ;
             return text5("");
           })(), span4([class_("q-muted")])([text5(blurb2(st.divider))])]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 5139, column 3 - line 5159, column 12): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 5141, column 3 - line 5161, column 12): ");
       })();
       var dryTakeSays = (function() {
         if (!st.takeIsDry) {
@@ -34511,24 +35432,24 @@
           return span4([class_("q-warn")])([text5("this is the measuring pass \u2014 flat spacing, so every sample carries the trailing silence the measurement is for. Press Record for the paced one.")]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 5337, column 3 - line 5344, column 56): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 5339, column 3 - line 5346, column 56): ");
       })();
       var divisionPanel = div3([class_("q-divpanel")])([div3([class_("q-gridhead")])([span_([text5((function() {
         if (st.busy) {
           return "dividing\u2026";
         }
         ;
-        var $1154 = $$null2(st.regions);
-        if ($1154) {
+        var $1172 = $$null2(st.regions);
+        if ($1172) {
           return maybe("")(function(c) {
             return fmt(c.secs) + " s recorded, not divided yet";
           })(cap(st));
         }
         ;
-        return show38(size2(st.keep)) + (" of " + (show38(length3(st.regions)) + " kept"));
+        return show42(size2(st.keep)) + (" of " + (show42(length3(st.regions)) + " kept"));
       })())]), strayRegions, dryTakeSays, spread, declaredVsFound, (function() {
-        var $1155 = $$null2(st.regions) && (hasTake && !st.busy);
-        if ($1155) {
+        var $1173 = $$null2(st.regions) && (hasTake && !st.busy);
+        if ($1173) {
           return button([class_("q-plain"), onClick(function(v) {
             return Analyse.value;
           })])([text5("Divide it")]);
@@ -34540,12 +35461,12 @@
       })])([text5("Keep all")]), button([class_("q-plain"), onClick(function(v) {
         return new KeepAll(false);
       })])([text5("Keep none")]), (function() {
-        var $1156 = !$$null2(st.schedule);
-        if ($1156) {
+        var $1174 = !$$null2(st.schedule);
+        if ($1174) {
           return text5("");
         }
         ;
-        return label4([class_("q-quiet")])([span_([text5("more")]), input2([type_27(InputRange.value), min5(25), max6(1200), step3(new Step(25)), value19(show116(st.minGap)), onValueChange(SetGap.create), title2("how close two sounds can be and still be two, in milliseconds")]), span_([text5("fewer")]), span4([class_("q-gapval")])([text5(show38(round2(st.minGap)) + " ms")])]);
+        return label4([class_("q-quiet")])([span_([text5("more")]), input2([type_27(InputRange.value), min5(25), max6(1200), step3(new Step(25)), value20(show116(st.minGap)), onValueChange(SetGap.create), title2("how close two sounds can be and still be two, in milliseconds")]), span_([text5("fewer")]), span4([class_("q-gapval")])([text5(show42(round2(st.minGap)) + " ms")])]);
       })()]), dividerRow]);
       var transport = div3([class_("q-transport")])([button([class_("q-tape"), disabled10(!hasTake), title2("play the whole take, end to end, gaps and all"), onClick(function(v) {
         return PlayWhole.value;
@@ -34556,8 +35477,8 @@
         return v.on;
       })(cp);
       var goRow = div3([class_("q-go")])((function() {
-        var $1157 = st.armed || writing2;
-        if ($1157) {
+        var $1175 = st.armed || writing2;
+        if ($1175) {
           return [button([class_("q-big is-stop"), onClick(function(v) {
             return Close.value;
           })])([text5((function() {
@@ -34570,23 +35491,23 @@
         }
         ;
         if (running) {
-          return [span4([class_("q-state")])([text5("position " + (show38(maybe(0)(function(v) {
+          return [span4([class_("q-state")])([text5("position " + (show42(maybe(0)(function(v) {
             return v + 1 | 0;
-          })(st.sweepAt)) + (" of " + show38(total(st.sweep.extent)))))]), button([class_("q-big is-stop"), onClick(function(v) {
+          })(st.sweepAt)) + (" of " + show42(total(st.sweep.extent)))))]), button([class_("q-big is-stop"), onClick(function(v) {
             return StopSweep.value;
           })])([text5("Stop")])];
         }
         ;
         return [button([class_("q-big is-rec"), disabled10(eq6(st.looper)(Nothing.value)), title2((function() {
-          var $1160 = pageFires(st);
-          if ($1160) {
+          var $1178 = pageFires(st);
+          if ($1178) {
             return "play the schedule and record the lot as one take";
           }
           ;
           return "arm, and record what you play";
         })()), onClick(function(v) {
-          var $1161 = pageFires(st);
-          if ($1161) {
+          var $1179 = pageFires(st);
+          if ($1179) {
             return new RunSweep(srcNow);
           }
           ;
@@ -34606,12 +35527,12 @@
             })(cp))]);
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 4485, column 17 - line 4493, column 83): " + [st.fill.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 4487, column 17 - line 4495, column 83): " + [st.fill.constructor.name]);
         })()];
       })());
       var slotJamLength = (function() {
-        var $1164 = st.armed || writing2;
-        if ($1164) {
+        var $1182 = st.armed || writing2;
+        if ($1182) {
           return span4([class_("q-slot is-fixed")])([text5(maybe("")(function(v) {
             return v.t;
           })(find2(function(o) {
@@ -34621,15 +35542,15 @@
         ;
         return sel("q-slot")(lengthValue(st.jam.length))(SetJamLength.create)(lengthChoices(st.bars));
       })();
-      var slotName2 = input2([class_("q-slot is-name"), type_27(InputText.value), value19(st.name), disabled10(st.armed || writing2), title2("names the take, the set, and the kit it proposes"), onValueInput(SetName2.create)]);
-      var slotVoice = input2([class_("q-slot is-name"), type_27(InputText.value), value19(st.sweep.voice), disabled10(st.armed || writing2), placeholder3("what played it"), title2("the instrument or patch that made the sound \u2014 free text, because it is a name on a device this page has never heard of"), onValueInput(function($1696) {
-        return SweepMsg.create(SetVoice.create($1696));
+      var slotName2 = input2([class_("q-slot is-name"), type_27(InputText.value), value20(st.name), disabled10(st.armed || writing2), title2("names the take, the set, and the kit it proposes"), onValueInput(SetName2.create)]);
+      var slotVoice = input2([class_("q-slot is-name"), type_27(InputText.value), value20(st.sweep.voice), disabled10(st.armed || writing2), placeholder3("what played it"), title2("the instrument or patch that made the sound \u2014 free text, because it is a name on a device this page has never heard of"), onValueInput(function($1714) {
+        return SweepMsg.create(SetVoice.create($1714));
       })]);
       var scoreSays = (function() {
         if (st.against instanceof Nothing) {
           return [text5((function() {
-            var $1166 = $$null2(st.declared);
-            if ($1166) {
+            var $1184 = $$null2(st.declared);
+            if ($1184) {
               return "Nothing is published to play. Send a progression or a clip from Triggerfish (Vetula or Odonus), then refresh the list beside this.";
             }
             ;
@@ -34638,14 +35559,14 @@
         }
         ;
         if (st.against instanceof Just && isPhrase(st.against.value0)) {
-          return append21([text5("Recording "), slotScore(st.against.value0), text5(" from "), slotSource, slotSourceName, text5(" playing "), slotVoice, text5(", triggered by "), slotTrigger])(append21(holdSays)([text5(", kept whole as "), slotName2, text5(".")]));
+          return append22([text5("Recording "), slotScore(st.against.value0), text5(" from "), slotSource, slotSourceName, text5(" playing "), slotVoice, text5(", triggered by "), slotTrigger])(append22(holdSays)([text5(", kept whole as "), slotName2, text5(".")]));
         }
         ;
         if (st.against instanceof Just) {
-          return append21([text5("Making " + (show38(length3(st.against.value0.chords)) + " chord hits of ")), slotScore(st.against.value0)])(append21(scoreKeySays(st.against.value0))(append21([text5(" from "), slotSource, slotSourceName, text5(" playing "), slotVoice, text5(", triggered by "), slotTrigger])(append21(holdSays)([text5(", kept as "), slotName2, text5(", laid out as "), slotEncoding, text5(", about "), text5(runSecs), text5(" to record.")]))));
+          return append22([text5("Making " + (show42(length3(st.against.value0.chords)) + " chord hits of ")), slotScore(st.against.value0)])(append22(scoreKeySays(st.against.value0))(append22([text5(" from "), slotSource, slotSourceName, text5(" playing "), slotVoice, text5(", triggered by "), slotTrigger])(append22(holdSays)([text5(", kept as "), slotName2, text5(", laid out as "), slotEncoding, text5(", about "), text5(runSecs), text5(" to record.")]))));
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 3749, column 15 - line 3774, column 74): " + [st.against.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 3751, column 15 - line 3776, column 74): " + [st.against.constructor.name]);
       })();
       var connection = (function() {
         if (st.looper instanceof Nothing) {
@@ -34656,7 +35577,7 @@
           return span4([class_("q-ok")])([text5("daemon")]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4610, column 16 - line 4612, column 79): " + [st.looper.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4612, column 16 - line 4614, column 79): " + [st.looper.constructor.name]);
       })();
       var collapseSays = (function() {
         var v = collapsed(st.sweep);
@@ -34668,7 +35589,7 @@
           return p([class_("q-clash is-soft")])([text5(v.value0)]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4061, column 18 - line 4063, column 86): " + [v.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 4063, column 18 - line 4065, column 86): " + [v.constructor.name]);
       })();
       var clashSays = (function() {
         var v = conflicts(st.sweep);
@@ -34676,11 +35597,11 @@
           return text5("");
         }
         ;
-        return p([class_("q-clash")])([text5(joinWith(" \xB7 ")(map58(sayConflict)(v)) + " \u2014 one of them has to go somewhere else, or off. Nothing on the page can tell you which was meant, and the rig will happily sum them into one voltage.")]);
+        return p([class_("q-clash")])([text5(joinWith(" \xB7 ")(map59(sayConflict)(v)) + " \u2014 one of them has to go somewhere else, or off. Nothing on the page can tell you which was meant, and the rig will happily sum them into one voltage.")]);
       })();
       var sayWarnings = [clashSays, collapseSays, (function() {
-        var $1174 = !sourceLost;
-        if ($1174) {
+        var $1192 = !sourceLost;
+        if ($1192) {
           return text5("");
         }
         ;
@@ -34690,12 +35611,12 @@
         return max111(0)(min10(1)(v));
       };
       var hsl = function(t) {
-        return "hsla(" + (show38(round2(210 - 190 * clamp01(t))) + ",70%,48%,0.22)");
+        return "hsla(" + (show42(round2(210 - 190 * clamp01(t))) + ",70%,48%,0.22)");
       };
       var witness = function(i2) {
         var played = playedAt(i2);
-        var noted = bind113(index2(runStepsC)(i2))(function(step5) {
-          return bind113(find2(function(x) {
+        var noted = bind114(index2(runStepsC)(i2))(function(step5) {
+          return bind114(find2(function(x) {
             return x.note >= 0;
           })(step5.means))(function(m) {
             return pure26(m.note);
@@ -34712,9 +35633,9 @@
         if (noted instanceof Nothing && v instanceof Just) {
           return {
             label: noteName2(v.value0) + (function() {
-              var $1178 = length3(played) > 1;
-              if ($1178) {
-                return " \xD7" + show38(length3(played));
+              var $1196 = length3(played) > 1;
+              if ($1196) {
+                return " \xD7" + show42(length3(played));
               }
               ;
               return "";
@@ -34725,14 +35646,14 @@
         ;
         if (noted instanceof Nothing && v instanceof Nothing) {
           return {
-            label: show38(i2 + 1 | 0),
+            label: show42(i2 + 1 | 0),
             tint: hsl(maybe(0)(function(r) {
               return min10(1)(r.rms) * 2;
             })(index2(st.regions)(i2)))
           };
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 5110, column 7 - line 5124, column 12): " + [noted.constructor.name, v.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 5112, column 7 - line 5126, column 12): " + [noted.constructor.name, v.constructor.name]);
       };
       var segment = function(i2) {
         return function(r) {
@@ -34750,7 +35671,7 @@
                       start: r.start,
                       end: r.end
                     });
-                  })(index2(settledFor(st.peaks.value0)(max111(1e-3)(heldSecs(st)))(map58(function(q2) {
+                  })(index2(settledFor(st.peaks.value0)(max111(1e-3)(heldSecs(st)))(map59(function(q2) {
                     return {
                       start: q2.start,
                       end: q2.end
@@ -34758,7 +35679,7 @@
                   })(st.regions)))(i2));
                 }
                 ;
-                throw new Error("Failed pattern match at Quadrat.Main (line 4951, column 15 - line 4957, column 77): " + [st.peaks.constructor.name]);
+                throw new Error("Failed pattern match at Quadrat.Main (line 4953, column 15 - line 4959, column 77): " + [st.peaks.constructor.name]);
               })();
               var kept = member3(i2)(st.keep);
               return div3([class_("q-seg" + ((function() {
@@ -34768,15 +35689,15 @@
                 ;
                 return " is-dropped";
               })() + ((function() {
-                var $1183 = eq7(st.playing)(new Just(i2));
-                if ($1183) {
+                var $1201 = eq7(st.playing)(new Just(i2));
+                if ($1201) {
                   return " is-playing";
                 }
                 ;
                 return "";
               })() + ((function() {
-                var $1184 = eq7(st.pivot)(new Just(i2));
-                if ($1184) {
+                var $1202 = eq7(st.pivot)(new Just(i2));
+                if ($1202) {
                   return " is-open";
                 }
                 ;
@@ -34803,7 +35724,7 @@
                   return " Played: " + (saidAs(v[0]) + ".");
                 }
                 ;
-                return " Played: " + (joinWith(" then ")(map58(saidAs)(v)) + ".");
+                return " Played: " + (joinWith(" then ")(map59(saidAs)(v)) + ".");
               })() + ((function() {
                 if (still) {
                   return " STILL SOUNDING at its own end, so this sample carries the front of the next one and a layer stitched from it will click at the join. Give the sweep more space, or keep it as a one-shot.";
@@ -34814,8 +35735,8 @@
                 return new HoverPlay(i2);
               }), onClick(function(v) {
                 return new OpenPivot((function() {
-                  var $1190 = eq7(st.pivot)(new Just(i2));
-                  if ($1190) {
+                  var $1208 = eq7(st.pivot)(new Just(i2));
+                  if ($1208) {
                     return Nothing.value;
                   }
                   ;
@@ -34859,9 +35780,9 @@
         };
       };
       var chordCount = function(chords) {
-        return show38(length3(chords)) + (function() {
-          var $1191 = length3(chords) === 1;
-          if ($1191) {
+        return show42(length3(chords)) + (function() {
+          var $1209 = length3(chords) === 1;
+          if ($1209) {
             return " chord";
           }
           ;
@@ -34874,8 +35795,8 @@
         })(st.heard);
         return sortWith13(function(v) {
           return v.c;
-        })(map58(function(c) {
-          var ns = map58(function(v) {
+        })(map59(function(c) {
+          var ns = map59(function(v) {
             return v.note;
           })(filter2(function(h) {
             return h.chan === c;
@@ -34886,7 +35807,7 @@
             lo: fromMaybe(0)(head(sort1(ns))),
             hi: fromMaybe(0)(last2(sort1(ns)))
           };
-        })(nub4(map58(function(v) {
+        })(nub4(map59(function(v) {
           return v.chan;
         })(onPort))));
       })();
@@ -34902,8 +35823,8 @@
           return "";
         }
         ;
-        return " By channel: " + (joinWith(", ")(map58(function(t) {
-          return show38(t.c) + (" \u2192 " + (show38(t.n) + (" (" + (noteName3(t.lo) + ("\u2013" + (noteName3(t.hi) + ")"))))));
+        return " By channel: " + (joinWith(", ")(map59(function(t) {
+          return show42(t.c) + (" \u2192 " + (show42(t.n) + (" (" + (noteName3(t.lo) + ("\u2013" + (noteName3(t.hi) + ")"))))));
         })(v)) + ".");
       })();
       var heardSays = (function() {
@@ -34934,7 +35855,7 @@
               return "1 note from ";
             }
             ;
-            return show38(v) + " notes from ";
+            return show42(v) + " notes from ";
           })()), notesFromPick, text5(", "), notesChanPick, text5((function() {
             var v = length3(believed(st));
             if (v === 0) {
@@ -34945,20 +35866,20 @@
           })()), text5(chanSays)]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 3851, column 3 - line 3887, column 12): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 3853, column 3 - line 3889, column 12): ");
       })();
       var cellSays = function(steps2) {
         return function(i2) {
           var means = maybe([])(function(v) {
             return v.means;
           })(index2(steps2)(i2));
-          return joinWith(" \xB7 ")(map58(function(m) {
-            var $1196 = m.note >= 0;
-            if ($1196) {
+          return joinWith(" \xB7 ")(map59(function(m) {
+            var $1214 = m.note >= 0;
+            if ($1214) {
               return noteName2(m.note);
             }
             ;
-            return m.name + (" " + (show38(round2(m.at * 100)) + "%"));
+            return m.name + (" " + (show42(round2(m.at * 100)) + "%"));
           })(means));
         };
       };
@@ -34967,37 +35888,37 @@
         var k = rng.hi - rng.lo | 0;
         var w = 100 / toNumber(max22(1)(k));
         var at4 = fromMaybe(-1 | 0)(st.sweepAt);
-        return div3([class_("q-strip is-planned")])([div3([class_("q-segs")])(map58(function(j2) {
+        return div3([class_("q-strip is-planned")])([div3([class_("q-segs")])(map59(function(j2) {
           var i2 = rng.lo + j2 | 0;
           return div3([class_("q-seg is-plan" + ((function() {
-            var $1197 = running && i2 <= at4;
-            if ($1197) {
+            var $1215 = running && i2 <= at4;
+            if ($1215) {
               return " is-done";
             }
             ;
             return "";
           })() + ((function() {
-            var $1198 = running && i2 === at4;
-            if ($1198) {
+            var $1216 = running && i2 === at4;
+            if ($1216) {
               return " is-now";
             }
             ;
             return "";
           })() + (function() {
-            var $1199 = eq7(st.pivot)(new Just(i2));
-            if ($1199) {
+            var $1217 = eq7(st.pivot)(new Just(i2));
+            if ($1217) {
               return " is-open";
             }
             ;
             return "";
-          })()))), style4("left:" + (show116(toNumber(j2) * w) + ("%;width:" + (show116(w) + "%")))), title2("position " + (show38(i2 + 1 | 0) + (" \u2014 " + cellSays(steps2)(i2)))), onClick(function(v) {
+          })()))), style4("left:" + (show116(toNumber(j2) * w) + ("%;width:" + (show116(w) + "%")))), title2("position " + (show42(i2 + 1 | 0) + (" \u2014 " + cellSays(steps2)(i2)))), onClick(function(v) {
             if (running) {
               return new OpenPivot(st.pivot);
             }
             ;
             return new OpenPivot((function() {
-              var $1201 = eq7(st.pivot)(new Just(i2));
-              if ($1201) {
+              var $1219 = eq7(st.pivot)(new Just(i2));
+              if ($1219) {
                 return Nothing.value;
               }
               ;
@@ -35005,8 +35926,8 @@
             })());
           })])(planCell(steps2)(i2));
         })((function() {
-          var $1202 = k <= 0;
-          if ($1202) {
+          var $1220 = k <= 0;
+          if ($1220) {
             return [];
           }
           ;
@@ -35024,24 +35945,24 @@
             var v = fromMaybe(0)(index2(vs)(onAxis));
             var pc = round2(v * 100);
             var level = q2.cvLo + (q2.cvHi - q2.cvLo) * v;
-            return div3([class_("q-pivotrow")])([span4([class_("q-pivotname")])([text5(q2.name)]), input2([class_("q-pivotslider"), type_27(InputRange.value), min5(0), max6(100), step3(new Step(1)), value19(show38(pc)), onValueInput((function() {
-              var $1697 = SetValue.create(i2)(onAxis);
-              return function($1698) {
-                return SweepMsg.create($1697($1698));
+            return div3([class_("q-pivotrow")])([span4([class_("q-pivotname")])([text5(q2.name)]), input2([class_("q-pivotslider"), type_27(InputRange.value), min5(0), max6(100), step3(new Step(1)), value20(show42(pc)), onValueInput((function() {
+              var $1715 = SetValue.create(i2)(onAxis);
+              return function($1716) {
+                return SweepMsg.create($1715($1716));
               };
             })()), onValueChange(function(v1) {
               return new Hear(j2);
             })]), span4([class_("q-pivotsays")])([text5((function() {
               if (q2.cv instanceof Just) {
-                return "cv " + (show38(q2.cv.value0) + ("  " + (fmt(level * 10) + " V")));
+                return "cv " + (show42(q2.cv.value0) + ("  " + (fmt(level * 10) + " V")));
               }
               ;
               if (q2.esx instanceof Just) {
-                return "esx " + (show38(q2.esx.value0) + ("  " + (fmt(level * 10) + " V")));
+                return "esx " + (show42(q2.esx.value0) + ("  " + (fmt(level * 10) + " V")));
               }
               ;
               if (q2.cc instanceof Just) {
-                return "cc " + (show38(q2.cc.value0) + ("  " + show38(round2(toNumber(q2.ccLo) + (toNumber(q2.ccHi) - toNumber(q2.ccLo)) * v))));
+                return "cc " + (show42(q2.cc.value0) + ("  " + show42(round2(toNumber(q2.ccLo) + (toNumber(q2.ccHi) - toNumber(q2.ccLo)) * v))));
               }
               ;
               return "not routed";
@@ -35050,7 +35971,7 @@
         };
       };
       var pivotPanel = function(j2) {
-        return div3([class_("q-pivot")])([div3([class_("q-deskhead")])([text5("position " + (show38(j2 + 1 | 0) + (" of " + (show38(total(st.sweep.extent)) + " \u2014 every parameter at this one hit"))))]), div3([class_("q-pivotrows")])(mapWithIndex2(pivotRow(j2))(st.sweep.params)), div3([class_("q-pivotfoot")])([button([class_("q-plain is-go"), title2("set every bus for this cell and strike it"), onClick(function(v) {
+        return div3([class_("q-pivot")])([div3([class_("q-deskhead")])([text5("position " + (show42(j2 + 1 | 0) + (" of " + (show42(total(st.sweep.extent)) + " \u2014 every parameter at this one hit"))))]), div3([class_("q-pivotrows")])(mapWithIndex2(pivotRow(j2))(st.sweep.params)), div3([class_("q-pivotfoot")])([button([class_("q-plain is-go"), title2("set every bus for this cell and strike it"), onClick(function(v) {
           return new Hear(j2);
         })])([text5("\u25B6 hear it")]), button([class_("q-plain"), disabled10(j2 <= 0), onClick(function(v) {
           return new OpenPivot(new Just(j2 - 1 | 0));
@@ -35076,11 +35997,11 @@
       })())), disabled10(!canMeasure), title2("run the sweep once at the flat spacing and keep only how long each cell took to go quiet \u2014 then every later run is paced by what this instrument actually does"), onClick(function(v) {
         return new DryRun(srcNow);
       })])([span4([class_("q-doorname")])([text5("Measure")]), span4([class_("q-doorsays")])([text5(measureSays)])]), (function() {
-        var $1211 = $$null2(st.regions);
-        if ($1211) {
+        var $1229 = $$null2(st.regions);
+        if ($1229) {
           return button([class_("q-door is-verb" + (function() {
-            var $1212 = hasTake && !st.busy;
-            if ($1212) {
+            var $1230 = hasTake && !st.busy;
+            if ($1230) {
               return "";
             }
             ;
@@ -35100,7 +36021,7 @@
           })())])]);
         }
         ;
-        return door(DivisionModal.value)("Division")(show38(size2(st.keep)) + (" of " + (show38(length3(st.regions)) + " kept")))(true);
+        return door(DivisionModal.value)("Division")(show42(size2(st.keep)) + (" of " + (show42(length3(st.regions)) + " kept")))(true);
       })(), door(SaveModal.value)("Save to disk")((function() {
         if (st.kept) {
           return "kept as " + setName14;
@@ -35115,8 +36036,8 @@
         ;
         if (otherwise) {
           if (st.against instanceof Just && pageFires(st)) {
-            return filter2(function($1699) {
-              return !$$null2($1699);
+            return filter2(function($1717) {
+              return !$$null2($1717);
             })(st.against.value0.chords);
           }
           ;
@@ -35126,15 +36047,15 @@
           }
           ;
           if (v instanceof Just) {
-            return filter2(function($1700) {
-              return !$$null2($1700);
-            })(join4(map58(strikesIn(believed(st))(v.value0))(st.regions)));
+            return filter2(function($1718) {
+              return !$$null2($1718);
+            })(join4(map59(strikesIn(believed(st))(v.value0))(st.regions)));
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 3962, column 14 - line 3966, column 67): " + [v.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 3964, column 14 - line 3968, column 67): " + [v.constructor.name]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 3958, column 3 - line 3966, column 67): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 3960, column 3 - line 3968, column 67): ");
       })();
       var benchMark = (function() {
         if (benchChords.length === 0) {
@@ -35162,8 +36083,8 @@
         class_: "q-say",
         sentences: [scoreSays],
         warnings: (function() {
-          var $1223 = isJust(st.against);
-          if ($1223) {
+          var $1241 = isJust(st.against);
+          if ($1241) {
             return sayWarnings;
           }
           ;
@@ -35175,9 +36096,9 @@
         detail: defaultStatement.detail,
         gauge: defaultStatement.gauge,
         class_: "q-say",
-        sentences: pure112(append21([text5("Making "), slotExtent, text5(" "), slotPitched, text5(" "), slotKind])(append21(keySays)(append21([text5(" from "), slotSource, slotSourceName, text5(" playing "), slotVoice, text5(", triggered by "), slotTrigger])(append21(holdSays)(append21([text5(", kept as "), slotName2, text5(", laid out as "), slotEncoding])(append21((function() {
-          var $1224 = pitched(st.sweep);
-          if ($1224) {
+        sentences: pure112(append22([text5("Making "), slotExtent, text5(" "), slotPitched, text5(" "), slotKind])(append22(keySays)(append22([text5(" from "), slotSource, slotSourceName, text5(" playing "), slotVoice, text5(", triggered by "), slotTrigger])(append22(holdSays)(append22([text5(", kept as "), slotName2, text5(", laid out as "), slotEncoding])(append22((function() {
+          var $1242 = pitched(st.sweep);
+          if ($1242) {
             return [text5(", tuned by "), slotCalib];
           }
           ;
@@ -35189,8 +36110,8 @@
       var barSays = function(n) {
         if (st.looper instanceof Just && (st.looper.value0.barFrames > 0 && st.looper.value0.sampleRate > 0)) {
           return " \u2014 " + (fmt(toNumber(n * st.looper.value0.barFrames | 0) / toNumber(st.looper.value0.sampleRate)) + (" s" + (function() {
-            var $1226 = st.looper.value0.linkTempo > 0;
-            if ($1226) {
+            var $1244 = st.looper.value0.linkTempo > 0;
+            if ($1244) {
               return " at " + (fmt(st.looper.value0.linkTempo) + " bpm");
             }
             ;
@@ -35202,10 +36123,10 @@
       };
       var jamSays = function(v) {
         if (v instanceof ForBars) {
-          return append21([text5("Records "), slotSource, slotSourceName, text5(" playing "), slotVoice, text5(" "), slotJamLength, text5(barSays(v.value0) + ",")])(append21(keySays)([text5(", kept whole as "), slotName2, text5(", laid out as "), slotEncoding, text5(".")]));
+          return append22([text5("Records "), slotSource, slotSourceName, text5(" playing "), slotVoice, text5(" "), slotJamLength, text5(barSays(v.value0) + ",")])(append22(keySays)([text5(", kept whole as "), slotName2, text5(", laid out as "), slotEncoding, text5(".")]));
         }
         ;
-        return append21([text5("Records "), slotSource, slotSourceName, text5(" playing "), slotVoice, text5(", "), slotJamLength])(append21(keySays)([text5(", kept as "), slotName2, text5(", laid out as "), slotEncoding, text5(". As many as you play.")]));
+        return append22([text5("Records "), slotSource, slotSourceName, text5(" playing "), slotVoice, text5(", "), slotJamLength])(append22(keySays)([text5(", kept as "), slotName2, text5(", laid out as "), slotEncoding, text5(". As many as you play.")]));
       };
       var axisNameOf = function(a2) {
         return maybe("")(function(v) {
@@ -35218,12 +36139,12 @@
         }
         ;
         if (otherwise) {
-          return div3([class_("q-gridrow is-head")])([span4([class_("q-rowlab")])([text5("")]), div3([class_("q-rowbody q-colheads")])(map58(function(j2) {
-            return span4([class_("q-colhead")])([text5(axisNameOf(1) + (" " + show38(j2 + 1 | 0)))]);
+          return div3([class_("q-gridrow is-head")])([span4([class_("q-rowlab")])([text5("")]), div3([class_("q-rowbody q-colheads")])(map59(function(j2) {
+            return span4([class_("q-colhead")])([text5(axisNameOf(1) + (" " + show42(j2 + 1 | 0)))]);
           })(range2(0)(innerN - 1 | 0)))]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4851, column 3 - line 4861, column 12): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 4853, column 3 - line 4863, column 12): ");
       })();
       var gridRow = function(k) {
         return function(inner) {
@@ -35232,10 +36153,10 @@
           }
           ;
           if (otherwise) {
-            return div3([class_("q-gridrow")])([span4([class_("q-rowlab")])([text5(axisNameOf(0) + (" " + show38(k + 1 | 0)))]), div3([class_("q-rowbody")])([inner])]);
+            return div3([class_("q-gridrow")])([span4([class_("q-rowlab")])([text5(axisNameOf(0) + (" " + show42(k + 1 | 0)))]), div3([class_("q-rowbody")])([inner])]);
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 4842, column 3 - line 4849, column 12): " + [k.constructor.name, inner.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 4844, column 3 - line 4851, column 12): " + [k.constructor.name, inner.constructor.name]);
         };
       };
       var caught = (function() {
@@ -35248,8 +36169,8 @@
                 };
               })(rowsOf(length3(st.regions)))), div3([class_("q-taketime")])([text5((function() {
                 var n = heldSecs(st);
-                var $1233 = n > 0;
-                if ($1233) {
+                var $1251 = n > 0;
+                if ($1251) {
                   return fmt(n) + " s";
                 }
                 ;
@@ -35261,21 +36182,21 @@
           })(), text5("")]);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 4725, column 3 - line 4766, column 12): ");
+        throw new Error("Failed pattern match at Quadrat.Main (line 4727, column 3 - line 4768, column 12): ");
       })();
       var expected = (function() {
         var cells3 = cells2(st.sweep.encoding)(st.sweep.extent);
         var at4 = fromMaybe(-1 | 0)(st.sweepAt);
-        return div_([div3([class_("q-gridhead")])([span_([text5(show38(length3(cells3)) + (" samples" + ((function() {
-          var $1235 = length3(st.sweep.extent) > 1;
-          if ($1235) {
-            return ", " + joinWith(" \xD7 ")(map58(show38)(st.sweep.extent));
+        return div_([div3([class_("q-gridhead")])([span_([text5(show42(length3(cells3)) + (" samples" + ((function() {
+          var $1253 = length3(st.sweep.extent) > 1;
+          if ($1253) {
+            return ", " + joinWith(" \xD7 ")(map59(show42)(st.sweep.extent));
           }
           ;
           return "";
         })() + (function() {
           if (running) {
-            return " \u2014 position " + show38(at4 + 1 | 0);
+            return " \u2014 position " + show42(at4 + 1 | 0);
           }
           ;
           return " to record";
@@ -35292,8 +36213,8 @@
         })())])]);
       })();
       var takeMain = [section([class_("q-hero")])([div3([class_("q-actbar")])([goRow, transport, doors])]), section([class_("q-hero is-take")])([(function() {
-        var $1238 = !$$null2(st.regions) || (st.busy || hasTake);
-        if ($1238) {
+        var $1256 = !$$null2(st.regions) || (st.busy || hasTake);
+        if ($1256) {
           return caught;
         }
         ;
@@ -35305,10 +36226,10 @@
           return waiting;
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 3325, column 26 - line 3327, column 40): " + [st.fill.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 3327, column 26 - line 3329, column 40): " + [st.fill.constructor.name]);
       })()]), (function() {
         if (st.pivot instanceof Just && eq10(st.fill)(Swept.value)) {
-          return modalPivot("Position " + show38(st.pivot.value0 + 1 | 0))(pivotPanel(st.pivot.value0));
+          return modalPivot("Position " + show42(st.pivot.value0 + 1 | 0))(pivotPanel(st.pivot.value0));
         }
         ;
         return text5("");
@@ -35326,7 +36247,7 @@
             return modalBox("Trigger")(div_([settings(sweepHandlers), triggerView(sweepHandlers), pacingPanel]));
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 3359, column 38 - line 3366, column 25): " + [st.fill.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 3361, column 38 - line 3368, column 25): " + [st.fill.constructor.name]);
         }
         ;
         if (st.modal instanceof Just && st.modal.value0 instanceof PitchModal) {
@@ -35345,11 +36266,11 @@
           return text5("");
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 3346, column 15 - line 3373, column 38): " + [st.modal.constructor.name]);
+        throw new Error("Failed pattern match at Quadrat.Main (line 3348, column 15 - line 3375, column 38): " + [st.modal.constructor.name]);
       })()];
       return div3([class_("q is-" + pageKey(st.page))])([header([class_("q-head")])([listening, div3([class_("q-brand")])([h1_([text5("Quadrat")]), span4([class_("q-sub")])([text5(tagline)])]), nav([class_("q-nav")])([pageTab(Bench.value)("Bench")("the rig plays: cut a transect and look at what came back"), pageTab(Score.value)("Score")("Triggerfish plays: sample a progression or a clip it has published"), pageTab(JamPage.value)("Jam")("you play: for as long as it plays, for some bars, or cut at each hit"), pageTab(LoopPage.value)("Loop")("you play into the looper: the loops, their layers, the Edit panel"), pageTab(CalibratePage.value)("Calibrate")("measure how an oscillator really tracks, and keep the table that corrects it")]), (function() {
-        var $1249 = notEq9(st.page)(LoopPage.value);
-        if ($1249) {
+        var $1267 = notEq9(st.page)(LoopPage.value);
+        if ($1267) {
           return text5("");
         }
         ;
@@ -35380,7 +36301,7 @@
             var jamOn = maybe(false)(function(v) {
               return v.jam.on;
             })(st.looper);
-            var jp = whole2({
+            var jp = whole3({
               setName: SetJamName.create,
               start: StartJam.value,
               stop: StopJam.value
@@ -35399,7 +36320,7 @@
                 ;
                 return slotJamLength;
               })(),
-              sourceOk: isJust(bind113(st.looper)(function(rig) {
+              sourceOk: isJust(bind114(st.looper)(function(rig) {
                 return sourceIndex(rig)(st.sweep.source);
               }))
             })(st.jam)(st.looper);
@@ -35434,15 +36355,15 @@
         }
         ;
         if (st.page instanceof LoopPage) {
-          return view2(LoopMsg.create)(sideOf(LoopPage.value))(st);
+          return view3(LoopMsg.create)(sideOf(LoopPage.value))(st);
         }
         ;
         if (st.page instanceof CalibratePage) {
-          return view(CalibrateMsg.create)(sideOf(CalibratePage.value))(st);
+          return view2(CalibrateMsg.create)(sideOf(CalibratePage.value))(st);
         }
         ;
-        throw new Error("Failed pattern match at Quadrat.Main (line 3174, column 7 - line 3297, column 79): " + [st.page.constructor.name]);
-      })(), section([class_("q-log")])(map58(function(l) {
+        throw new Error("Failed pattern match at Quadrat.Main (line 3176, column 7 - line 3299, column 79): " + [st.page.constructor.name]);
+      })(), section([class_("q-log")])(map59(function(l) {
         return div_([text5(l)]);
       })(st.log))]);
     };
@@ -35452,21 +36373,21 @@
     var liftAff2 = liftAff(monadAffHalogenM(dictMonadAff));
     return function(write5) {
       var divide = function(st) {
-        return discard14(modify_6(function(v) {
-          var $1254 = {};
-          for (var $1255 in v) {
-            if ({}.hasOwnProperty.call(v, $1255)) {
-              $1254[$1255] = v[$1255];
+        return discard14(modify_7(function(v) {
+          var $1272 = {};
+          for (var $1273 in v) {
+            if ({}.hasOwnProperty.call(v, $1273)) {
+              $1272[$1273] = v[$1273];
             }
             ;
           }
           ;
-          $1254.busy = true;
-          $1254.regions = [];
-          $1254.keep = empty3;
-          return $1254;
+          $1272.busy = true;
+          $1272.regions = [];
+          $1272.keep = empty3;
+          return $1272;
         }))(function() {
-          return discard14(when8(write5)(discard14(send1(new CapturePeaks(buckets)))(function() {
+          return discard14(when9(write5)(discard14(send1(new CapturePeaks(buckets)))(function() {
             return discard14(send1(new WriteCapture(st.name)))(function() {
               return liftAff2(delay(900));
             });
@@ -35482,15 +36403,15 @@
             var lead = toNumber(st.sweep.leadMs) / 1e3;
             var lastMark = fromMaybe(0)(last2(st.schedule));
             var lastGap = (function() {
-              var $1258 = $$null2(st.schedule);
-              if ($1258) {
+              var $1276 = $$null2(st.schedule);
+              if ($1276) {
                 return 0;
               }
               ;
               return max111(0)(heldSecs(st) - (lastMark - lead));
             })();
             var declared = slots2(toNumber(st.sweep.leadMs) / 1e3)(toNumber(st.sweep.guardMs) / 1e3)(lastGap)(st.schedule);
-            return discard14(when8(pageFires(st) && (notEq33(st.divider)(Whole.value) && length3(st.schedule) < wantMarks))(modify_6(note3("the schedule has " + (show38(length3(st.schedule)) + (" of " + (show38(wantMarks) + " marks, so this take is being divided by EAR, not by its own boundaries \u2014 the capture was not running when the hits went out")))))))(function() {
+            return discard14(when9(pageFires(st) && (notEq33(st.divider)(Whole.value) && length3(st.schedule) < wantMarks))(modify_7(note3("the schedule has " + (show42(length3(st.schedule)) + (" of " + (show42(wantMarks) + " marks, so this take is being divided by EAR, not by its own boundaries \u2014 the capture was not running when the hits went out")))))))(function() {
               return bind32(liftAff2(attempt(toAffE(divisions({
                 take: takeName,
                 as: material(st.kind),
@@ -35499,10 +36420,10 @@
                 regions: declared
               })))))(function(r) {
                 if (r instanceof Left) {
-                  return modify_6((function() {
-                    var $1701 = note3("could not analyse: " + message(r.value0));
-                    return function($1702) {
-                      return $1701((function(v) {
+                  return modify_7((function() {
+                    var $1719 = note3("could not analyse: " + message(r.value0));
+                    return function($1720) {
+                      return $1719((function(v) {
                         return {
                           kind: v.kind,
                           bars: v.bars,
@@ -35573,6 +36494,8 @@
                           twisterHeardBank: v.twisterHeardBank,
                           twisterFollow: v.twisterFollow,
                           looperSaveName: v.looperSaveName,
+                          calTab: v.calTab,
+                          calLatency: v.calLatency,
                           calLabel: v.calLabel,
                           calModule: v.calModule,
                           calWhere: v.calWhere,
@@ -35596,17 +36519,17 @@
                           calModules: v.calModules,
                           busy: false
                         };
-                      })($1702));
+                      })($1720));
                     };
                   })());
                 }
                 ;
                 if (r instanceof Right) {
                   if (!r.value0.ok) {
-                    return modify_6((function() {
-                      var $1703 = note3(r.value0.output);
-                      return function($1704) {
-                        return $1703((function(v) {
+                    return modify_7((function() {
+                      var $1721 = note3(r.value0.output);
+                      return function($1722) {
+                        return $1721((function(v) {
                           return {
                             kind: v.kind,
                             bars: v.bars,
@@ -35677,6 +36600,8 @@
                             twisterHeardBank: v.twisterHeardBank,
                             twisterFollow: v.twisterFollow,
                             looperSaveName: v.looperSaveName,
+                            calTab: v.calTab,
+                            calLatency: v.calLatency,
                             calLabel: v.calLabel,
                             calModule: v.calModule,
                             calWhere: v.calWhere,
@@ -35700,49 +36625,49 @@
                             calModules: v.calModules,
                             busy: false
                           };
-                        })($1704));
+                        })($1722));
                       };
                     })());
                   }
                   ;
                   if (otherwise) {
                     var n = length3(r.value0.regions);
-                    return discard14(modify_6(function(v) {
-                      var $1262 = {};
-                      for (var $1263 in v) {
-                        if ({}.hasOwnProperty.call(v, $1263)) {
-                          $1262[$1263] = v[$1263];
+                    return discard14(modify_7(function(v) {
+                      var $1280 = {};
+                      for (var $1281 in v) {
+                        if ({}.hasOwnProperty.call(v, $1281)) {
+                          $1280[$1281] = v[$1281];
                         }
                         ;
                       }
                       ;
-                      $1262.regions = r.value0.regions;
-                      $1262.keep = (function() {
-                        var $1261 = n <= 0;
-                        if ($1261) {
+                      $1280.regions = r.value0.regions;
+                      $1280.keep = (function() {
+                        var $1279 = n <= 0;
+                        if ($1279) {
                           return empty3;
                         }
                         ;
                         return fromFoldable8(range2(0)(n - 1 | 0));
                       })();
-                      $1262.busy = false;
-                      $1262.showing = takeName;
-                      return $1262;
+                      $1280.busy = false;
+                      $1280.showing = takeName;
+                      return $1280;
                     }))(function() {
                       return bind32(liftAff2(attempt(toAffE(takePeaks(takeName)(buckets)))))(function(fp) {
                         return discard14((function() {
                           if (fp instanceof Right && fp.value0.ok) {
-                            return modify_6(function(v) {
-                              var $1266 = {};
-                              for (var $1267 in v) {
-                                if ({}.hasOwnProperty.call(v, $1267)) {
-                                  $1266[$1267] = v[$1267];
+                            return modify_7(function(v) {
+                              var $1284 = {};
+                              for (var $1285 in v) {
+                                if ({}.hasOwnProperty.call(v, $1285)) {
+                                  $1284[$1285] = v[$1285];
                                 }
                                 ;
                               }
                               ;
-                              $1266.shownSecs = new Just(fp.value0.secs);
-                              $1266.peaks = new Just({
+                              $1284.shownSecs = new Just(fp.value0.secs);
+                              $1284.peaks = new Just({
                                 loop: 0,
                                 frames: fp.value0.frames,
                                 from: 0,
@@ -35754,15 +36679,15 @@
                                 lo: fp.value0.lo,
                                 hi: fp.value0.hi
                               });
-                              return $1266;
+                              return $1284;
                             });
                           }
                           ;
-                          return modify_6(note3("the take divided, but its envelope could not be read back off disk \u2014 the bands are drawn on the capture the daemon holds, which is not trimmed, so they will sit left of the sound that made them"));
+                          return modify_7(note3("the take divided, but its envelope could not be read back off disk \u2014 the bands are drawn on the capture the daemon holds, which is not trimmed, so they will sit left of the sound that made them"));
                         })())(function() {
-                          return modify_6(note3(show38(n) + ((function() {
-                            var $1270 = n === 1;
-                            if ($1270) {
+                          return modify_7(note3(show42(n) + ((function() {
+                            var $1288 = n === 1;
+                            if ($1288) {
                               return " division";
                             }
                             ;
@@ -35781,7 +36706,7 @@
                   ;
                 }
                 ;
-                throw new Error("Failed pattern match at Quadrat.Main (line 2517, column 7 - line 2572, column 80): " + [r.constructor.name]);
+                throw new Error("Failed pattern match at Quadrat.Main (line 2519, column 7 - line 2574, column 80): " + [r.constructor.name]);
               });
             });
           });
@@ -35793,7 +36718,7 @@
           return divide(st);
         }
         ;
-        return modify_6(note3("nothing to divide \u2014 nothing has been captured"));
+        return modify_7(note3("nothing to divide \u2014 nothing has been captured"));
       });
     };
   };
@@ -35838,16 +36763,16 @@
         return p2.trigger.ms;
       };
       var declaredChord = function(i2) {
-        return bind113(st.against)(function(c) {
+        return bind114(st.against)(function(c) {
           return index2(c.chords)(i2);
         });
       };
-      return discard14(when8(p2.port === "" && (isJust(p2.trigger.note) || isJust(st.against)))(modify_6(note3("no MIDI port chosen \u2014 this run will record silence. Trigger \u203A midi out"))))(function() {
-        return discard14(modify_6(note3((function() {
+      return discard14(when9(p2.port === "" && (isJust(p2.trigger.note) || isJust(st.against)))(modify_7(note3("no MIDI port chosen \u2014 this run will record silence. Trigger \u203A midi out"))))(function() {
+        return discard14(modify_7(note3((function() {
           if (st.against instanceof Just && isPhrase(st.against.value0)) {
-            return "playing the phrase " + (st.against.value0.name + (" \u2014 " + (show38(length3(phraseNotesOf(st.against.value0))) + (" notes over " + (show38(div17(round2(toNumber(phraseMs(st.against.value0)) / 100))(10)) + (" s, at its own times, on " + (function() {
-              var $1279 = p2.port === "";
-              if ($1279) {
+            return "playing the phrase " + (st.against.value0.name + (" \u2014 " + (show42(length3(phraseNotesOf(st.against.value0))) + (" notes over " + (show42(div17(round2(toNumber(phraseMs(st.against.value0)) / 100))(10)) + (" s, at its own times, on " + (function() {
+              var $1297 = p2.port === "";
+              if ($1297) {
                 return "no port";
               }
               ;
@@ -35856,9 +36781,9 @@
           }
           ;
           if (st.against instanceof Just) {
-            return "playing " + (show38(length3(st.against.value0.chords)) + (" chords from " + (st.against.value0.name + (" on " + (function() {
-              var $1281 = p2.port === "";
-              if ($1281) {
+            return "playing " + (show42(length3(st.against.value0.chords)) + (" chords from " + (st.against.value0.name + (" on " + (function() {
+              var $1299 = p2.port === "";
+              if ($1299) {
                 return "no port";
               }
               ;
@@ -35867,13 +36792,13 @@
           }
           ;
           if (st.against instanceof Nothing) {
-            return "playing the trigger note " + (maybe("(none set)")(show38)(p2.trigger.note) + " \u2014 no progression picked, so these are not chords");
+            return "playing the trigger note " + (maybe("(none set)")(show42)(p2.trigger.note) + " \u2014 no progression picked, so these are not chords");
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 2049, column 20 - line 2059, column 77): " + [st.against.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 2051, column 20 - line 2061, column 77): " + [st.against.constructor.name]);
         })())))(function() {
           return discard14(for_13(st.against)(function(c) {
-            return when8(isPhrase(c) && (phraseMs(c) + 500 | 0) > p2.spacingMs)(modify_6(note3("this phrase runs " + (show38(phraseMs(c)) + (" ms and the cell is " + (show38(p2.spacingMs) + " ms \u2014 the tail will be cut"))))));
+            return when9(isPhrase(c) && (phraseMs(c) + 500 | 0) > p2.spacingMs)(modify_7(note3("this phrase runs " + (show42(phraseMs(c)) + (" ms and the cell is " + (show42(p2.spacingMs) + " ms \u2014 the tail will be cut"))))));
           }))(function() {
             var awaitOpen = function(n) {
               return bind32(get5)(function(stw) {
@@ -35891,8 +36816,8 @@
                     return discard14(liftAff2(delay(80)))(function() {
                       return bind32(get5)(function(stf) {
                         var acc$prime = max111(acc)(dbNow(stf));
-                        var $1283 = n <= 1;
-                        if ($1283) {
+                        var $1301 = n <= 1;
+                        if ($1301) {
                           return pure27(acc$prime);
                         }
                         ;
@@ -35904,24 +36829,24 @@
                 return sip(5)(-120);
               })())(function(floorDb) {
                 return bind32(liftEffect12($$new(0)))(function(anchor) {
-                  return discard14(liftEffect12(bind210(nowMs)(flip(write)(anchor))))(function() {
+                  return discard14(liftEffect12(bind211(nowMs)(flip(write)(anchor))))(function() {
                     return discard14(for_33(steps(p2))(function(s) {
-                      return discard14(modify_6(function(v) {
-                        var $1284 = {};
-                        for (var $1285 in v) {
-                          if ({}.hasOwnProperty.call(v, $1285)) {
-                            $1284[$1285] = v[$1285];
+                      return discard14(modify_7(function(v) {
+                        var $1302 = {};
+                        for (var $1303 in v) {
+                          if ({}.hasOwnProperty.call(v, $1303)) {
+                            $1302[$1303] = v[$1303];
                           }
                           ;
                         }
                         ;
-                        $1284.sweepAt = new Just(s.index);
-                        return $1284;
+                        $1302.sweepAt = new Just(s.index);
+                        return $1302;
                       }))(function() {
                         return bind32(liftEffect12(nowMs))(function(tNow) {
                           return bind32(liftEffect12(read(anchor)))(function(t0was) {
                             var slot1 = t0was + toNumber(startsAt(p2)(s.index));
-                            return discard14(when8(slot1 < tNow)(liftEffect12(write(t0was + (tNow - slot1))(anchor))))(function() {
+                            return discard14(when9(slot1 < tNow)(liftEffect12(write(t0was + (tNow - slot1))(anchor))))(function() {
                               return bind32(liftEffect12(read(anchor)))(function(t0) {
                                 var fireAt = t0 + toNumber(startsAt(p2)(s.index) + p2.settleMs | 0);
                                 return bind32(liftEffect12(nowMs))(function(tIn) {
@@ -35929,7 +36854,7 @@
                                     set: s.cv,
                                     esx: s.esx
                                   })))))))(function() {
-                                    return discard14(when8(p2.port !== "")(liftEffect12(for_24(s.cc)(function(c) {
+                                    return discard14(when9(p2.port !== "")(liftEffect12(for_24(s.cc)(function(c) {
                                       return sendCc({
                                         port: p2.port,
                                         channel: c.channel,
@@ -35941,17 +36866,17 @@
                                         return bind32(liftEffect12(at2))(function(mk) {
                                           return bind32(liftEffect12(nowMs))(function(tMk) {
                                             return discard14(for_13(mk)(function(t) {
-                                              return modify_6(function(s0) {
-                                                var $1287 = {};
-                                                for (var $1288 in s0) {
-                                                  if ({}.hasOwnProperty.call(s0, $1288)) {
-                                                    $1287[$1288] = s0[$1288];
+                                              return modify_7(function(s0) {
+                                                var $1305 = {};
+                                                for (var $1306 in s0) {
+                                                  if ({}.hasOwnProperty.call(s0, $1306)) {
+                                                    $1305[$1306] = s0[$1306];
                                                   }
                                                   ;
                                                 }
                                                 ;
-                                                $1287.schedule = snoc2(s0.schedule)(t + max111(0)(fireAt - tMk) / 1e3);
-                                                return $1287;
+                                                $1305.schedule = snoc2(s0.schedule)(t + max111(0)(fireAt - tMk) / 1e3);
+                                                return $1305;
                                               });
                                             }))(function() {
                                               return bind32(liftEffect12(nowMs))(function(tSend) {
@@ -35972,7 +36897,7 @@
                                                           ms: p2.trigger.ms
                                                         })))));
                                                       }))(function() {
-                                                        return discard14(when8(p2.port !== "")((function() {
+                                                        return discard14(when9(p2.port !== "")((function() {
                                                           if (phraseStream instanceof Just) {
                                                             return liftEffect12(sendPhrase({
                                                               port: p2.port,
@@ -36007,10 +36932,10 @@
                                                               });
                                                             }
                                                             ;
-                                                            throw new Error("Failed pattern match at Quadrat.Main (line 2191, column 18 - line 2197, column 74): " + [v.constructor.name]);
+                                                            throw new Error("Failed pattern match at Quadrat.Main (line 2193, column 18 - line 2199, column 74): " + [v.constructor.name]);
                                                           }
                                                           ;
-                                                          throw new Error("Failed pattern match at Quadrat.Main (line 2188, column 27 - line 2197, column 74): " + [phraseStream.constructor.name]);
+                                                          throw new Error("Failed pattern match at Quadrat.Main (line 2190, column 27 - line 2199, column 74): " + [phraseStream.constructor.name]);
                                                         })()))(function() {
                                                           return bind32(liftEffect12(nowMs))(function(tFire) {
                                                             return discard14(liftEffect12(mark2({
@@ -36046,7 +36971,7 @@
                         });
                       });
                     }))(function() {
-                      return discard14(modify_6(note3("the take is still open \u2014 recording the tail until it goes quiet")))(function() {
+                      return discard14(modify_7(note3("the take is still open \u2014 recording the tail until it goes quiet")))(function() {
                         return bind32(liftEffect12(nowMs))(function(tailStart) {
                           var quietAt = floorDb + tailMarginDb;
                           var listen3 = function(quietFor) {
@@ -36056,15 +36981,15 @@
                                   var waited = t - tailStart;
                                   var db = dbNow(stq);
                                   var quietFor$prime = (function() {
-                                    var $1294 = db <= quietAt;
-                                    if ($1294) {
+                                    var $1312 = db <= quietAt;
+                                    if ($1312) {
                                       return quietFor + 100;
                                     }
                                     ;
                                     return 0;
                                   })();
-                                  var $1295 = quietFor$prime >= tailQuietMs || waited >= tailMaxMs;
-                                  if ($1295) {
+                                  var $1313 = quietFor$prime >= tailQuietMs || waited >= tailMaxMs;
+                                  if ($1313) {
                                     return pure27({
                                       waited,
                                       loudest: max111(loudest)(db),
@@ -36082,16 +37007,16 @@
                           return bind32(listen3(0)(-120))(function(tail) {
                             return discard14(liftEffect12(dumpMarks))(function() {
                               return discard14(restCv1)(function() {
-                                return discard14(modify_6((function() {
-                                  var $1705 = note3("swept " + (show38(total(p2.extent)) + (" samples \xB7 tail ran " + (secs22(tail.waited / 1e3) + (" s, quiet below " + (secs22(quietAt) + (" dB (floor " + (secs22(floorDb) + (")" + (function() {
+                                return discard14(modify_7((function() {
+                                  var $1723 = note3("swept " + (show42(total(p2.extent)) + (" samples \xB7 tail ran " + (secs22(tail.waited / 1e3) + (" s, quiet below " + (secs22(quietAt) + (" dB (floor " + (secs22(floorDb) + (")" + (function() {
                                     if (tail.hitCap) {
                                       return " \u2014 CUT at the " + (secs22(tailMaxMs / 1e3) + (" s ceiling, still at " + (secs22(tail.loudest) + " dB")));
                                     }
                                     ;
                                     return "";
                                   })())))))))));
-                                  return function($1706) {
-                                    return $1705((function(v) {
+                                  return function($1724) {
+                                    return $1723((function(v) {
                                       return {
                                         kind: v.kind,
                                         bars: v.bars,
@@ -36159,6 +37084,8 @@
                                         twisterHeardBank: v.twisterHeardBank,
                                         twisterFollow: v.twisterFollow,
                                         looperSaveName: v.looperSaveName,
+                                        calTab: v.calTab,
+                                        calLatency: v.calLatency,
                                         calLabel: v.calLabel,
                                         calModule: v.calModule,
                                         calWhere: v.calWhere,
@@ -36185,7 +37112,7 @@
                                         sweepOpen: false,
                                         swept: true
                                       };
-                                    })($1706));
+                                    })($1724));
                                   };
                                 })()))(function() {
                                   return bind32(get5)(function(st1) {
@@ -36194,7 +37121,7 @@
                                       schedule: st1.schedule
                                     })))(function() {
                                       return discard14(handleAction2(dictMonadAff)(Close.value))(function() {
-                                        return when8(st1.dry)((function() {
+                                        return when9(st1.dry)((function() {
                                           var settle = function(n) {
                                             return bind32(get5)(function(stw) {
                                               return unless3(n <= 0 || maybe(false)(function(v) {
@@ -36208,10 +37135,10 @@
                                             return discard14(handleAction2(dictMonadAff)(Analyse.value))(function() {
                                               return bind32(get5)(function(st2) {
                                                 if (st2.peaks instanceof Nothing) {
-                                                  return modify_6((function() {
-                                                    var $1707 = note3("dry run: no waveform came back to measure");
-                                                    return function($1708) {
-                                                      return $1707((function(v) {
+                                                  return modify_7((function() {
+                                                    var $1725 = note3("dry run: no waveform came back to measure");
+                                                    return function($1726) {
+                                                      return $1725((function(v) {
                                                         return {
                                                           kind: v.kind,
                                                           bars: v.bars,
@@ -36282,6 +37209,8 @@
                                                           twisterHeardBank: v.twisterHeardBank,
                                                           twisterFollow: v.twisterFollow,
                                                           looperSaveName: v.looperSaveName,
+                                                          calTab: v.calTab,
+                                                          calLatency: v.calLatency,
                                                           calLabel: v.calLabel,
                                                           calModule: v.calModule,
                                                           calWhere: v.calWhere,
@@ -36305,14 +37234,14 @@
                                                           calModules: v.calModules,
                                                           dry: false
                                                         };
-                                                      })($1708));
+                                                      })($1726));
                                                     };
                                                   })());
                                                 }
                                                 ;
                                                 if (st2.peaks instanceof Just) {
                                                   var total2 = max111(1e-3)(heldSecs(st2));
-                                                  var bounds = map58(function(r) {
+                                                  var bounds = map59(function(r) {
                                                     return {
                                                       start: r.start,
                                                       end: r.end
@@ -36320,15 +37249,15 @@
                                                   })(st2.regions);
                                                   var ds = settledFor(st2.peaks.value0)(total2)(bounds);
                                                   var cut2 = length3(filter2(identity15)(zipWith2(overlapping)(ds)(bounds)));
-                                                  var paced = map58(function(d) {
+                                                  var paced = map59(function(d) {
                                                     return clamp9(200)(3e4)(round2(d.decay * 1e3) + 300 | 0);
                                                   })(ds);
-                                                  var $1298 = $$null2(paced);
-                                                  if ($1298) {
-                                                    return modify_6((function() {
-                                                      var $1709 = note3("dry run: the take did not divide, so no timings were measured \u2014 divide it by hand and look at what came back");
-                                                      return function($1710) {
-                                                        return $1709((function(v) {
+                                                  var $1316 = $$null2(paced);
+                                                  if ($1316) {
+                                                    return modify_7((function() {
+                                                      var $1727 = note3("dry run: the take did not divide, so no timings were measured \u2014 divide it by hand and look at what came back");
+                                                      return function($1728) {
+                                                        return $1727((function(v) {
                                                           return {
                                                             kind: v.kind,
                                                             bars: v.bars,
@@ -36399,6 +37328,8 @@
                                                             twisterHeardBank: v.twisterHeardBank,
                                                             twisterFollow: v.twisterFollow,
                                                             looperSaveName: v.looperSaveName,
+                                                            calTab: v.calTab,
+                                                            calLatency: v.calLatency,
                                                             calLabel: v.calLabel,
                                                             calModule: v.calModule,
                                                             calWhere: v.calWhere,
@@ -36422,24 +37353,24 @@
                                                             calModules: v.calModules,
                                                             dry: false
                                                           };
-                                                        })($1710));
+                                                        })($1728));
                                                       };
                                                     })());
                                                   }
                                                   ;
-                                                  var said2 = "dry run: paced " + (show38(length3(paced)) + (" cells, " + (fmt(toNumber(foldl2(add3)(0)(paced)) / 1e3) + (" s in total [" + (joinWith(" ")(map58(function(d) {
+                                                  var said2 = "dry run: paced " + (show42(length3(paced)) + (" cells, " + (fmt(toNumber(foldl2(add3)(0)(paced)) / 1e3) + (" s in total [" + (joinWith(" ")(map59(function(d) {
                                                     return fmt(d.decay) + "s";
                                                   })(ds)) + ("], silence called at " + (fmt(100 * fromMaybe(0)(map121(function(v) {
                                                     return v.thr;
                                                   })(head(ds)))) + ("% of the loudest bucket" + (function() {
-                                                    var $1299 = cut2 > 0;
-                                                    if ($1299) {
-                                                      return " \u2014 but " + (show38(cut2) + (" were still sounding when cut at " + (show38(max22(st2.sweep.spacingMs)(dryProbeMs)) + (" ms, so those are lower bounds. Raise spacing past " + (show38(foldl2(max22)(0)(paced)) + " ms and measure again")))));
+                                                    var $1317 = cut2 > 0;
+                                                    if ($1317) {
+                                                      return " \u2014 but " + (show42(cut2) + (" were still sounding when cut at " + (show42(max22(st2.sweep.spacingMs)(dryProbeMs)) + (" ms, so those are lower bounds. Raise spacing past " + (show42(foldl2(max22)(0)(paced)) + " ms and measure again")))));
                                                     }
                                                     ;
                                                     return "";
                                                   })()))))))));
-                                                  return discard14(modify_6(function(x) {
+                                                  return discard14(modify_7(function(x) {
                                                     return note3(said2)({
                                                       kind: x.kind,
                                                       bars: x.bars,
@@ -36509,6 +37440,8 @@
                                                       twisterHeardBank: x.twisterHeardBank,
                                                       twisterFollow: x.twisterFollow,
                                                       looperSaveName: x.looperSaveName,
+                                                      calTab: x.calTab,
+                                                      calLatency: x.calLatency,
                                                       calLabel: x.calLabel,
                                                       calModule: x.calModule,
                                                       calWhere: x.calWhere,
@@ -36558,7 +37491,7 @@
                                                   });
                                                 }
                                                 ;
-                                                throw new Error("Failed pattern match at Quadrat.Main (line 2290, column 5 - line 2345, column 50): " + [st2.peaks.constructor.name]);
+                                                throw new Error("Failed pattern match at Quadrat.Main (line 2292, column 5 - line 2347, column 50): " + [st2.peaks.constructor.name]);
                                               });
                                             });
                                           });
@@ -36587,17 +37520,17 @@
       return for_13(kindOf(l))(function(k) {
         return discard14((function() {
           if (k instanceof Bars2) {
-            return modify_6(function(v) {
-              var $1302 = {};
-              for (var $1303 in v) {
-                if ({}.hasOwnProperty.call(v, $1303)) {
-                  $1302[$1303] = v[$1303];
+            return modify_7(function(v) {
+              var $1320 = {};
+              for (var $1321 in v) {
+                if ({}.hasOwnProperty.call(v, $1321)) {
+                  $1320[$1321] = v[$1321];
                 }
                 ;
               }
               ;
-              $1302.bars = k.value0;
-              return $1302;
+              $1320.bars = k.value0;
+              return $1320;
             });
           }
           ;
@@ -36605,7 +37538,7 @@
         })())(function() {
           return discard14(handleAction2(dictMonadAff)(new PickKind(k)))(function() {
             return bind32(get5)(function(st) {
-              return when8(notEq10(st.fill)(Played.value))(handleAction2(dictMonadAff)(new FillBy(Played.value)));
+              return when9(notEq10(st.fill)(Played.value))(handleAction2(dictMonadAff)(new FillBy(Played.value)));
             });
           });
         });
@@ -36621,8 +37554,8 @@
     var setCellCv1 = setCellCv(dictMonadAff);
     var captureOn1 = captureOn(dictMonadAff);
     var start4 = start3(dictMonadAff);
-    var handle3 = handle2(dictMonadAff);
-    var handle1 = handle(dictMonadAff);
+    var handle4 = handle3(dictMonadAff);
+    var handle1 = handle2(dictMonadAff);
     var restCv1 = restCv(dictMonadAff);
     var hushPhrase1 = hushPhrase(dictMonadAff);
     return function(v) {
@@ -36634,12 +37567,12 @@
         if (otherwise) {
           return bind32(liftAff2(one2(v.value1)))(function(r) {
             if (r instanceof Left) {
-              return modify_6(note3("calibration " + (v.value1 + (": " + r.value0))));
+              return modify_7(note3("calibration " + (v.value1 + (": " + r.value0))));
             }
             ;
             if (r instanceof Right) {
               if ($$null2(r.value0.points)) {
-                return modify_6(note3("calibration " + (v.value1 + " has no usable points")));
+                return modify_7(note3("calibration " + (v.value1 + " has no usable points")));
               }
               ;
               if (otherwise) {
@@ -36655,16 +37588,16 @@
                     return v1.axis;
                   })(index2(st0.sweep.params)(v.value0)));
                   var hi = min1(thi)((lo + cells3 | 0) - 1 | 0);
-                  return discard14(modify_6(function(st) {
-                    var $1309 = {};
-                    for (var $1310 in st) {
-                      if ({}.hasOwnProperty.call(st, $1310)) {
-                        $1309[$1310] = st[$1310];
+                  return discard14(modify_7(function(st) {
+                    var $1327 = {};
+                    for (var $1328 in st) {
+                      if ({}.hasOwnProperty.call(st, $1328)) {
+                        $1327[$1328] = st[$1328];
                       }
                       ;
                     }
                     ;
-                    $1309.sweep = fixPitch({
+                    $1327.sweep = fixPitch({
                       encoding: st.sweep.encoding,
                       extent: st.sweep.extent,
                       trigger: st.sweep.trigger,
@@ -36704,23 +37637,23 @@
                         };
                       })(st.sweep.params))
                     });
-                    return $1309;
+                    return $1327;
                   }))(function() {
                     return bind32(get5)(function(stp) {
                       return discard14(liftEffect12(remember(stp.sweep)))(function() {
-                        var saidHi = fromMaybe(hi)(bind113(index2(stp.sweep.params)(v.value0))((function() {
-                          var $1711 = map121(function(v1) {
+                        var saidHi = fromMaybe(hi)(bind114(index2(stp.sweep.params)(v.value0))((function() {
+                          var $1729 = map121(function(v1) {
                             return v1.noteHi;
                           });
-                          return function($1712) {
-                            return $1711((function(v1) {
+                          return function($1730) {
+                            return $1729((function(v1) {
                               return v1.pitch;
-                            })($1712));
+                            })($1730));
                           };
                         })()));
-                        return modify_6(note3(v.value1 + (": " + (noteName2(lo) + ("\u2013" + (noteName2(saidHi) + (" (measured " + (noteName2(tlo) + ("\u2013" + (noteName2(thi) + (", " + (show38(length3(r.value0.points)) + (" points)" + (function() {
-                          var $1312 = saidHi > thi;
-                          if ($1312) {
+                        return modify_7(note3(v.value1 + (": " + (noteName2(lo) + ("\u2013" + (noteName2(saidHi) + (" (measured " + (noteName2(tlo) + ("\u2013" + (noteName2(thi) + (", " + (show42(length3(r.value0.points)) + (" points)" + (function() {
+                          var $1330 = saidHi > thi;
+                          if ($1330) {
                             return " \u2014 the top of this run is past what the table measures, where the realiser clamps and every note above it comes back the same";
                           }
                           ;
@@ -36734,7 +37667,7 @@
               ;
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Main (line 674, column 9 - line 750, column 51): " + [r.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Main (line 676, column 9 - line 752, column 51): " + [r.constructor.name]);
           });
         }
         ;
@@ -36745,70 +37678,70 @@
           return discard14(handleAction2(dictMonadAff)(FetchDeclared.value))(function() {
             return bind32(liftEffect12(restore(emptyPlan)))(function(pl) {
               return bind32(liftEffect12(loadRun))(function(rn) {
-                return discard14(modify_6(function(v1) {
-                  var $1316 = {};
-                  for (var $1317 in v1) {
-                    if ({}.hasOwnProperty.call(v1, $1317)) {
-                      $1316[$1317] = v1[$1317];
+                return discard14(modify_7(function(v1) {
+                  var $1334 = {};
+                  for (var $1335 in v1) {
+                    if ({}.hasOwnProperty.call(v1, $1335)) {
+                      $1334[$1335] = v1[$1335];
                     }
                     ;
                   }
                   ;
-                  $1316.name = n;
-                  $1316.sweep = pl;
-                  $1316.schedule = rn.schedule;
-                  $1316.equalN = clamp9(2)(128)(total(pl.extent));
-                  return $1316;
+                  $1334.name = n;
+                  $1334.sweep = pl;
+                  $1334.schedule = rn.schedule;
+                  $1334.equalN = clamp9(2)(128)(total(pl.extent));
+                  return $1334;
                 }))(function() {
                   return bind32(liftAff2(list))(function(cal) {
-                    return discard14(modify_6((function() {
+                    return discard14(modify_7((function() {
                       if (cal instanceof Left) {
                         return function(v1) {
-                          var $1320 = {};
-                          for (var $1321 in v1) {
-                            if ({}.hasOwnProperty.call(v1, $1321)) {
-                              $1320[$1321] = v1[$1321];
+                          var $1338 = {};
+                          for (var $1339 in v1) {
+                            if ({}.hasOwnProperty.call(v1, $1339)) {
+                              $1338[$1339] = v1[$1339];
                             }
                             ;
                           }
                           ;
-                          $1320.tables = [];
-                          $1320.tablesErr = "calibrations unavailable: " + cal.value0;
-                          return $1320;
+                          $1338.tables = [];
+                          $1338.tablesErr = "calibrations unavailable: " + cal.value0;
+                          return $1338;
                         };
                       }
                       ;
                       if (cal instanceof Right) {
                         return function(v1) {
-                          var $1324 = {};
-                          for (var $1325 in v1) {
-                            if ({}.hasOwnProperty.call(v1, $1325)) {
-                              $1324[$1325] = v1[$1325];
+                          var $1342 = {};
+                          for (var $1343 in v1) {
+                            if ({}.hasOwnProperty.call(v1, $1343)) {
+                              $1342[$1343] = v1[$1343];
                             }
                             ;
                           }
                           ;
-                          $1324.tables = cal.value0;
-                          $1324.tablesErr = "";
-                          return $1324;
+                          $1342.tables = cal.value0;
+                          $1342.tablesErr = "";
+                          return $1342;
                         };
                       }
                       ;
-                      throw new Error("Failed pattern match at Quadrat.Main (line 783, column 15 - line 785, column 60): " + [cal.constructor.name]);
+                      throw new Error("Failed pattern match at Quadrat.Main (line 785, column 15 - line 787, column 60): " + [cal.constructor.name]);
                     })()))(function() {
                       return discard14($$void12(liftAff2(attempt(toAffE(openMidi)))))(function() {
                         return bind32(liftAff2(attempt(toAffE(sourceLabels))))(function(lab) {
-                          return discard14(modify_6(function(v1) {
-                            var $1328 = {};
-                            for (var $1329 in v1) {
-                              if ({}.hasOwnProperty.call(v1, $1329)) {
-                                $1328[$1329] = v1[$1329];
+                          return discard14(modify_7(function(v1) {
+                            var $1346 = {};
+                            for (var $1347 in v1) {
+                              if ({}.hasOwnProperty.call(v1, $1347)) {
+                                $1346[$1347] = v1[$1347];
                               }
                               ;
                             }
                             ;
-                            $1328.srcNames = either($$const([]))(identity15)(lab);
-                            return $1328;
+                            $1346.srcNames = either($$const([]))(identity15)(lab);
+                            return $1346;
                           }))(function() {
                             return discard14(handleAction2(dictMonadAff)(RefreshSets.value))(function() {
                               return bind32(liftEffect12(traverse4(function(pg) {
@@ -36819,17 +37752,17 @@
                                   });
                                 })(loadWidth(pageKey(pg))(sideWidth));
                               })([Bench.value, Score.value, JamPage.value, LoopPage.value, CalibratePage.value])))(function(widths) {
-                                return discard14(modify_6(function(v1) {
-                                  var $1331 = {};
-                                  for (var $1332 in v1) {
-                                    if ({}.hasOwnProperty.call(v1, $1332)) {
-                                      $1331[$1332] = v1[$1332];
+                                return discard14(modify_7(function(v1) {
+                                  var $1349 = {};
+                                  for (var $1350 in v1) {
+                                    if ({}.hasOwnProperty.call(v1, $1350)) {
+                                      $1349[$1350] = v1[$1350];
                                     }
                                     ;
                                   }
                                   ;
-                                  $1331.sides = fromFoldable1(widths);
-                                  return $1331;
+                                  $1349.sides = fromFoldable1(widths);
+                                  return $1349;
                                 }))(function() {
                                   return discard14(liftEffect12(connect2(defaultUrl)))(function() {
                                     return discard14(liftEffect12(start2))(function() {
@@ -36854,7 +37787,7 @@
                                             return pure27(unit);
                                           }
                                           ;
-                                          throw new Error("Failed pattern match at Quadrat.Main (line 816, column 36 - line 819, column 27): " + [v1.constructor.name]);
+                                          throw new Error("Failed pattern match at Quadrat.Main (line 818, column 36 - line 821, column 27): " + [v1.constructor.name]);
                                         });
                                       });
                                     });
@@ -36877,7 +37810,7 @@
       if (v instanceof Poll) {
         return bind32(get5)(function(before) {
           return discard14(liftEffect12(setArmed(before.armed)))(function() {
-            return discard14(modify_6(function(s0) {
+            return discard14(modify_7(function(s0) {
               return {
                 against: s0.against,
                 armed: s0.armed,
@@ -36897,6 +37830,7 @@
                 calJack: s0.calJack,
                 calKept: s0.calKept,
                 calLabel: s0.calLabel,
+                calLatency: s0.calLatency,
                 calModule: s0.calModule,
                 calModules: s0.calModules,
                 calMonitored: s0.calMonitored,
@@ -36904,6 +37838,7 @@
                 calSaid: s0.calSaid,
                 calSource: s0.calSource,
                 calStep: s0.calStep,
+                calTab: s0.calTab,
                 calTo: s0.calTo,
                 calTuning: s0.calTuning,
                 calWhere: s0.calWhere,
@@ -36973,20 +37908,20 @@
               };
             }))(function() {
               return bind32(liftEffect12(cameBack))(function(back2) {
-                return discard14(when8(back2)(handleAction2(dictMonadAff)(FetchDeclared.value)))(function() {
+                return discard14(when9(back2)(handleAction2(dictMonadAff)(FetchDeclared.value)))(function() {
                   return bind32(liftEffect12(latest))(function(snap) {
                     return bind32(liftEffect12(latestPeaks))(function(pk) {
-                      return discard14(modify_6(function(s) {
-                        var $1341 = {};
-                        for (var $1342 in s) {
-                          if ({}.hasOwnProperty.call(s, $1342)) {
-                            $1341[$1342] = s[$1342];
+                      return discard14(modify_7(function(s) {
+                        var $1359 = {};
+                        for (var $1360 in s) {
+                          if ({}.hasOwnProperty.call(s, $1360)) {
+                            $1359[$1360] = s[$1360];
                           }
                           ;
                         }
                         ;
-                        $1341.looper = snap;
-                        $1341.peaks = (function() {
+                        $1359.looper = snap;
+                        $1359.peaks = (function() {
                           if (isJust(s.opened)) {
                             return s.peaks;
                           }
@@ -36997,11 +37932,11 @@
                           ;
                           return pk;
                         })();
-                        return $1341;
+                        return $1359;
                       }))(function() {
                         return discard14(poll2(before.looper)(pk))(function() {
                           return discard14(bind32(get5)(function(stw) {
-                            return when8(stw.sweep.source === "")(for_13(bind113(stw.looper)(function(top3) {
+                            return when9(stw.sweep.source === "")(for_13(bind114(stw.looper)(function(top3) {
                               return find2(function(v1) {
                                 return v1.available;
                               })(top3.sources);
@@ -37016,41 +37951,41 @@
                               var had = maybe(false)(function(v1) {
                                 return v1.holds;
                               })(cap(before));
-                              return discard14(when8(has && !had)(discard14(modify_6(function(v1) {
-                                var $1344 = {};
-                                for (var $1345 in v1) {
-                                  if ({}.hasOwnProperty.call(v1, $1345)) {
-                                    $1344[$1345] = v1[$1345];
+                              return discard14(when9(has && !had)(discard14(modify_7(function(v1) {
+                                var $1362 = {};
+                                for (var $1363 in v1) {
+                                  if ({}.hasOwnProperty.call(v1, $1363)) {
+                                    $1362[$1363] = v1[$1363];
                                   }
                                   ;
                                 }
                                 ;
-                                $1344.shownSecs = Nothing.value;
-                                return $1344;
+                                $1362.shownSecs = Nothing.value;
+                                return $1362;
                               }))(function() {
                                 return send1(new CapturePeaks(buckets));
                               })))(function() {
                                 return bind32(get5)(function(opened) {
                                   return discard14(for_13(cap(opened))(function(c) {
-                                    return when8(opened.armed && (c.on && !opened.capOpened))(modify_6(function(v1) {
-                                      var $1347 = {};
-                                      for (var $1348 in v1) {
-                                        if ({}.hasOwnProperty.call(v1, $1348)) {
-                                          $1347[$1348] = v1[$1348];
+                                    return when9(opened.armed && (c.on && !opened.capOpened))(modify_7(function(v1) {
+                                      var $1365 = {};
+                                      for (var $1366 in v1) {
+                                        if ({}.hasOwnProperty.call(v1, $1366)) {
+                                          $1365[$1366] = v1[$1366];
                                         }
                                         ;
                                       }
                                       ;
-                                      $1347.capOpened = true;
-                                      return $1347;
+                                      $1365.capOpened = true;
+                                      return $1365;
                                     }));
                                   }))(function() {
                                     return bind32(get5)(function(st) {
                                       return discard14(for_13(cap(st))(function(c) {
-                                        return when8(st.armed && (st.capOpened && !c.on))(modify_6((function() {
-                                          var $1713 = note3("closed itself: " + (fmt(c.secs) + " s"));
-                                          return function($1714) {
-                                            return $1713((function(v1) {
+                                        return when9(st.armed && (st.capOpened && !c.on))(modify_7((function() {
+                                          var $1731 = note3("closed itself: " + (fmt(c.secs) + " s"));
+                                          return function($1732) {
+                                            return $1731((function(v1) {
                                               return {
                                                 kind: v1.kind,
                                                 bars: v1.bars,
@@ -37120,6 +38055,8 @@
                                                 twisterHeardBank: v1.twisterHeardBank,
                                                 twisterFollow: v1.twisterFollow,
                                                 looperSaveName: v1.looperSaveName,
+                                                calTab: v1.calTab,
+                                                calLatency: v1.calLatency,
                                                 calLabel: v1.calLabel,
                                                 calModule: v1.calModule,
                                                 calWhere: v1.calWhere,
@@ -37144,33 +38081,33 @@
                                                 armed: false,
                                                 waiting: true
                                               };
-                                            })($1714));
+                                            })($1732));
                                           };
                                         })()));
                                       }))(function() {
                                         return bind32(get5)(function(st2) {
                                           return discard14(for_13(cap(st2))(function(c) {
-                                            return when8(st2.waiting && c.holds)(discard14(modify_6(function(v1) {
-                                              var $1350 = {};
-                                              for (var $1351 in v1) {
-                                                if ({}.hasOwnProperty.call(v1, $1351)) {
-                                                  $1350[$1351] = v1[$1351];
+                                            return when9(st2.waiting && c.holds)(discard14(modify_7(function(v1) {
+                                              var $1368 = {};
+                                              for (var $1369 in v1) {
+                                                if ({}.hasOwnProperty.call(v1, $1369)) {
+                                                  $1368[$1369] = v1[$1369];
                                                 }
                                                 ;
                                               }
                                               ;
-                                              $1350.waiting = false;
-                                              return $1350;
+                                              $1368.waiting = false;
+                                              return $1368;
                                             }))(function() {
                                               return handleAction2(dictMonadAff)(Analyse.value);
                                             }));
                                           }))(function() {
                                             return bind32(get5)(function(filled) {
                                               return discard14(for_13(cap(filled))(function(c) {
-                                                return when8(c.full && !filled.overran)(modify_6((function() {
-                                                  var $1715 = note3("the capture filled at " + (fmt(c.capSecs) + " s and stopped \u2014 raise --capture-secs on the daemon"));
-                                                  return function($1716) {
-                                                    return $1715((function(v1) {
+                                                return when9(c.full && !filled.overran)(modify_7((function() {
+                                                  var $1733 = note3("the capture filled at " + (fmt(c.capSecs) + " s and stopped \u2014 raise --capture-secs on the daemon"));
+                                                  return function($1734) {
+                                                    return $1733((function(v1) {
                                                       return {
                                                         kind: v1.kind,
                                                         bars: v1.bars,
@@ -37241,6 +38178,8 @@
                                                         twisterHeardBank: v1.twisterHeardBank,
                                                         twisterFollow: v1.twisterFollow,
                                                         looperSaveName: v1.looperSaveName,
+                                                        calTab: v1.calTab,
+                                                        calLatency: v1.calLatency,
                                                         calLabel: v1.calLabel,
                                                         calModule: v1.calModule,
                                                         calWhere: v1.calWhere,
@@ -37264,7 +38203,7 @@
                                                         calModules: v1.calModules,
                                                         overran: true
                                                       };
-                                                    })($1716));
+                                                    })($1734));
                                                   };
                                                 })()));
                                               }))(function() {
@@ -37273,41 +38212,41 @@
                                                     return bind32(liftEffect12(inPorts))(function(ins2) {
                                                       return bind32(liftEffect12(midiAvailable))(function(ok) {
                                                         return bind32(get5)(function(st4) {
-                                                          return discard14(when8(ok !== st4.midiOk)(modify_6(function(v1) {
-                                                            var $1353 = {};
-                                                            for (var $1354 in v1) {
-                                                              if ({}.hasOwnProperty.call(v1, $1354)) {
-                                                                $1353[$1354] = v1[$1354];
+                                                          return discard14(when9(ok !== st4.midiOk)(modify_7(function(v1) {
+                                                            var $1371 = {};
+                                                            for (var $1372 in v1) {
+                                                              if ({}.hasOwnProperty.call(v1, $1372)) {
+                                                                $1371[$1372] = v1[$1372];
                                                               }
                                                               ;
                                                             }
                                                             ;
-                                                            $1353.midiOk = ok;
-                                                            return $1353;
+                                                            $1371.midiOk = ok;
+                                                            return $1371;
                                                           })))(function() {
-                                                            return discard14(when8(length3(hs) !== length3(st4.heard))(modify_6(function(v1) {
-                                                              var $1356 = {};
-                                                              for (var $1357 in v1) {
-                                                                if ({}.hasOwnProperty.call(v1, $1357)) {
-                                                                  $1356[$1357] = v1[$1357];
+                                                            return discard14(when9(length3(hs) !== length3(st4.heard))(modify_7(function(v1) {
+                                                              var $1374 = {};
+                                                              for (var $1375 in v1) {
+                                                                if ({}.hasOwnProperty.call(v1, $1375)) {
+                                                                  $1374[$1375] = v1[$1375];
                                                                 }
                                                                 ;
                                                               }
                                                               ;
-                                                              $1356.heard = hs;
-                                                              return $1356;
+                                                              $1374.heard = hs;
+                                                              return $1374;
                                                             })))(function() {
-                                                              return when8(notEq6(ins2)(st4.midiIn))(modify_6(function(v1) {
-                                                                var $1359 = {};
-                                                                for (var $1360 in v1) {
-                                                                  if ({}.hasOwnProperty.call(v1, $1360)) {
-                                                                    $1359[$1360] = v1[$1360];
+                                                              return when9(notEq6(ins2)(st4.midiIn))(modify_7(function(v1) {
+                                                                var $1377 = {};
+                                                                for (var $1378 in v1) {
+                                                                  if ({}.hasOwnProperty.call(v1, $1378)) {
+                                                                    $1377[$1378] = v1[$1378];
                                                                   }
                                                                   ;
                                                                 }
                                                                 ;
-                                                                $1359.midiIn = ins2;
-                                                                return $1359;
+                                                                $1377.midiIn = ins2;
+                                                                return $1377;
                                                               }));
                                                             });
                                                           });
@@ -37316,33 +38255,33 @@
                                                     });
                                                   }))(function() {
                                                     return bind32(get5)(function(st3) {
-                                                      return when8(st3.sweepOpen || isJust(st3.modal))(bind32(liftEffect12(ports))(function(ps) {
+                                                      return when9(st3.sweepOpen || isJust(st3.modal))(bind32(liftEffect12(ports))(function(ps) {
                                                         return bind32(liftEffect12(midiWhy))(function(why) {
-                                                          return discard14(when8(why !== st3.midiWhy)(modify_6(function(v1) {
-                                                            var $1362 = {};
-                                                            for (var $1363 in v1) {
-                                                              if ({}.hasOwnProperty.call(v1, $1363)) {
-                                                                $1362[$1363] = v1[$1363];
+                                                          return discard14(when9(why !== st3.midiWhy)(modify_7(function(v1) {
+                                                            var $1380 = {};
+                                                            for (var $1381 in v1) {
+                                                              if ({}.hasOwnProperty.call(v1, $1381)) {
+                                                                $1380[$1381] = v1[$1381];
                                                               }
                                                               ;
                                                             }
                                                             ;
-                                                            $1362.midiWhy = why;
-                                                            return $1362;
+                                                            $1380.midiWhy = why;
+                                                            return $1380;
                                                           })))(function() {
-                                                            return when8(notEq6(ps)(st3.midiPorts))(discard14(modify_6(function(v1) {
-                                                              var $1365 = {};
-                                                              for (var $1366 in v1) {
-                                                                if ({}.hasOwnProperty.call(v1, $1366)) {
-                                                                  $1365[$1366] = v1[$1366];
+                                                            return when9(notEq6(ps)(st3.midiPorts))(discard14(modify_7(function(v1) {
+                                                              var $1383 = {};
+                                                              for (var $1384 in v1) {
+                                                                if ({}.hasOwnProperty.call(v1, $1384)) {
+                                                                  $1383[$1384] = v1[$1384];
                                                                 }
                                                                 ;
                                                               }
                                                               ;
-                                                              $1365.midiPorts = ps;
-                                                              return $1365;
+                                                              $1383.midiPorts = ps;
+                                                              return $1383;
                                                             }))(function() {
-                                                              return unless3($$null2(ps))(modify_6(note3(show38(length3(ps)) + " MIDI ports")));
+                                                              return unless3($$null2(ps))(modify_7(note3(show42(length3(ps)) + " MIDI ports")));
                                                             }));
                                                           });
                                                         });
@@ -37385,8 +38324,8 @@
                   }
                   ;
                   if (st.against instanceof Nothing) {
-                    var $1371 = want === "";
-                    if ($1371) {
+                    var $1389 = want === "";
+                    if ($1389) {
                       return Nothing.value;
                     }
                     ;
@@ -37395,22 +38334,22 @@
                     })(r.value0);
                   }
                   ;
-                  throw new Error("Failed pattern match at Quadrat.Main (line 939, column 20 - line 941, column 94): " + [st.against.constructor.name]);
+                  throw new Error("Failed pattern match at Quadrat.Main (line 941, column 20 - line 943, column 94): " + [st.against.constructor.name]);
                 })();
-                return discard14(modify_6(function(v1) {
-                  var $1372 = {};
-                  for (var $1373 in v1) {
-                    if ({}.hasOwnProperty.call(v1, $1373)) {
-                      $1372[$1373] = v1[$1373];
+                return discard14(modify_7(function(v1) {
+                  var $1390 = {};
+                  for (var $1391 in v1) {
+                    if ({}.hasOwnProperty.call(v1, $1391)) {
+                      $1390[$1391] = v1[$1391];
                     }
                     ;
                   }
                   ;
-                  $1372.declared = r.value0;
-                  return $1372;
+                  $1390.declared = r.value0;
+                  return $1390;
                 }))(function() {
-                  return when8(eq9(st.page)(Score.value))(for_13(keep2)(function(c) {
-                    return when8(notEq7(map121(function(v1) {
+                  return when9(eq9(st.page)(Score.value))(for_13(keep2)(function(c) {
+                    return when9(notEq7(map121(function(v1) {
                       return v1.hash;
                     })(st.against))(new Just(c.hash)))(handleAction2(dictMonadAff)(new PlayAgainst(c)));
                   }));
@@ -37420,21 +38359,21 @@
           }
           ;
           if (r instanceof Left) {
-            return modify_6(function(v1) {
-              var $1376 = {};
-              for (var $1377 in v1) {
-                if ({}.hasOwnProperty.call(v1, $1377)) {
-                  $1376[$1377] = v1[$1377];
+            return modify_7(function(v1) {
+              var $1394 = {};
+              for (var $1395 in v1) {
+                if ({}.hasOwnProperty.call(v1, $1395)) {
+                  $1394[$1395] = v1[$1395];
                 }
                 ;
               }
               ;
-              $1376.declared = [];
-              return $1376;
+              $1394.declared = [];
+              return $1394;
             });
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 932, column 5 - line 947, column 46): " + [r.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 934, column 5 - line 949, column 46): " + [r.constructor.name]);
         });
       }
       ;
@@ -37443,7 +38382,7 @@
           return for_13(find2(function(x) {
             return x.hash === v.value0;
           })(st0.declared))(function(c) {
-            return when8(notEq7(map121(function(v1) {
+            return when9(notEq7(map121(function(v1) {
               return v1.hash;
             })(st0.against))(new Just(v.value0)))(handleAction2(dictMonadAff)(new PlayAgainst(c)));
           });
@@ -37453,122 +38392,122 @@
       if (v instanceof PlayAgainst) {
         return bind32(get5)(function(st0) {
           return discard14(liftEffect12(rememberPick((function() {
-            var $1381 = eq24(map121(function(v1) {
+            var $1399 = eq25(map121(function(v1) {
               return v1.hash;
             })(st0.against))(new Just(v.value0.hash));
-            if ($1381) {
+            if ($1399) {
               return "";
             }
             ;
             return v.value0.hash;
           })())))(function() {
-            return discard14(modify_6(function(st) {
-              var $1382 = eq24(map121(function(v1) {
+            return discard14(modify_7(function(st) {
+              var $1400 = eq25(map121(function(v1) {
                 return v1.hash;
               })(st.against))(new Just(v.value0.hash));
-              if ($1382) {
-                var $1383 = {};
-                for (var $1384 in st) {
-                  if ({}.hasOwnProperty.call(st, $1384)) {
-                    $1383[$1384] = st[$1384];
+              if ($1400) {
+                var $1401 = {};
+                for (var $1402 in st) {
+                  if ({}.hasOwnProperty.call(st, $1402)) {
+                    $1401[$1402] = st[$1402];
                   }
                   ;
                 }
                 ;
-                $1383.against = Nothing.value;
-                return $1383;
+                $1401.against = Nothing.value;
+                return $1401;
               }
               ;
               var k = (function() {
-                var $1386 = isPhrase(v.value0);
-                if ($1386) {
+                var $1404 = isPhrase(v.value0);
+                if ($1404) {
                   return Phrase.value;
                 }
                 ;
                 return ChordHits.value;
               })();
-              var $1397 = {};
-              for (var $1398 in st) {
-                if ({}.hasOwnProperty.call(st, $1398)) {
-                  $1397[$1398] = st[$1398];
+              var $1415 = {};
+              for (var $1416 in st) {
+                if ({}.hasOwnProperty.call(st, $1416)) {
+                  $1415[$1416] = st[$1416];
                 }
                 ;
               }
               ;
-              $1397.against = new Just(v.value0);
-              $1397.kind = k;
-              $1397.divider = defaultFor(k);
-              $1397.sweep = (function() {
-                var $1394 = {};
-                for (var $1395 in st.sweep) {
-                  if ({}.hasOwnProperty.call(st.sweep, $1395)) {
-                    $1394[$1395] = st["sweep"][$1395];
+              $1415.against = new Just(v.value0);
+              $1415.kind = k;
+              $1415.divider = defaultFor(k);
+              $1415.sweep = (function() {
+                var $1412 = {};
+                for (var $1413 in st.sweep) {
+                  if ({}.hasOwnProperty.call(st.sweep, $1413)) {
+                    $1412[$1413] = st["sweep"][$1413];
                   }
                   ;
                 }
                 ;
-                $1394.centre = fromMaybe({
+                $1412.centre = fromMaybe({
                   root: -1 | 0,
                   tonality: ""
                 })(centreOfKey(v.value0.key));
-                $1394.extent = [(function() {
-                  var $1387 = isPhrase(v.value0);
-                  if ($1387) {
+                $1412.extent = [(function() {
+                  var $1405 = isPhrase(v.value0);
+                  if ($1405) {
                     return 1;
                   }
                   ;
                   return length3(v.value0.chords);
                 })()];
-                $1394.spacingMs = (function() {
-                  var $1388 = isPhrase(v.value0);
-                  if ($1388) {
+                $1412.spacingMs = (function() {
+                  var $1406 = isPhrase(v.value0);
+                  if ($1406) {
                     return clamp9(50)(2e4)(phraseMs(v.value0) + 500 | 0);
                   }
                   ;
                   return st.sweep.spacingMs;
                 })();
-                $1394.usePaced = (function() {
-                  var $1389 = isPhrase(v.value0);
-                  if ($1389) {
+                $1412.usePaced = (function() {
+                  var $1407 = isPhrase(v.value0);
+                  if ($1407) {
                     return false;
                   }
                   ;
                   return st.sweep.usePaced;
                 })();
-                $1394.trigger = (function() {
-                  var $1390 = isPhrase(v.value0);
-                  if ($1390) {
+                $1412.trigger = (function() {
+                  var $1408 = isPhrase(v.value0);
+                  if ($1408) {
                     return st.sweep.trigger;
                   }
                   ;
-                  var $1391 = {};
-                  for (var $1392 in st.sweep.trigger) {
-                    if ({}.hasOwnProperty.call(st.sweep.trigger, $1392)) {
-                      $1391[$1392] = st["sweep"]["trigger"][$1392];
+                  var $1409 = {};
+                  for (var $1410 in st.sweep.trigger) {
+                    if ({}.hasOwnProperty.call(st.sweep.trigger, $1410)) {
+                      $1409[$1410] = st["sweep"]["trigger"][$1410];
                     }
                     ;
                   }
                   ;
-                  $1391.ms = max22(200)(div17(st.sweep.spacingMs)(2));
-                  return $1391;
+                  $1409.ms = max22(200)(div17(st.sweep.spacingMs)(2));
+                  return $1409;
                 })();
-                return $1394;
+                return $1412;
               })();
-              return $1397;
+              return $1415;
             }))(function() {
               return bind32(get5)(function(st1) {
-                return when8(wantsAName(st1))(bind32(liftEffect12(slugFor(st1.kind)))(function(n) {
-                  return modify_6(function(v1) {
-                    var $1400 = {};
-                    for (var $1401 in v1) {
-                      if ({}.hasOwnProperty.call(v1, $1401)) {
-                        $1400[$1401] = v1[$1401];
+                return when9(wantsAName(st1))(bind32(liftEffect12(slugFor(st1.kind)))(function(n) {
+                  return modify_7(function(v1) {
+                    var $1418 = {};
+                    for (var $1419 in v1) {
+                      if ({}.hasOwnProperty.call(v1, $1419)) {
+                        $1418[$1419] = v1[$1419];
                       }
                       ;
                     }
                     ;
-                    $1400.name = n;
-                    return $1400;
+                    $1418.name = n;
+                    return $1418;
                   });
                 }));
               });
@@ -37582,54 +38521,54 @@
           return for_13(find2(function(k) {
             return name16(k) === v.value0;
           })(all4))((function() {
-            var $1717 = handleAction2(dictMonadAff);
-            return function($1718) {
-              return $1717(PickKind.create((function(v2) {
+            var $1735 = handleAction2(dictMonadAff);
+            return function($1736) {
+              return $1735(PickKind.create((function(v2) {
                 if (v2 instanceof Bars2) {
                   return new Bars2(st.bars);
                 }
                 ;
                 return v2;
-              })($1718)));
+              })($1736)));
             };
           })());
         });
       }
       ;
       if (v instanceof PickKind) {
-        return discard14(modify_6(function(s) {
-          var $1409 = {};
-          for (var $1410 in s) {
-            if ({}.hasOwnProperty.call(s, $1410)) {
-              $1409[$1410] = s[$1410];
+        return discard14(modify_7(function(s) {
+          var $1427 = {};
+          for (var $1428 in s) {
+            if ({}.hasOwnProperty.call(s, $1428)) {
+              $1427[$1428] = s[$1428];
             }
             ;
           }
           ;
-          $1409.kind = v.value0;
-          $1409.divider = defaultFor(v.value0);
-          $1409.fill = (function() {
+          $1427.kind = v.value0;
+          $1427.divider = defaultFor(v.value0);
+          $1427.fill = (function() {
             if (v.value0 instanceof Bars2) {
               return Played.value;
             }
             ;
             return s.fill;
           })();
-          return $1409;
+          return $1427;
         }))(function() {
           return bind32(get5)(function(st) {
-            return when8(wantsAName(st))(bind32(liftEffect12(slugFor(v.value0)))(function(n) {
-              return modify_6(function(v1) {
-                var $1412 = {};
-                for (var $1413 in v1) {
-                  if ({}.hasOwnProperty.call(v1, $1413)) {
-                    $1412[$1413] = v1[$1413];
+            return when9(wantsAName(st))(bind32(liftEffect12(slugFor(v.value0)))(function(n) {
+              return modify_7(function(v1) {
+                var $1430 = {};
+                for (var $1431 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $1431)) {
+                    $1430[$1431] = v1[$1431];
                   }
                   ;
                 }
                 ;
-                $1412.name = n;
-                return $1412;
+                $1430.name = n;
+                return $1430;
               });
             }));
           });
@@ -37637,18 +38576,18 @@
       }
       ;
       if (v instanceof SetName2) {
-        return modify_6(function(v2) {
-          var $1416 = {};
-          for (var $1417 in v2) {
-            if ({}.hasOwnProperty.call(v2, $1417)) {
-              $1416[$1417] = v2[$1417];
+        return modify_7(function(v2) {
+          var $1434 = {};
+          for (var $1435 in v2) {
+            if ({}.hasOwnProperty.call(v2, $1435)) {
+              $1434[$1435] = v2[$1435];
             }
             ;
           }
           ;
-          $1416.name = v.value0;
-          $1416.mine = v.value0 !== "";
-          return $1416;
+          $1434.name = v.value0;
+          $1434.mine = v.value0 !== "";
+          return $1434;
         });
       }
       ;
@@ -37659,43 +38598,43 @@
           }
           ;
           if (r instanceof Right) {
-            return modify_6(function(v2) {
-              var $1422 = {};
-              for (var $1423 in v2) {
-                if ({}.hasOwnProperty.call(v2, $1423)) {
-                  $1422[$1423] = v2[$1423];
+            return modify_7(function(v2) {
+              var $1440 = {};
+              for (var $1441 in v2) {
+                if ({}.hasOwnProperty.call(v2, $1441)) {
+                  $1440[$1441] = v2[$1441];
                 }
                 ;
               }
               ;
-              $1422.sets = r.value0.sets;
-              return $1422;
+              $1440.sets = r.value0.sets;
+              return $1440;
             });
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 1081, column 5 - line 1083, column 47): " + [r.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 1083, column 5 - line 1085, column 47): " + [r.constructor.name]);
         });
       }
       ;
       if (v instanceof OpenSet2) {
-        return discard14(modify_6(function(v1) {
-          var $1426 = {};
-          for (var $1427 in v1) {
-            if ({}.hasOwnProperty.call(v1, $1427)) {
-              $1426[$1427] = v1[$1427];
+        return discard14(modify_7(function(v1) {
+          var $1444 = {};
+          for (var $1445 in v1) {
+            if ({}.hasOwnProperty.call(v1, $1445)) {
+              $1444[$1445] = v1[$1445];
             }
             ;
           }
           ;
-          $1426.busy = true;
-          return $1426;
+          $1444.busy = true;
+          return $1444;
         }))(function() {
           return bind32(liftAff2(attempt(toAffE(loadSet(v.value0)))))(function(r) {
             if (r instanceof Left) {
-              return modify_6((function() {
-                var $1719 = note3("could not open " + (v.value0 + (": " + message(r.value0))));
-                return function($1720) {
-                  return $1719((function(v1) {
+              return modify_7((function() {
+                var $1737 = note3("could not open " + (v.value0 + (": " + message(r.value0))));
+                return function($1738) {
+                  return $1737((function(v1) {
                     return {
                       kind: v1.kind,
                       bars: v1.bars,
@@ -37766,6 +38705,8 @@
                       twisterHeardBank: v1.twisterHeardBank,
                       twisterFollow: v1.twisterFollow,
                       looperSaveName: v1.looperSaveName,
+                      calTab: v1.calTab,
+                      calLatency: v1.calLatency,
                       calLabel: v1.calLabel,
                       calModule: v1.calModule,
                       calWhere: v1.calWhere,
@@ -37789,17 +38730,17 @@
                       calModules: v1.calModules,
                       busy: false
                     };
-                  })($1720));
+                  })($1738));
                 };
               })());
             }
             ;
             if (r instanceof Right) {
               if (!r.value0.ok) {
-                return modify_6((function() {
-                  var $1721 = note3(r.value0.output);
-                  return function($1722) {
-                    return $1721((function(v2) {
+                return modify_7((function() {
+                  var $1739 = note3(r.value0.output);
+                  return function($1740) {
+                    return $1739((function(v2) {
                       return {
                         kind: v2.kind,
                         bars: v2.bars,
@@ -37870,6 +38811,8 @@
                         twisterHeardBank: v2.twisterHeardBank,
                         twisterFollow: v2.twisterFollow,
                         looperSaveName: v2.looperSaveName,
+                        calTab: v2.calTab,
+                        calLatency: v2.calLatency,
                         calLabel: v2.calLabel,
                         calModule: v2.calModule,
                         calWhere: v2.calWhere,
@@ -37893,7 +38836,7 @@
                         calModules: v2.calModules,
                         busy: false
                       };
-                    })($1722));
+                    })($1740));
                   };
                 })());
               }
@@ -37901,10 +38844,10 @@
               if (otherwise) {
                 return bind32(liftAff2(attempt(toAffE(takePeaks(r.value0.take)(buckets)))))(function(pk) {
                   if (pk instanceof Left) {
-                    return modify_6((function() {
-                      var $1723 = note3("could not draw " + (r.value0.take + (": " + message(pk.value0))));
-                      return function($1724) {
-                        return $1723((function(v2) {
+                    return modify_7((function() {
+                      var $1741 = note3("could not draw " + (r.value0.take + (": " + message(pk.value0))));
+                      return function($1742) {
+                        return $1741((function(v2) {
                           return {
                             kind: v2.kind,
                             bars: v2.bars,
@@ -37975,6 +38918,8 @@
                             twisterHeardBank: v2.twisterHeardBank,
                             twisterFollow: v2.twisterFollow,
                             looperSaveName: v2.looperSaveName,
+                            calTab: v2.calTab,
+                            calLatency: v2.calLatency,
                             calLabel: v2.calLabel,
                             calModule: v2.calModule,
                             calWhere: v2.calWhere,
@@ -37998,17 +38943,17 @@
                             calModules: v2.calModules,
                             busy: false
                           };
-                        })($1724));
+                        })($1742));
                       };
                     })());
                   }
                   ;
                   if (pk instanceof Right) {
                     if (!pk.value0.ok) {
-                      return modify_6((function() {
-                        var $1725 = note3(pk.value0.output + " \u2014 the samples are on disk, but the take they were cut from is not, so there is nothing to draw them on");
-                        return function($1726) {
-                          return $1725((function(v2) {
+                      return modify_7((function() {
+                        var $1743 = note3(pk.value0.output + " \u2014 the samples are on disk, but the take they were cut from is not, so there is nothing to draw them on");
+                        return function($1744) {
+                          return $1743((function(v2) {
                             return {
                               kind: v2.kind,
                               bars: v2.bars,
@@ -38079,6 +39024,8 @@
                               twisterHeardBank: v2.twisterHeardBank,
                               twisterFollow: v2.twisterFollow,
                               looperSaveName: v2.looperSaveName,
+                              calTab: v2.calTab,
+                              calLatency: v2.calLatency,
                               calLabel: v2.calLabel,
                               calModule: v2.calModule,
                               calWhere: v2.calWhere,
@@ -38102,7 +39049,7 @@
                               calModules: v2.calModules,
                               busy: false
                             };
-                          })($1726));
+                          })($1744));
                         };
                       })());
                     }
@@ -38110,7 +39057,7 @@
                     if (otherwise) {
                       return bind32(liftAff2(attempt(toAffE(loadSpec(v.value0)))))(function(sp) {
                         var n = length3(r.value0.regions);
-                        return discard14(modify_6(function(st) {
+                        return discard14(modify_7(function(st) {
                           return onBench({
                             kind: st.kind,
                             bars: st.bars,
@@ -38167,6 +39114,8 @@
                             twisterHeardBank: st.twisterHeardBank,
                             twisterFollow: st.twisterFollow,
                             looperSaveName: st.looperSaveName,
+                            calTab: st.calTab,
+                            calLatency: st.calLatency,
                             calLabel: st.calLabel,
                             calModule: st.calModule,
                             calWhere: st.calWhere,
@@ -38190,8 +39139,8 @@
                             calModules: st.calModules,
                             regions: r.value0.regions,
                             keep: (function() {
-                              var $1433 = n <= 0;
-                              if ($1433) {
+                              var $1451 = n <= 0;
+                              if ($1451) {
                                 return empty3;
                               }
                               ;
@@ -38235,20 +39184,20 @@
                             })()
                           });
                         }))(function() {
-                          return modify_6(note3(v.value0 + (" \u2014 " + (show38(n) + (" samples over " + (fmt(pk.value0.secs) + (" s of " + r.value0.take)))))));
+                          return modify_7(note3(v.value0 + (" \u2014 " + (show42(n) + (" samples over " + (fmt(pk.value0.secs) + (" s of " + r.value0.take)))))));
                         });
                       });
                     }
                     ;
                   }
                   ;
-                  throw new Error("Failed pattern match at Quadrat.Main (line 1111, column 13 - line 1152, column 71): " + [pk.constructor.name]);
+                  throw new Error("Failed pattern match at Quadrat.Main (line 1113, column 13 - line 1154, column 71): " + [pk.constructor.name]);
                 });
               }
               ;
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Main (line 1104, column 5 - line 1152, column 71): " + [r.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Main (line 1106, column 5 - line 1154, column 71): " + [r.constructor.name]);
           });
         });
       }
@@ -38256,30 +39205,30 @@
       if (v instanceof RunAgain) {
         return bind32(liftAff2(attempt(toAffE(loadSpec(v.value0)))))(function(r) {
           if (r instanceof Left) {
-            return modify_6(note3("could not read " + (v.value0 + (": " + message(r.value0)))));
+            return modify_7(note3("could not read " + (v.value0 + (": " + message(r.value0)))));
           }
           ;
           if (r instanceof Right) {
             if (!r.value0.ok) {
-              return modify_6(note3(r.value0.output));
+              return modify_7(note3(r.value0.output));
             }
             ;
             if (otherwise) {
-              return discard14(modify_6(function(st) {
-                var $1441 = {};
-                for (var $1442 in st) {
-                  if ({}.hasOwnProperty.call(st, $1442)) {
-                    $1441[$1442] = st[$1442];
+              return discard14(modify_7(function(st) {
+                var $1459 = {};
+                for (var $1460 in st) {
+                  if ({}.hasOwnProperty.call(st, $1460)) {
+                    $1459[$1460] = st[$1460];
                   }
                   ;
                 }
                 ;
-                $1441.sweep = adopt(emptyPlan)(r.value0.spec);
-                return $1441;
+                $1459.sweep = adopt(emptyPlan)(r.value0.spec);
+                return $1459;
               }))(function() {
                 return bind32(get5)(function(st) {
                   return discard14(liftEffect12(remember(st.sweep)))(function() {
-                    return discard14(modify_6(note3("loaded the spec from " + (v.value0 + " \u2014 change the extent and run it again"))))(function() {
+                    return discard14(modify_7(note3("loaded the spec from " + (v.value0 + " \u2014 change the extent and run it again"))))(function() {
                       return handleAction2(dictMonadAff)(new OpenSweep(true));
                     });
                   });
@@ -38289,35 +39238,35 @@
             ;
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 1156, column 5 - line 1166, column 42): " + [r.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 1158, column 5 - line 1168, column 42): " + [r.constructor.name]);
         });
       }
       ;
       if (v instanceof CheckAudio) {
-        return discard14(modify_6(function(v1) {
-          var $1446 = {};
-          for (var $1447 in v1) {
-            if ({}.hasOwnProperty.call(v1, $1447)) {
-              $1446[$1447] = v1[$1447];
+        return discard14(modify_7(function(v1) {
+          var $1464 = {};
+          for (var $1465 in v1) {
+            if ({}.hasOwnProperty.call(v1, $1465)) {
+              $1464[$1465] = v1[$1465];
             }
             ;
           }
           ;
-          $1446.audioBusy = true;
-          return $1446;
+          $1464.audioBusy = true;
+          return $1464;
         }))(function() {
           return bind32(liftAff2(attempt(toAffE(audioCheck))))(function(r) {
-            return modify_6(function(v1) {
-              var $1452 = {};
-              for (var $1453 in v1) {
-                if ({}.hasOwnProperty.call(v1, $1453)) {
-                  $1452[$1453] = v1[$1453];
+            return modify_7(function(v1) {
+              var $1470 = {};
+              for (var $1471 in v1) {
+                if ({}.hasOwnProperty.call(v1, $1471)) {
+                  $1470[$1471] = v1[$1471];
                 }
                 ;
               }
               ;
-              $1452.audioBusy = false;
-              $1452.audio = (function() {
+              $1470.audioBusy = false;
+              $1470.audio = (function() {
                 if (r instanceof Right) {
                   return new Just(r.value0);
                 }
@@ -38333,26 +39282,26 @@
                   });
                 }
                 ;
-                throw new Error("Failed pattern match at Quadrat.Main (line 1171, column 27 - line 1175, column 83): " + [r.constructor.name]);
+                throw new Error("Failed pattern match at Quadrat.Main (line 1173, column 27 - line 1177, column 83): " + [r.constructor.name]);
               })();
-              return $1452;
+              return $1470;
             });
           });
         });
       }
       ;
       if (v instanceof CloseAudio) {
-        return modify_6(function(v1) {
-          var $1455 = {};
-          for (var $1456 in v1) {
-            if ({}.hasOwnProperty.call(v1, $1456)) {
-              $1455[$1456] = v1[$1456];
+        return modify_7(function(v1) {
+          var $1473 = {};
+          for (var $1474 in v1) {
+            if ({}.hasOwnProperty.call(v1, $1474)) {
+              $1473[$1474] = v1[$1474];
             }
             ;
           }
           ;
-          $1455.audio = Nothing.value;
-          return $1455;
+          $1473.audio = Nothing.value;
+          return $1473;
         });
       }
       ;
@@ -38378,7 +39327,7 @@
                   return [];
                 }
                 ;
-                throw new Error("Failed pattern match at Quadrat.Main (line 1254, column 36 - line 1259, column 26): " + [v1.constructor.name]);
+                throw new Error("Failed pattern match at Quadrat.Main (line 1256, column 36 - line 1261, column 26): " + [v1.constructor.name]);
               }
               ;
               return maybe([])(function(t0) {
@@ -38392,7 +39341,7 @@
             }
             ;
             if (st.peaks instanceof Just) {
-              return settledFor(st.peaks.value0)(max111(1e-3)(heldSecs(st)))(map58(function(r) {
+              return settledFor(st.peaks.value0)(max111(1e-3)(heldSecs(st)))(map59(function(r) {
                 return {
                   start: r.start,
                   end: r.end
@@ -38400,11 +39349,11 @@
               })(st.regions));
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Main (line 1232, column 19 - line 1235, column 79): " + [st.peaks.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Main (line 1234, column 19 - line 1237, column 79): " + [st.peaks.constructor.name]);
           })();
           var runSteps = (function() {
-            var $1465 = $$null2(st.schedule);
-            if ($1465) {
+            var $1483 = $$null2(st.schedule);
+            if ($1483) {
               return [];
             }
             ;
@@ -38433,8 +39382,8 @@
           })();
           var kept = catMaybes2(mapWithIndex2(function(i2) {
             return function(r) {
-              var $1468 = !member3(i2)(st.keep);
-              if ($1468) {
+              var $1486 = !member3(i2)(st.keep);
+              if ($1486) {
                 return Nothing.value;
               }
               ;
@@ -38464,34 +39413,34 @@
           })(closed));
           var keptRegions = catMaybes2(mapWithIndex2(function(i2) {
             return function(r) {
-              var $1469 = member3(i2)(st.keep);
-              if ($1469) {
+              var $1487 = member3(i2)(st.keep);
+              if ($1487) {
                 return new Just(r);
               }
               ;
               return Nothing.value;
             };
           })(closed));
-          var $1470 = $$null2(keptRegions);
-          if ($1470) {
-            return modify_6(note3("nothing kept, so there is nothing to send"));
+          var $1488 = $$null2(keptRegions);
+          if ($1488) {
+            return modify_7(note3("nothing kept, so there is nothing to send"));
           }
           ;
-          return discard14(modify_6(function(v1) {
-            var $1471 = {};
-            for (var $1472 in v1) {
-              if ({}.hasOwnProperty.call(v1, $1472)) {
-                $1471[$1472] = v1[$1472];
+          return discard14(modify_7(function(v1) {
+            var $1489 = {};
+            for (var $1490 in v1) {
+              if ({}.hasOwnProperty.call(v1, $1490)) {
+                $1489[$1490] = v1[$1490];
               }
               ;
             }
             ;
-            $1471.saving = true;
-            return $1471;
+            $1489.saving = true;
+            return $1489;
           }))(function() {
             var setName14 = (function() {
-              var $1474 = st.name === "";
-              if ($1474) {
+              var $1492 = st.name === "";
+              if ($1492) {
                 return "set";
               }
               ;
@@ -38516,8 +39465,8 @@
                 return nullImpl;
               })(),
               spec: (function() {
-                var $1479 = $$null2(st.schedule);
-                if ($1479) {
+                var $1497 = $$null2(st.schedule);
+                if ($1497) {
                   return nullImpl;
                 }
                 ;
@@ -38535,10 +39484,10 @@
             })))))(function(r) {
               return discard14((function() {
                 if (r instanceof Left) {
-                  return modify_6((function() {
-                    var $1727 = note3(message(r.value0));
-                    return function($1728) {
-                      return $1727((function(v1) {
+                  return modify_7((function() {
+                    var $1745 = note3(message(r.value0));
+                    return function($1746) {
+                      return $1745((function(v1) {
                         return {
                           kind: v1.kind,
                           bars: v1.bars,
@@ -38609,6 +39558,8 @@
                           twisterHeardBank: v1.twisterHeardBank,
                           twisterFollow: v1.twisterFollow,
                           looperSaveName: v1.looperSaveName,
+                          calTab: v1.calTab,
+                          calLatency: v1.calLatency,
                           calLabel: v1.calLabel,
                           calModule: v1.calModule,
                           calWhere: v1.calWhere,
@@ -38632,13 +39583,13 @@
                           calModules: v1.calModules,
                           saving: false
                         };
-                      })($1728));
+                      })($1746));
                     };
                   })());
                 }
                 ;
                 if (r instanceof Right) {
-                  return modify_6(function(s) {
+                  return modify_7(function(s) {
                     var v1 = note3(lastLine(r.value0.output))(s);
                     return {
                       against: v1.against,
@@ -38659,6 +39610,7 @@
                       calJack: v1.calJack,
                       calKept: v1.calKept,
                       calLabel: v1.calLabel,
+                      calLatency: v1.calLatency,
                       calModule: v1.calModule,
                       calModules: v1.calModules,
                       calMonitored: v1.calMonitored,
@@ -38666,6 +39618,7 @@
                       calSaid: v1.calSaid,
                       calSource: v1.calSource,
                       calStep: v1.calStep,
+                      calTab: v1.calTab,
                       calTo: v1.calTo,
                       calTuning: v1.calTuning,
                       calWhere: v1.calWhere,
@@ -38736,7 +39689,7 @@
                   });
                 }
                 ;
-                throw new Error("Failed pattern match at Quadrat.Main (line 1346, column 9 - line 1351, column 67): " + [r.constructor.name]);
+                throw new Error("Failed pattern match at Quadrat.Main (line 1348, column 9 - line 1353, column 67): " + [r.constructor.name]);
               })())(function() {
                 return handleAction2(dictMonadAff)(RefreshSets.value);
               });
@@ -38757,7 +39710,7 @@
               return pure27(unit);
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Main (line 1376, column 9 - line 1378, column 31): " + [v1.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Main (line 1378, column 9 - line 1380, column 31): " + [v1.constructor.name]);
           });
         }
         ;
@@ -38789,7 +39742,7 @@
                           return pure27(unit);
                         }
                         ;
-                        throw new Error("Failed pattern match at Quadrat.Main (line 1408, column 13 - line 1410, column 35): " + [v2.constructor.name]);
+                        throw new Error("Failed pattern match at Quadrat.Main (line 1410, column 13 - line 1412, column 35): " + [v2.constructor.name]);
                       })())(function() {
                         return handleAction2(dictMonadAff)(new PickPitch(i2, v.value0));
                       });
@@ -38799,7 +39752,7 @@
               });
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Main (line 1381, column 9 - line 1411, column 45): " + [v1.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Main (line 1383, column 9 - line 1413, column 45): " + [v1.constructor.name]);
           });
         }
         ;
@@ -38808,40 +39761,40 @@
       if (v instanceof OpenModal) {
         return bind32(get5)(function(st) {
           var ix = thePitchIx(st);
-          return discard14(modify_6(function(v1) {
-            var $1492 = {};
-            for (var $1493 in v1) {
-              if ({}.hasOwnProperty.call(v1, $1493)) {
-                $1492[$1493] = v1[$1493];
+          return discard14(modify_7(function(v1) {
+            var $1510 = {};
+            for (var $1511 in v1) {
+              if ({}.hasOwnProperty.call(v1, $1511)) {
+                $1510[$1511] = v1[$1511];
               }
               ;
             }
             ;
-            $1492.modal = v.value0;
-            $1492.sweepEdit = (function() {
+            $1510.modal = v.value0;
+            $1510.sweepEdit = (function() {
               if (v.value0 instanceof Just && v.value0.value0 instanceof PitchModal) {
                 return ix;
               }
               ;
               return st.sweepEdit;
             })();
-            return $1492;
+            return $1510;
           }))(function() {
-            return when8(isJust(v.value0))(discard14($$void12(liftAff2(attempt(toAffE(openMidi)))))(function() {
+            return when9(isJust(v.value0))(discard14($$void12(liftAff2(attempt(toAffE(openMidi)))))(function() {
               return bind32(liftEffect12(ports))(function(ps) {
                 return bind32(liftEffect12(midiWhy))(function(why) {
-                  return modify_6(function(v1) {
-                    var $1495 = {};
-                    for (var $1496 in v1) {
-                      if ({}.hasOwnProperty.call(v1, $1496)) {
-                        $1495[$1496] = v1[$1496];
+                  return modify_7(function(v1) {
+                    var $1513 = {};
+                    for (var $1514 in v1) {
+                      if ({}.hasOwnProperty.call(v1, $1514)) {
+                        $1513[$1514] = v1[$1514];
                       }
                       ;
                     }
                     ;
-                    $1495.midiPorts = ps;
-                    $1495.midiWhy = why;
-                    return $1495;
+                    $1513.midiPorts = ps;
+                    $1513.midiWhy = why;
+                    return $1513;
                   });
                 });
               });
@@ -38868,10 +39821,10 @@
             }
             ;
             if (v4 instanceof Nothing) {
-              return modify_6(note3("no calibration tables \u2014 run `deepstar tune` first"));
+              return modify_7(note3("no calibration tables \u2014 run `deepstar tune` first"));
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Main (line 1452, column 9 - line 1454, column 90): " + [v4.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Main (line 1454, column 9 - line 1456, column 90): " + [v4.constructor.name]);
           }
           ;
           return pure27(unit);
@@ -38886,7 +39839,7 @@
         if (v.value0 === "es9") {
           return discard14(handleAction2(dictMonadAff)(new FillBy(Swept.value)))(function() {
             return bind32(get5)(function(st) {
-              return discard14(when8(isNothing(st.sweep.trigger.gate))(handleAction2(dictMonadAff)(new SweepMsg(new SetGate("15")))))(function() {
+              return discard14(when9(isNothing(st.sweep.trigger.gate))(handleAction2(dictMonadAff)(new SweepMsg(new SetGate("15")))))(function() {
                 return discard14(handleAction2(dictMonadAff)(new SweepMsg(new SetEs5(""))))(function() {
                   return handleAction2(dictMonadAff)(new SweepMsg(new SetNote("")));
                 });
@@ -38898,7 +39851,7 @@
         if (v.value0 === "es5") {
           return discard14(handleAction2(dictMonadAff)(new FillBy(Swept.value)))(function() {
             return bind32(get5)(function(st) {
-              return discard14(when8(isNothing(st.sweep.trigger.es5))(handleAction2(dictMonadAff)(new SweepMsg(new SetEs5("0")))))(function() {
+              return discard14(when9(isNothing(st.sweep.trigger.es5))(handleAction2(dictMonadAff)(new SweepMsg(new SetEs5("0")))))(function() {
                 return discard14(handleAction2(dictMonadAff)(new SweepMsg(new SetGate(""))))(function() {
                   return handleAction2(dictMonadAff)(new SweepMsg(new SetNote("")));
                 });
@@ -38909,20 +39862,20 @@
         ;
         return discard14(handleAction2(dictMonadAff)(new FillBy(Swept.value)))(function() {
           return bind32(get5)(function(st) {
-            return discard14(when8(isNothing(st.sweep.trigger.note))(handleAction2(dictMonadAff)(new SweepMsg(new SetNote("60")))))(function() {
+            return discard14(when9(isNothing(st.sweep.trigger.note))(handleAction2(dictMonadAff)(new SweepMsg(new SetNote("60")))))(function() {
               return discard14(handleAction2(dictMonadAff)(new SweepMsg(new SetGate(""))))(function() {
                 return discard14(handleAction2(dictMonadAff)(new SweepMsg(new SetEs5(""))))(function() {
-                  return when8(v.value0 === "fh2")((function() {
+                  return when9(v.value0 === "fh2")((function() {
                     var v2 = find2(contains("FH-2"))(st.midiPorts);
                     if (v2 instanceof Just) {
                       return handleAction2(dictMonadAff)(new SweepMsg(new SetPort(v2.value0)));
                     }
                     ;
                     if (v2 instanceof Nothing) {
-                      return modify_6(note3("no MIDI port named FH-2 \u2014 is the module on?"));
+                      return modify_7(note3("no MIDI port named FH-2 \u2014 is the module on?"));
                     }
                     ;
-                    throw new Error("Failed pattern match at Quadrat.Main (line 1487, column 9 - line 1489, column 84): " + [v2.constructor.name]);
+                    throw new Error("Failed pattern match at Quadrat.Main (line 1489, column 9 - line 1491, column 84): " + [v2.constructor.name]);
                   })());
                 });
               });
@@ -38934,8 +39887,8 @@
       if (v instanceof AskKeep) {
         return bind32(get5)(function(st) {
           var setName14 = (function() {
-            var $1510 = st.name === "";
-            if ($1510) {
+            var $1528 = st.name === "";
+            if ($1528) {
               return "set";
             }
             ;
@@ -38943,47 +39896,47 @@
           })();
           var v1 = wontKeepOf(st);
           if (v1 instanceof Just) {
-            return modify_6(note3("not saved \u2014 " + v1.value0));
+            return modify_7(note3("not saved \u2014 " + v1.value0));
           }
           ;
           if (v1 instanceof Nothing) {
-            var $1513 = any2(function(r) {
+            var $1531 = any2(function(r) {
               return r.name === setName14;
             })(st.sets);
-            if ($1513) {
-              return modify_6(function(v2) {
-                var $1514 = {};
-                for (var $1515 in v2) {
-                  if ({}.hasOwnProperty.call(v2, $1515)) {
-                    $1514[$1515] = v2[$1515];
+            if ($1531) {
+              return modify_7(function(v2) {
+                var $1532 = {};
+                for (var $1533 in v2) {
+                  if ({}.hasOwnProperty.call(v2, $1533)) {
+                    $1532[$1533] = v2[$1533];
                   }
                   ;
                 }
                 ;
-                $1514.confirmKeep = true;
-                return $1514;
+                $1532.confirmKeep = true;
+                return $1532;
               });
             }
             ;
             return handleAction2(dictMonadAff)(SaveSet.value);
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 1502, column 5 - line 1507, column 38): " + [v1.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 1504, column 5 - line 1509, column 38): " + [v1.constructor.name]);
         });
       }
       ;
       if (v instanceof CancelKeep) {
-        return modify_6(function(v1) {
-          var $1517 = {};
-          for (var $1518 in v1) {
-            if ({}.hasOwnProperty.call(v1, $1518)) {
-              $1517[$1518] = v1[$1518];
+        return modify_7(function(v1) {
+          var $1535 = {};
+          for (var $1536 in v1) {
+            if ({}.hasOwnProperty.call(v1, $1536)) {
+              $1535[$1536] = v1[$1536];
             }
             ;
           }
           ;
-          $1517.confirmKeep = false;
-          return $1517;
+          $1535.confirmKeep = false;
+          return $1535;
         });
       }
       ;
@@ -38996,104 +39949,104 @@
       }
       ;
       if (v instanceof SetGap) {
-        return discard14(modify_6(function(s) {
-          var $1520 = {};
-          for (var $1521 in s) {
-            if ({}.hasOwnProperty.call(s, $1521)) {
-              $1520[$1521] = s[$1521];
+        return discard14(modify_7(function(s) {
+          var $1538 = {};
+          for (var $1539 in s) {
+            if ({}.hasOwnProperty.call(s, $1539)) {
+              $1538[$1539] = s[$1539];
             }
             ;
           }
           ;
-          $1520.minGap = fromMaybe(s.minGap)(fromString(v.value0));
-          return $1520;
+          $1538.minGap = fromMaybe(s.minGap)(fromString(v.value0));
+          return $1538;
         }))(function() {
           return bind32(get5)(function(st) {
-            return when8(st.showing !== "")(analyse1(false));
+            return when9(st.showing !== "")(analyse1(false));
           });
         });
       }
       ;
       if (v instanceof SetLead2) {
-        return discard14(modify_6(function(s) {
-          var $1524 = {};
-          for (var $1525 in s) {
-            if ({}.hasOwnProperty.call(s, $1525)) {
-              $1524[$1525] = s[$1525];
+        return discard14(modify_7(function(s) {
+          var $1542 = {};
+          for (var $1543 in s) {
+            if ({}.hasOwnProperty.call(s, $1543)) {
+              $1542[$1543] = s[$1543];
             }
             ;
           }
           ;
-          $1524.sweep = update(new SetLead(v.value0))(s.sweep);
-          return $1524;
+          $1542.sweep = update(new SetLead(v.value0))(s.sweep);
+          return $1542;
         }))(function() {
           return bind32(get5)(function(st) {
             return discard14(liftEffect12(remember(st.sweep)))(function() {
-              return when8(st.showing !== "" && !$$null2(st.schedule))(analyse1(false));
+              return when9(st.showing !== "" && !$$null2(st.schedule))(analyse1(false));
             });
           });
         });
       }
       ;
       if (v instanceof PickDivider) {
-        return discard14(modify_6(function(v1) {
-          var $1528 = {};
-          for (var $1529 in v1) {
-            if ({}.hasOwnProperty.call(v1, $1529)) {
-              $1528[$1529] = v1[$1529];
+        return discard14(modify_7(function(v1) {
+          var $1546 = {};
+          for (var $1547 in v1) {
+            if ({}.hasOwnProperty.call(v1, $1547)) {
+              $1546[$1547] = v1[$1547];
             }
             ;
           }
           ;
-          $1528.divider = v.value0;
-          return $1528;
+          $1546.divider = v.value0;
+          return $1546;
         }))(function() {
           return bind32(get5)(function(st) {
-            return when8(st.showing !== "")(analyse1(false));
+            return when9(st.showing !== "")(analyse1(false));
           });
         });
       }
       ;
       if (v instanceof SetEqualN) {
-        return discard14(modify_6(function(s) {
+        return discard14(modify_7(function(s) {
           var n = clamp9(2)(128)(fromMaybe(s.equalN)(fromString2(v.value0)));
-          var $1534 = {};
-          for (var $1535 in s) {
-            if ({}.hasOwnProperty.call(s, $1535)) {
-              $1534[$1535] = s[$1535];
+          var $1552 = {};
+          for (var $1553 in s) {
+            if ({}.hasOwnProperty.call(s, $1553)) {
+              $1552[$1553] = s[$1553];
             }
             ;
           }
           ;
-          $1534.equalN = n;
-          $1534.divider = (function() {
+          $1552.equalN = n;
+          $1552.divider = (function() {
             if (s.divider instanceof Equal) {
               return new Equal(n);
             }
             ;
             return s.divider;
           })();
-          return $1534;
+          return $1552;
         }))(function() {
           return bind32(get5)(function(st) {
-            return when8(st.showing !== "" && needsCount(st.divider))(analyse1(false));
+            return when9(st.showing !== "" && needsCount(st.divider))(analyse1(false));
           });
         });
       }
       ;
       if (v instanceof SetHoverPlays) {
         return discard14(unless3(v.value0)(liftEffect12(stop)))(function() {
-          return modify_6(function(v1) {
-            var $1538 = {};
-            for (var $1539 in v1) {
-              if ({}.hasOwnProperty.call(v1, $1539)) {
-                $1538[$1539] = v1[$1539];
+          return modify_7(function(v1) {
+            var $1556 = {};
+            for (var $1557 in v1) {
+              if ({}.hasOwnProperty.call(v1, $1557)) {
+                $1556[$1557] = v1[$1557];
               }
               ;
             }
             ;
-            $1538.hoverPlays = v.value0;
-            return $1538;
+            $1556.hoverPlays = v.value0;
+            return $1556;
           });
         });
       }
@@ -39104,43 +40057,43 @@
       ;
       if (v instanceof PlayWhole) {
         return bind32(get5)(function(st) {
-          return discard14(when8(st.showing !== "")(liftEffect12(playRange("/api/take-audio?take=" + st.showing)(0)((function() {
+          return discard14(when9(st.showing !== "")(liftEffect12(playRange("/api/take-audio?take=" + st.showing)(0)((function() {
             var n = heldSecs(st);
-            var $1543 = n > 0;
-            if ($1543) {
+            var $1561 = n > 0;
+            if ($1561) {
               return n;
             }
             ;
             return 1e6;
           })()))))(function() {
-            return modify_6(function(v1) {
-              var $1544 = {};
-              for (var $1545 in v1) {
-                if ({}.hasOwnProperty.call(v1, $1545)) {
-                  $1544[$1545] = v1[$1545];
+            return modify_7(function(v1) {
+              var $1562 = {};
+              for (var $1563 in v1) {
+                if ({}.hasOwnProperty.call(v1, $1563)) {
+                  $1562[$1563] = v1[$1563];
                 }
                 ;
               }
               ;
-              $1544.playing = Nothing.value;
-              return $1544;
+              $1562.playing = Nothing.value;
+              return $1562;
             });
           });
         });
       }
       ;
       if (v instanceof OpenPivot) {
-        return discard14(modify_6(function(v1) {
-          var $1547 = {};
-          for (var $1548 in v1) {
-            if ({}.hasOwnProperty.call(v1, $1548)) {
-              $1547[$1548] = v1[$1548];
+        return discard14(modify_7(function(v1) {
+          var $1565 = {};
+          for (var $1566 in v1) {
+            if ({}.hasOwnProperty.call(v1, $1566)) {
+              $1565[$1566] = v1[$1566];
             }
             ;
           }
           ;
-          $1547.pivot = v.value0;
-          return $1547;
+          $1565.pivot = v.value0;
+          return $1565;
         }))(function() {
           return for_13(v.value0)(function(k) {
             return setCellCv1(k);
@@ -39165,8 +40118,8 @@
                     ms: st.sweep.trigger.ms
                   })))));
                 }))(function() {
-                  return when8(st.sweep.port !== "")((function() {
-                    var v1 = bind113(st.against)(function(c) {
+                  return when9(st.sweep.port !== "")((function() {
+                    var v1 = bind114(st.against)(function(c) {
                       return index2(c.chords)(v.value0);
                     });
                     if (v1 instanceof Just) {
@@ -39193,7 +40146,7 @@
                       });
                     }
                     ;
-                    throw new Error("Failed pattern match at Quadrat.Main (line 1581, column 34 - line 1588, column 86): " + [v1.constructor.name]);
+                    throw new Error("Failed pattern match at Quadrat.Main (line 1583, column 34 - line 1590, column 86): " + [v1.constructor.name]);
                   })());
                 });
               });
@@ -39204,17 +40157,17 @@
       ;
       if (v instanceof StopAudio) {
         return discard14(liftEffect12(stop))(function() {
-          return modify_6(function(v1) {
-            var $1554 = {};
-            for (var $1555 in v1) {
-              if ({}.hasOwnProperty.call(v1, $1555)) {
-                $1554[$1555] = v1[$1555];
+          return modify_7(function(v1) {
+            var $1572 = {};
+            for (var $1573 in v1) {
+              if ({}.hasOwnProperty.call(v1, $1573)) {
+                $1572[$1573] = v1[$1573];
               }
               ;
             }
             ;
-            $1554.playing = Nothing.value;
-            return $1554;
+            $1572.playing = Nothing.value;
+            return $1572;
           });
         });
       }
@@ -39223,17 +40176,17 @@
         return bind32(get5)(function(st) {
           return for_13(index2(st.regions)(v.value0))(function(r) {
             return discard14(liftEffect12(playRange("/api/take-audio?take=" + st.showing)(r.start)(r.end)))(function() {
-              return modify_6(function(v1) {
-                var $1557 = {};
-                for (var $1558 in v1) {
-                  if ({}.hasOwnProperty.call(v1, $1558)) {
-                    $1557[$1558] = v1[$1558];
+              return modify_7(function(v1) {
+                var $1575 = {};
+                for (var $1576 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $1576)) {
+                    $1575[$1576] = v1[$1576];
                   }
                   ;
                 }
                 ;
-                $1557.playing = new Just(v.value0);
-                return $1557;
+                $1575.playing = new Just(v.value0);
+                return $1575;
               });
             });
           });
@@ -39241,46 +40194,46 @@
       }
       ;
       if (v instanceof ToggleKeep) {
-        return modify_6(function(s) {
-          var $1562 = {};
-          for (var $1563 in s) {
-            if ({}.hasOwnProperty.call(s, $1563)) {
-              $1562[$1563] = s[$1563];
+        return modify_7(function(s) {
+          var $1580 = {};
+          for (var $1581 in s) {
+            if ({}.hasOwnProperty.call(s, $1581)) {
+              $1580[$1581] = s[$1581];
             }
             ;
           }
           ;
-          $1562.keep = (function() {
-            var $1561 = member3(v.value0)(s.keep);
-            if ($1561) {
+          $1580.keep = (function() {
+            var $1579 = member3(v.value0)(s.keep);
+            if ($1579) {
               return $$delete5(v.value0)(s.keep);
             }
             ;
             return insert8(v.value0)(s.keep);
           })();
-          return $1562;
+          return $1580;
         });
       }
       ;
       if (v instanceof KeepAll) {
-        return modify_6(function(s) {
-          var $1567 = {};
-          for (var $1568 in s) {
-            if ({}.hasOwnProperty.call(s, $1568)) {
-              $1567[$1568] = s[$1568];
+        return modify_7(function(s) {
+          var $1585 = {};
+          for (var $1586 in s) {
+            if ({}.hasOwnProperty.call(s, $1586)) {
+              $1585[$1586] = s[$1586];
             }
             ;
           }
           ;
-          $1567.keep = (function() {
-            var $1566 = v.value0 && length3(s.regions) > 0;
-            if ($1566) {
+          $1585.keep = (function() {
+            var $1584 = v.value0 && length3(s.regions) > 0;
+            if ($1584) {
               return fromFoldable8(range2(0)(length3(s.regions) - 1 | 0));
             }
             ;
             return empty3;
           })();
-          return $1567;
+          return $1585;
         });
       }
       ;
@@ -39290,16 +40243,16 @@
       ;
       if (v instanceof GoTo) {
         return bind32(get5)(function(before) {
-          return discard14(when8(eq9(before.page)(Bench.value) && notEq9(v.value0)(Bench.value))(modify_6(function(st) {
-            var $1572 = {};
-            for (var $1573 in st) {
-              if ({}.hasOwnProperty.call(st, $1573)) {
-                $1572[$1573] = st[$1573];
+          return discard14(when9(eq9(before.page)(Bench.value) && notEq9(v.value0)(Bench.value))(modify_7(function(st) {
+            var $1590 = {};
+            for (var $1591 in st) {
+              if ({}.hasOwnProperty.call(st, $1591)) {
+                $1590[$1591] = st[$1591];
               }
               ;
             }
             ;
-            $1572.benchKept = new Just({
+            $1590.benchKept = new Just({
               kind: st.kind,
               divider: st.divider,
               sweep: st.sweep,
@@ -39307,21 +40260,21 @@
               name: st.name,
               mine: st.mine
             });
-            return $1572;
+            return $1590;
           })))(function() {
-            return discard14(when8(eq9(before.page)(Score.value) && notEq9(v.value0)(Score.value))(modify_6(function(v1) {
-              var $1575 = {};
-              for (var $1576 in v1) {
-                if ({}.hasOwnProperty.call(v1, $1576)) {
-                  $1575[$1576] = v1[$1576];
+            return discard14(when9(eq9(before.page)(Score.value) && notEq9(v.value0)(Score.value))(modify_7(function(v1) {
+              var $1593 = {};
+              for (var $1594 in v1) {
+                if ({}.hasOwnProperty.call(v1, $1594)) {
+                  $1593[$1594] = v1[$1594];
                 }
                 ;
               }
               ;
-              $1575.against = Nothing.value;
-              return $1575;
+              $1593.against = Nothing.value;
+              return $1593;
             })))(function() {
-              return discard14(when8(eq9(v.value0)(Bench.value) && notEq9(before.page)(Bench.value))(modify_6(function(st) {
+              return discard14(when9(eq9(v.value0)(Bench.value) && notEq9(before.page)(Bench.value))(modify_7(function(st) {
                 return onBench((function() {
                   if (st.benchKept instanceof Just) {
                     return {
@@ -39388,6 +40341,8 @@
                       twisterHeardBank: st.twisterHeardBank,
                       twisterFollow: st.twisterFollow,
                       looperSaveName: st.looperSaveName,
+                      calTab: st.calTab,
+                      calLatency: st.calLatency,
                       calLabel: st.calLabel,
                       calModule: st.calModule,
                       calWhere: st.calWhere,
@@ -39441,37 +40396,37 @@
                     return st;
                   }
                   ;
-                  throw new Error("Failed pattern match at Quadrat.Main (line 1626, column 7 - line 1630, column 22): " + [st.benchKept.constructor.name]);
+                  throw new Error("Failed pattern match at Quadrat.Main (line 1628, column 7 - line 1632, column 22): " + [st.benchKept.constructor.name]);
                 })());
               })))(function() {
-                return discard14(when8(eq9(v.value0)(Score.value) && notEq9(before.page)(Score.value))(modify_6(function(v1) {
-                  var $1580 = {};
-                  for (var $1581 in v1) {
-                    if ({}.hasOwnProperty.call(v1, $1581)) {
-                      $1580[$1581] = v1[$1581];
+                return discard14(when9(eq9(v.value0)(Score.value) && notEq9(before.page)(Score.value))(modify_7(function(v1) {
+                  var $1598 = {};
+                  for (var $1599 in v1) {
+                    if ({}.hasOwnProperty.call(v1, $1599)) {
+                      $1598[$1599] = v1[$1599];
                     }
                     ;
                   }
                   ;
-                  $1580.fill = Swept.value;
-                  return $1580;
+                  $1598.fill = Swept.value;
+                  return $1598;
                 })))(function() {
-                  return discard14(modify_6(function(v1) {
-                    var $1583 = {};
-                    for (var $1584 in v1) {
-                      if ({}.hasOwnProperty.call(v1, $1584)) {
-                        $1583[$1584] = v1[$1584];
+                  return discard14(modify_7(function(v1) {
+                    var $1601 = {};
+                    for (var $1602 in v1) {
+                      if ({}.hasOwnProperty.call(v1, $1602)) {
+                        $1601[$1602] = v1[$1602];
                       }
                       ;
                     }
                     ;
-                    $1583.page = v.value0;
-                    return $1583;
+                    $1601.page = v.value0;
+                    return $1601;
                   }))(function() {
-                    return discard14(when8(eq9(v.value0)(LoopPage.value))(start4(LoopMsg.create)))(function() {
-                      return discard14(when8(eq9(v.value0)(CalibratePage.value))(handleAction2(dictMonadAff)(new CalibrateMsg(Load.value))))(function() {
-                        return discard14(when8(eq9(v.value0)(Score.value) && notEq9(before.page)(Score.value))(handleAction2(dictMonadAff)(FetchDeclared.value)))(function() {
-                          return when8(eq9(v.value0)(JamPage.value) && notEq9(before.page)(JamPage.value))(bind32(get5)(function(st) {
+                    return discard14(when9(eq9(v.value0)(LoopPage.value))(start4(LoopMsg.create)))(function() {
+                      return discard14(when9(eq9(v.value0)(CalibratePage.value))(handleAction2(dictMonadAff)(new CalibrateMsg(Load.value))))(function() {
+                        return discard14(when9(eq9(v.value0)(Score.value) && notEq9(before.page)(Score.value))(handleAction2(dictMonadAff)(FetchDeclared.value)))(function() {
+                          return when9(eq9(v.value0)(JamPage.value) && notEq9(before.page)(JamPage.value))(bind32(get5)(function(st) {
                             return jamTake(dictMonadAff)(st.jam.length);
                           }));
                         });
@@ -39486,7 +40441,7 @@
       }
       ;
       if (v instanceof LoopMsg) {
-        return handle3(LoopMsg.create)(v.value0);
+        return handle4(LoopMsg.create)(v.value0);
       }
       ;
       if (v instanceof CalibrateMsg) {
@@ -39518,19 +40473,19 @@
               };
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Main (line 1645, column 14 - line 1648, column 46): " + [v.value1.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Main (line 1647, column 14 - line 1650, column 46): " + [v.value1.constructor.name]);
           })();
-          return discard14(modify_6(function(v1) {
-            var $1593 = {};
-            for (var $1594 in v1) {
-              if ({}.hasOwnProperty.call(v1, $1594)) {
-                $1593[$1594] = v1[$1594];
+          return discard14(modify_7(function(v1) {
+            var $1611 = {};
+            for (var $1612 in v1) {
+              if ({}.hasOwnProperty.call(v1, $1612)) {
+                $1611[$1612] = v1[$1612];
               }
               ;
             }
             ;
-            $1593.sides = insert13(pageKey(v.value0))(d$prime)(st.sides);
-            return $1593;
+            $1611.sides = insert13(pageKey(v.value0))(d$prime)(st.sides);
+            return $1611;
           }))(function() {
             if (v.value1 instanceof Resized) {
               return liftEffect12(saveWidth(pageKey(v.value0))(v.value1.value0));
@@ -39542,55 +40497,55 @@
       }
       ;
       if (v instanceof SetJamName) {
-        return modify_6(function(s0) {
-          var $1603 = {};
-          for (var $1604 in s0) {
-            if ({}.hasOwnProperty.call(s0, $1604)) {
-              $1603[$1604] = s0[$1604];
+        return modify_7(function(s0) {
+          var $1621 = {};
+          for (var $1622 in s0) {
+            if ({}.hasOwnProperty.call(s0, $1622)) {
+              $1621[$1622] = s0[$1622];
             }
             ;
           }
           ;
-          $1603.jam = (function() {
-            var $1600 = {};
-            for (var $1601 in s0.jam) {
-              if ({}.hasOwnProperty.call(s0.jam, $1601)) {
-                $1600[$1601] = s0["jam"][$1601];
+          $1621.jam = (function() {
+            var $1618 = {};
+            for (var $1619 in s0.jam) {
+              if ({}.hasOwnProperty.call(s0.jam, $1619)) {
+                $1618[$1619] = s0["jam"][$1619];
               }
               ;
             }
             ;
-            $1600.name = v.value0;
-            return $1600;
+            $1618.name = v.value0;
+            return $1618;
           })();
-          return $1603;
+          return $1621;
         });
       }
       ;
       if (v instanceof SetJamLength) {
         return for_13(lengthOf(v.value0))(function(l) {
-          return discard14(modify_6(function(s0) {
-            var $1610 = {};
-            for (var $1611 in s0) {
-              if ({}.hasOwnProperty.call(s0, $1611)) {
-                $1610[$1611] = s0[$1611];
+          return discard14(modify_7(function(s0) {
+            var $1628 = {};
+            for (var $1629 in s0) {
+              if ({}.hasOwnProperty.call(s0, $1629)) {
+                $1628[$1629] = s0[$1629];
               }
               ;
             }
             ;
-            $1610.jam = (function() {
-              var $1607 = {};
-              for (var $1608 in s0.jam) {
-                if ({}.hasOwnProperty.call(s0.jam, $1608)) {
-                  $1607[$1608] = s0["jam"][$1608];
+            $1628.jam = (function() {
+              var $1625 = {};
+              for (var $1626 in s0.jam) {
+                if ({}.hasOwnProperty.call(s0.jam, $1626)) {
+                  $1625[$1626] = s0["jam"][$1626];
                 }
                 ;
               }
               ;
-              $1607.length = l;
-              return $1607;
+              $1625.length = l;
+              return $1625;
             })();
-            return $1610;
+            return $1628;
           }))(function() {
             return jamTake(dictMonadAff)(l);
           });
@@ -39599,17 +40554,17 @@
       ;
       if (v instanceof StartJam) {
         return bind32(get5)(function(st) {
-          var v1 = bind113(st.looper)(function(rig) {
+          var v1 = bind114(st.looper)(function(rig) {
             return sourceIndex(rig)(st.sweep.source);
           });
           if (v1 instanceof Nothing) {
-            return modify_6(note3("no source to jam from"));
+            return modify_7(note3("no source to jam from"));
           }
           ;
           if (v1 instanceof Just) {
             return bind32((function() {
-              var $1615 = trim(st.jam.name) === "";
-              if ($1615) {
+              var $1633 = trim(st.jam.name) === "";
+              if ($1633) {
                 return liftEffect12(stamped("jam"));
               }
               ;
@@ -39617,35 +40572,35 @@
             })())(function(name19) {
               return discard14(send1(new NameJam(name19)))(function() {
                 return discard14(send1(new Jam(v1.value0)))(function() {
-                  return modify_6(function(s0) {
-                    var $1619 = {};
-                    for (var $1620 in s0) {
-                      if ({}.hasOwnProperty.call(s0, $1620)) {
-                        $1619[$1620] = s0[$1620];
+                  return modify_7(function(s0) {
+                    var $1637 = {};
+                    for (var $1638 in s0) {
+                      if ({}.hasOwnProperty.call(s0, $1638)) {
+                        $1637[$1638] = s0[$1638];
                       }
                       ;
                     }
                     ;
-                    $1619.jam = (function() {
-                      var $1616 = {};
-                      for (var $1617 in s0.jam) {
-                        if ({}.hasOwnProperty.call(s0.jam, $1617)) {
-                          $1616[$1617] = s0["jam"][$1617];
+                    $1637.jam = (function() {
+                      var $1634 = {};
+                      for (var $1635 in s0.jam) {
+                        if ({}.hasOwnProperty.call(s0.jam, $1635)) {
+                          $1634[$1635] = s0["jam"][$1635];
                         }
                         ;
                       }
                       ;
-                      $1616.name = "";
-                      return $1616;
+                      $1634.name = "";
+                      return $1634;
                     })();
-                    return $1619;
+                    return $1637;
                   });
                 });
               });
             });
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 1664, column 5 - line 1670, column 59): " + [v1.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 1666, column 5 - line 1672, column 59): " + [v1.constructor.name]);
         });
       }
       ;
@@ -39658,18 +40613,18 @@
       }
       ;
       if (v instanceof NameSource) {
-        return discard14(modify_6(function(s0) {
-          var $1627 = {};
-          for (var $1628 in s0) {
-            if ({}.hasOwnProperty.call(s0, $1628)) {
-              $1627[$1628] = s0[$1628];
+        return discard14(modify_7(function(s0) {
+          var $1645 = {};
+          for (var $1646 in s0) {
+            if ({}.hasOwnProperty.call(s0, $1646)) {
+              $1645[$1646] = s0[$1646];
             }
             ;
           }
           ;
-          $1627.srcNames = (function() {
-            var $1624 = v.value1 === "";
-            if ($1624) {
+          $1645.srcNames = (function() {
+            var $1642 = v.value1 === "";
+            if ($1642) {
               return filter2(function(r) {
                 return r.wire !== v.value0;
               })(s0.srcNames);
@@ -39694,98 +40649,98 @@
               });
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Main (line 1689, column 19 - line 1692, column 68): " + [v3.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Main (line 1691, column 19 - line 1694, column 68): " + [v3.constructor.name]);
           })();
-          return $1627;
+          return $1645;
         }))(function() {
           return $$void12(liftAff2(attempt(toAffE(nameSource(v.value0)(v.value1)))));
         });
       }
       ;
       if (v instanceof FillBy) {
-        return discard14(modify_6(function(v1) {
-          var $1632 = {};
-          for (var $1633 in v1) {
-            if ({}.hasOwnProperty.call(v1, $1633)) {
-              $1632[$1633] = v1[$1633];
+        return discard14(modify_7(function(v1) {
+          var $1650 = {};
+          for (var $1651 in v1) {
+            if ({}.hasOwnProperty.call(v1, $1651)) {
+              $1650[$1651] = v1[$1651];
             }
             ;
           }
           ;
-          $1632.fill = v.value0;
-          return $1632;
+          $1650.fill = v.value0;
+          return $1650;
         }))(function() {
           return handleAction2(dictMonadAff)(new OpenSweep(eq10(v.value0)(Swept.value)));
         });
       }
       ;
       if (v instanceof OpenSweep) {
-        return discard14(modify_6(function(v1) {
-          var $1636 = {};
-          for (var $1637 in v1) {
-            if ({}.hasOwnProperty.call(v1, $1637)) {
-              $1636[$1637] = v1[$1637];
+        return discard14(modify_7(function(v1) {
+          var $1654 = {};
+          for (var $1655 in v1) {
+            if ({}.hasOwnProperty.call(v1, $1655)) {
+              $1654[$1655] = v1[$1655];
             }
             ;
           }
           ;
-          $1636.sweepOpen = v.value0;
-          return $1636;
+          $1654.sweepOpen = v.value0;
+          return $1654;
         }))(function() {
-          return when8(v.value0)(bind32(liftAff2(attempt(toAffE(openMidi))))(function(r) {
+          return when9(v.value0)(bind32(liftAff2(attempt(toAffE(openMidi))))(function(r) {
             if (r instanceof Left) {
-              return modify_6(note3("no MIDI: " + message(r.value0)));
+              return modify_7(note3("no MIDI: " + message(r.value0)));
             }
             ;
             if (r instanceof Right) {
-              return discard14(modify_6(function(v1) {
-                var $1641 = {};
-                for (var $1642 in v1) {
-                  if ({}.hasOwnProperty.call(v1, $1642)) {
-                    $1641[$1642] = v1[$1642];
+              return discard14(modify_7(function(v1) {
+                var $1659 = {};
+                for (var $1660 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $1660)) {
+                    $1659[$1660] = v1[$1660];
                   }
                   ;
                 }
                 ;
-                $1641.midiPorts = r.value0;
-                return $1641;
+                $1659.midiPorts = r.value0;
+                return $1659;
               }))(function() {
-                return when8($$null2(r.value0))(modify_6(note3("no MIDI ports yet \u2014 allow MIDI if Chrome asks; CV is unaffected")));
+                return when9($$null2(r.value0))(modify_7(note3("no MIDI ports yet \u2014 allow MIDI if Chrome asks; CV is unaffected")));
               });
             }
             ;
-            throw new Error("Failed pattern match at Quadrat.Main (line 1707, column 7 - line 1715, column 85): " + [r.constructor.name]);
+            throw new Error("Failed pattern match at Quadrat.Main (line 1709, column 7 - line 1717, column 85): " + [r.constructor.name]);
           }));
         });
       }
       ;
       if (v instanceof OpenParam) {
-        return modify_6(function(v1) {
-          var $1646 = {};
-          for (var $1647 in v1) {
-            if ({}.hasOwnProperty.call(v1, $1647)) {
-              $1646[$1647] = v1[$1647];
+        return modify_7(function(v1) {
+          var $1664 = {};
+          for (var $1665 in v1) {
+            if ({}.hasOwnProperty.call(v1, $1665)) {
+              $1664[$1665] = v1[$1665];
             }
             ;
           }
           ;
-          $1646.sweepEdit = v.value0;
-          return $1646;
+          $1664.sweepEdit = v.value0;
+          return $1664;
         });
       }
       ;
       if (v instanceof SweepMsg) {
-        return discard14(modify_6(function(s) {
-          var $1650 = {};
-          for (var $1651 in s) {
-            if ({}.hasOwnProperty.call(s, $1651)) {
-              $1650[$1651] = s[$1651];
+        return discard14(modify_7(function(s) {
+          var $1668 = {};
+          for (var $1669 in s) {
+            if ({}.hasOwnProperty.call(s, $1669)) {
+              $1668[$1669] = s[$1669];
             }
             ;
           }
           ;
-          $1650.sweep = update(v.value0)(s.sweep);
-          return $1650;
+          $1668.sweep = update(v.value0)(s.sweep);
+          return $1668;
         }))(function() {
           return bind32(get5)(function(st) {
             return liftEffect12(remember(st.sweep));
@@ -39794,55 +40749,55 @@
       }
       ;
       if (v instanceof UsePaced) {
-        return modify_6(function(x) {
-          var $1657 = {};
-          for (var $1658 in x) {
-            if ({}.hasOwnProperty.call(x, $1658)) {
-              $1657[$1658] = x[$1658];
+        return modify_7(function(x) {
+          var $1675 = {};
+          for (var $1676 in x) {
+            if ({}.hasOwnProperty.call(x, $1676)) {
+              $1675[$1676] = x[$1676];
             }
             ;
           }
           ;
-          $1657.sweep = (function() {
-            var $1654 = {};
-            for (var $1655 in x.sweep) {
-              if ({}.hasOwnProperty.call(x.sweep, $1655)) {
-                $1654[$1655] = x["sweep"][$1655];
+          $1675.sweep = (function() {
+            var $1672 = {};
+            for (var $1673 in x.sweep) {
+              if ({}.hasOwnProperty.call(x.sweep, $1673)) {
+                $1672[$1673] = x["sweep"][$1673];
               }
               ;
             }
             ;
-            $1654.usePaced = v.value0;
-            return $1654;
+            $1672.usePaced = v.value0;
+            return $1672;
           })();
-          return $1657;
+          return $1675;
         });
       }
       ;
       if (v instanceof DryRun) {
-        return discard14(modify_6(function(x) {
-          var $1664 = {};
-          for (var $1665 in x) {
-            if ({}.hasOwnProperty.call(x, $1665)) {
-              $1664[$1665] = x[$1665];
+        return discard14(modify_7(function(x) {
+          var $1682 = {};
+          for (var $1683 in x) {
+            if ({}.hasOwnProperty.call(x, $1683)) {
+              $1682[$1683] = x[$1683];
             }
             ;
           }
           ;
-          $1664.dry = true;
-          $1664.sweep = (function() {
-            var $1661 = {};
-            for (var $1662 in x.sweep) {
-              if ({}.hasOwnProperty.call(x.sweep, $1662)) {
-                $1661[$1662] = x["sweep"][$1662];
+          $1682.dry = true;
+          $1682.sweep = (function() {
+            var $1679 = {};
+            for (var $1680 in x.sweep) {
+              if ({}.hasOwnProperty.call(x.sweep, $1680)) {
+                $1679[$1680] = x["sweep"][$1680];
               }
               ;
             }
             ;
-            $1661.usePaced = false;
-            return $1661;
+            $1679.usePaced = false;
+            return $1679;
           })();
-          return $1664;
+          return $1682;
         }))(function() {
           return handleAction2(dictMonadAff)(new RunSweep(v.value0));
         });
@@ -39851,51 +40806,51 @@
       if (v instanceof RunSweep) {
         return bind32(get5)(function(st) {
           if (st.sweepFork instanceof Just) {
-            return modify_6(note3("a sweep is already running"));
+            return modify_7(note3("a sweep is already running"));
           }
           ;
           if (st.sweepFork instanceof Nothing) {
             var clashes = conflicts(st.sweep);
-            var $1670 = !$$null2(clashes);
-            if ($1670) {
-              return modify_6(note3("nothing recorded \u2014 " + joinWith("; ")(map58(sayConflict)(clashes))));
+            var $1688 = !$$null2(clashes);
+            if ($1688) {
+              return modify_7(note3("nothing recorded \u2014 " + joinWith("; ")(map59(sayConflict)(clashes))));
             }
             ;
             return discard14(captureOn1(false)(v.value0))(function() {
-              return discard14(modify_6(function(v1) {
-                var $1671 = {};
-                for (var $1672 in v1) {
-                  if ({}.hasOwnProperty.call(v1, $1672)) {
-                    $1671[$1672] = v1[$1672];
+              return discard14(modify_7(function(v1) {
+                var $1689 = {};
+                for (var $1690 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $1690)) {
+                    $1689[$1690] = v1[$1690];
                   }
                   ;
                 }
                 ;
-                $1671.swept = false;
-                $1671.sweepAt = Nothing.value;
-                $1671.schedule = [];
-                $1671.takeIsDry = st.dry;
-                return $1671;
+                $1689.swept = false;
+                $1689.sweepAt = Nothing.value;
+                $1689.schedule = [];
+                $1689.takeIsDry = st.dry;
+                return $1689;
               }))(function() {
                 return bind32(fork(runSweep(dictMonadAff)))(function(fid) {
-                  return modify_6(function(v1) {
-                    var $1674 = {};
-                    for (var $1675 in v1) {
-                      if ({}.hasOwnProperty.call(v1, $1675)) {
-                        $1674[$1675] = v1[$1675];
+                  return modify_7(function(v1) {
+                    var $1692 = {};
+                    for (var $1693 in v1) {
+                      if ({}.hasOwnProperty.call(v1, $1693)) {
+                        $1692[$1693] = v1[$1693];
                       }
                       ;
                     }
                     ;
-                    $1674.sweepFork = new Just(fid);
-                    return $1674;
+                    $1692.sweepFork = new Just(fid);
+                    return $1692;
                   });
                 });
               });
             });
           }
           ;
-          throw new Error("Failed pattern match at Quadrat.Main (line 1738, column 5 - line 1762, column 49): " + [st.sweepFork.constructor.name]);
+          throw new Error("Failed pattern match at Quadrat.Main (line 1740, column 5 - line 1764, column 49): " + [st.sweepFork.constructor.name]);
         });
       }
       ;
@@ -39904,10 +40859,10 @@
           return discard14(for_13(st.sweepFork)(kill))(function() {
             return discard14(restCv1)(function() {
               return discard14(hushPhrase1(st))(function() {
-                return discard14(modify_6((function() {
-                  var $1729 = note3("sweep stopped");
-                  return function($1730) {
-                    return $1729((function(v1) {
+                return discard14(modify_7((function() {
+                  var $1747 = note3("sweep stopped");
+                  return function($1748) {
+                    return $1747((function(v1) {
                       return {
                         kind: v1.kind,
                         bars: v1.bars,
@@ -39977,6 +40932,8 @@
                         twisterHeardBank: v1.twisterHeardBank,
                         twisterFollow: v1.twisterFollow,
                         looperSaveName: v1.looperSaveName,
+                        calTab: v1.calTab,
+                        calLatency: v1.calLatency,
                         calLabel: v1.calLabel,
                         calModule: v1.calModule,
                         calWhere: v1.calWhere,
@@ -40001,7 +40958,7 @@
                         sweepFork: Nothing.value,
                         sweepAt: Nothing.value
                       };
-                    })($1730));
+                    })($1748));
                   };
                 })()))(function() {
                   return handleAction2(dictMonadAff)(Close.value);
@@ -40016,40 +40973,40 @@
         return bind32(get5)(function(st) {
           return discard14(for_13(st.sweepFork)(kill))(function() {
             return discard14(hushPhrase1(st))(function() {
-              return discard14(modify_6(function(v1) {
-                var $1678 = {};
-                for (var $1679 in v1) {
-                  if ({}.hasOwnProperty.call(v1, $1679)) {
-                    $1678[$1679] = v1[$1679];
+              return discard14(modify_7(function(v1) {
+                var $1696 = {};
+                for (var $1697 in v1) {
+                  if ({}.hasOwnProperty.call(v1, $1697)) {
+                    $1696[$1697] = v1[$1697];
                   }
                   ;
                 }
                 ;
-                $1678.sweepFork = Nothing.value;
-                $1678.sweepAt = Nothing.value;
-                return $1678;
+                $1696.sweepFork = Nothing.value;
+                $1696.sweepAt = Nothing.value;
+                return $1696;
               }))(function() {
                 return discard14(for_13(cap(st))(function(c) {
                   if (c.on) {
                     return discard14(send1(EndCapture.value))(function() {
-                      return modify_6(note3("closed"));
+                      return modify_7(note3("closed"));
                     });
                   }
                   ;
-                  return modify_6(note3("nothing is recording"));
+                  return modify_7(note3("nothing is recording"));
                 }))(function() {
-                  return modify_6(function(s) {
-                    var $1682 = {};
-                    for (var $1683 in s) {
-                      if ({}.hasOwnProperty.call(s, $1683)) {
-                        $1682[$1683] = s[$1683];
+                  return modify_7(function(s) {
+                    var $1700 = {};
+                    for (var $1701 in s) {
+                      if ({}.hasOwnProperty.call(s, $1701)) {
+                        $1700[$1701] = s[$1701];
                       }
                       ;
                     }
                     ;
-                    $1682.armed = false;
-                    $1682.waiting = true;
-                    return $1682;
+                    $1700.armed = false;
+                    $1700.waiting = true;
+                    return $1700;
                   });
                 });
               });
@@ -40058,7 +41015,7 @@
         });
       }
       ;
-      throw new Error("Failed pattern match at Quadrat.Main (line 665, column 16 - line 1792, column 56): " + [v.constructor.name]);
+      throw new Error("Failed pattern match at Quadrat.Main (line 667, column 16 - line 1794, column 56): " + [v.constructor.name]);
     };
   };
   var component2 = function(dictMonadAff) {
@@ -40123,42 +41080,44 @@
             length: Whole2.value
           },
           sides: empty2,
-          looperStatus: initial2.looperStatus,
-          looperSnapshotAge: initial2.looperSnapshotAge,
-          looperFocus: initial2.looperFocus,
-          looperSelectedSeen: initial2.looperSelectedSeen,
-          looperPanel: initial2.looperPanel,
-          looperPeaks: initial2.looperPeaks,
-          looperPeaksKey: initial2.looperPeaksKey,
-          looperEditLocal: initial2.looperEditLocal,
-          looperBankShown: initial2.looperBankShown,
-          looperLog: initial2.looperLog,
-          looperAckSeq: initial2.looperAckSeq,
-          twisterPage: initial2.twisterPage,
-          twisterHeardBank: initial2.twisterHeardBank,
-          twisterFollow: initial2.twisterFollow,
-          looperSaveName: initial2.looperSaveName,
-          calLabel: initial.calLabel,
-          calModule: initial.calModule,
-          calWhere: initial.calWhere,
-          calComment: initial.calComment,
-          calCoarse: initial.calCoarse,
-          calJack: initial.calJack,
-          calSource: initial.calSource,
-          calFrom: initial.calFrom,
-          calTo: initial.calTo,
-          calStep: initial.calStep,
-          calBusy: initial.calBusy,
-          calSaid: initial.calSaid,
-          calBefore: initial.calBefore,
-          calAfter: initial.calAfter,
-          calHeard: initial.calHeard,
-          calKept: initial.calKept,
-          calTuning: initial.calTuning,
-          calBase: initial.calBase,
-          calMonitored: initial.calMonitored,
-          calPaths: initial.calPaths,
-          calModules: initial.calModules
+          looperStatus: initial3.looperStatus,
+          looperSnapshotAge: initial3.looperSnapshotAge,
+          looperFocus: initial3.looperFocus,
+          looperSelectedSeen: initial3.looperSelectedSeen,
+          looperPanel: initial3.looperPanel,
+          looperPeaks: initial3.looperPeaks,
+          looperPeaksKey: initial3.looperPeaksKey,
+          looperEditLocal: initial3.looperEditLocal,
+          looperBankShown: initial3.looperBankShown,
+          looperLog: initial3.looperLog,
+          looperAckSeq: initial3.looperAckSeq,
+          twisterPage: initial3.twisterPage,
+          twisterHeardBank: initial3.twisterHeardBank,
+          twisterFollow: initial3.twisterFollow,
+          looperSaveName: initial3.looperSaveName,
+          calTab: initial2.calTab,
+          calLatency: initial2.calLatency,
+          calLabel: initial2.calLabel,
+          calModule: initial2.calModule,
+          calWhere: initial2.calWhere,
+          calComment: initial2.calComment,
+          calCoarse: initial2.calCoarse,
+          calJack: initial2.calJack,
+          calSource: initial2.calSource,
+          calFrom: initial2.calFrom,
+          calTo: initial2.calTo,
+          calStep: initial2.calStep,
+          calBusy: initial2.calBusy,
+          calSaid: initial2.calSaid,
+          calBefore: initial2.calBefore,
+          calAfter: initial2.calAfter,
+          calHeard: initial2.calHeard,
+          calKept: initial2.calKept,
+          calTuning: initial2.calTuning,
+          calBase: initial2.calBase,
+          calMonitored: initial2.calMonitored,
+          calPaths: initial2.calPaths,
+          calModules: initial2.calModules
         };
       },
       render: render7(dictMonadAff),

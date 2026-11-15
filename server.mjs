@@ -2315,8 +2315,108 @@ function socketSay(file, line) {
 
 // The latency judgement lives with the looper (itajara/daemon/scripts), beside
 // us by the same sibling-repo convention as ITAJARA above.
-const latencyCheck = import(path.resolve(path.dirname(ITAJARA), "../../scripts/latency.mjs"))
-  .then((m) => m.check, () => null);
+const latencyModule = import(path.resolve(path.dirname(ITAJARA), "../../scripts/latency.mjs")).catch(() => null);
+// The check of the device the engine has open, against what the engine says
+// it is using: a record the engine ignored is not a calibration.
+const latencyCheck = latencyModule.then((m) => (m ? async () => m.check(undefined, await m.engineNow()) : null));
+
+// ---------------------------------------------------------------------------
+// Latency: every audio device, what is on record for each, and measuring one
+// ---------------------------------------------------------------------------
+//
+// The Calibration page's latency tab. Nothing here names an interface: the
+// devices are whatever the system offers (`itajara devices --json`), the
+// engine says which one it has open, and a record belongs to the device it
+// was measured on.
+//
+// One measurement at a time, held here so that a page reloaded half way
+// through finds it again. It takes about half a minute and clicks on the
+// chosen output.
+let latencyRun = null;
+
+async function latencyState() {
+  const m = await latencyModule;
+  if (!m) return { ok: false, error: "the latency script is not beside the looper (itajara/daemon/scripts/latency.mjs)" };
+  const engine = await m.engineNow();
+  let found = [], kept = [], trouble = "";
+  try { found = m.devices(ITAJARA); } catch (error) { trouble = `the devices could not be listed: ${error.message}`; }
+  try { kept = await m.records(); } catch (error) { trouble = trouble || `the store did not answer, so no record could be read: ${error.message}`; }
+  const clientsNow = (() => { try { return m.clientsNow(); } catch { return []; } })();
+  const devices = found.map((device) => ({
+    ...device,
+    engine: engine?.device === device.name,
+    // Newest first: the first is the one in force for this device.
+    records: kept.filter((l) => String(l.device).toLowerCase() === device.name.toLowerCase()).reverse().map((l) => ({
+      hash: l.hash, measuredAt: l.measured_at ?? "", residualSamples: l.residual_samples, residualMs: l.residual_ms,
+      slopeBuffers: l.slope_buffers, out: l.out_ch ?? 0, heardOn: l.points?.[0]?.channel ?? -1, clients: l.clients ?? [],
+      sameClients: m.compare(l.clients ?? [], clientsNow).same,
+    })),
+  }));
+  const run = latencyRun && {
+    device: latencyRun.device, out: latencyRun.out, running: latencyRun.running, steps: latencyRun.steps,
+    result: latencyRun.result && {
+      residualSamples: latencyRun.result.residual_samples, residualMs: latencyRun.result.residual_ms,
+      slopeBuffers: latencyRun.result.slope_buffers, sampleRate: latencyRun.result.sample_rate,
+    },
+    problems: latencyRun.problems, error: latencyRun.error, kept: latencyRun.kept, said: latencyRun.said,
+  };
+  return {
+    ok: true, trouble, clientsNow, devices, run,
+    engine: engine && { device: engine.device, samples: engine.samples, from: engine.from },
+    check: engine ? (await m.check(undefined, engine)).says : "the looper is not running, so no residual is in force",
+  };
+}
+
+async function latencyMeasure(body) {
+  const m = await latencyModule;
+  if (!m) return { ok: false, error: "the latency script is not beside the looper" };
+  if (latencyRun?.running) return { ok: false, error: `already measuring ${latencyRun.device}` };
+  const device = String(body.device ?? ""), out = Number(body.out ?? 0);
+  if (!device || !Number.isInteger(out) || out < 0) return { ok: false, error: "name a device and one of its outputs" };
+  const run = { device, out, running: true, steps: [], result: null, problems: [], error: "", kept: "", said: "", stop: () => {} };
+  latencyRun = run;
+  const live = m.measureLive(ITAJARA, device, out, (step) => run.steps.push(step));
+  run.stop = live.stop;
+  live.record.then(
+    (record) => { run.result = record; run.problems = m.problems(record); run.running = false; },
+    (error) => { run.error = error.message === "stopped" ? "stopped before it finished" : error.message; run.running = false; },
+  );
+  return { ok: true };
+}
+
+async function latencyKeep() {
+  const m = await latencyModule;
+  const run = latencyRun;
+  if (!m || !run?.result) return { ok: false, error: "there is no measurement to keep" };
+  if (run.problems.length) return { ok: false, error: `not kept: ${run.problems[0]}` };
+  if (run.kept) return { ok: true, hash: run.kept };
+  try {
+    const hash = await m.keep(run.result);
+    const engine = await m.engineNow();
+    const forEngine = engine && engine.device.toLowerCase() === String(run.result.device).toLowerCase();
+    if (forEngine) m.give(run.result, hash);
+    run.kept = hash;
+    run.said = forEngine
+      ? "Kept, and given to the looper. It takes the figure when it next starts."
+      : `Kept. The looper has ${engine ? engine.device : "no device"} open, not ${run.result.device}, so nothing changes for it.`;
+    return { ok: true, hash };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
+
+// Stop the looper and start it again, through Bosun, which owns it. Its loops
+// go: the page says so on the button.
+async function restartLooper() {
+  const bosun = process.env.BOSUN_SERVE || "http://127.0.0.1:3997";
+  try {
+    await fetch(`${bosun}/control/stop?port=3028`, { method: "POST", signal: AbortSignal.timeout(8000) });
+    const started = await (await fetch(`${bosun}/control/spawn?port=3028`, { method: "POST", signal: AbortSignal.timeout(15000) })).json();
+    return started.up ? { ok: true } : { ok: false, error: started.detail || "Bosun did not start the looper" };
+  } catch (error) {
+    return { ok: false, error: `Bosun (${bosun}) did not answer: ${error.message}` };
+  }
+}
 
 async function rigChecks() {
   const es9 = path.join(os.homedir(), ".es9", "control.sock");

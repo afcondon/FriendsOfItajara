@@ -1847,3 +1847,21 @@ select.q-slot { field-sizing: content; }
 .q-calibrate-mark { position: absolute; top: -3px; width: 4px; height: 20px; margin-left: -2px; background: var(--page); border-radius: 2px; transition: left .08s linear; }
 .q-calibrate-hz { margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .q-calibrate-declare { margin-top: 12px; background: var(--page); color: #fff; }
+
+/* The Calibration page's tabs, and its Latency tab. */
+.q-calibrate-tabs { display: flex; gap: 20px; padding: 14px 32px 0; border-bottom: 1px solid var(--rule); margin-bottom: 14px; }
+.q-calibrate-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 0 8px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; }
+.q-calibrate-tab.is-on { color: var(--ink); border-bottom-color: var(--page); }
+.q-latency-force { padding: 4px 32px 8px; max-width: 70ch; }
+.q-latency-force p { margin: 0 0 .5em; }
+.q-latency-force .q-calibrate-said { margin-left: 0; }
+.q-latency-figure { margin: 6px 0 4px; font-size: 56px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.q-latency-check { margin: 0; font-size: 14px; color: var(--muted); max-width: 70ch; }
+.q-latency-sentence { margin: 0; font-size: 18px; }
+.q-latency-run { padding: 10px 32px 0; }
+.q-latency-run .q-calibrate-steps { margin: 6px 0 14px; }
+.q-latency-run .q-calibrate-said { margin-left: 0; }
+.q-latency-heading { margin: 14px 0 4px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.q-latency-result p { margin: 0 0 .5em; max-width: 70ch; }
+.q-calibrate-steps td.q-latency-why { text-align: left; }
+.q-latency-records th:last-child { text-align: left; }

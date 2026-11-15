@@ -506,6 +506,8 @@ component = H.mkComponent
       , twisterHeardBank: Loop.initial.twisterHeardBank
       , twisterFollow: Loop.initial.twisterFollow
       , looperSaveName: Loop.initial.looperSaveName
+      , calTab: Calibrate.initial.calTab
+      , calLatency: Calibrate.initial.calLatency
       , calLabel: Calibrate.initial.calLabel
       , calModule: Calibrate.initial.calModule
       , calWhere: Calibrate.initial.calWhere
