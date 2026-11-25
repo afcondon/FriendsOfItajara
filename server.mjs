@@ -1025,11 +1025,13 @@ function continuoSay(line) {
 
 async function continuoLayers() {
   try {
-    const layers = (JSON.parse(await continuoSay("status")).audio?.layers ?? []).map((l) => ({
+    const status = JSON.parse(await continuoSay("status"));
+    const layers = (status.audio?.layers ?? []).map((l) => ({
       name: String(l.name), channel: l.channel | 0, levelDb: Number(l.levelDb ?? 0), pan: Number(l.pan ?? 0),
     }));
-    return { up: true, layers };
-  } catch { return { up: false, layers: [] }; }
+    // the output it opened: null when it took the Mac's default at start
+    return { up: true, layers, device: typeof status.device === "string" ? status.device : null };
+  } catch { return { up: false, layers: [], device: null }; }
 }
 
 // An instrument's place in Continuo's mix: `layer` is its number (1 is the
@@ -3139,6 +3141,8 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, qdWrite(await readBody(req)));
     if (url.pathname === "/api/continuo" && req.method === "GET") return json(res, 200, await continuoLayers());
     if (url.pathname === "/api/continuo/mix" && req.method === "POST") return json(res, 200, await continuoMix(await readBody(req)));
+    // Every note off in every instrument: the cure for a stuck note.
+    if (url.pathname === "/api/continuo/panic" && req.method === "POST") return json(res, 200, { ok: (await continuoSay("panic")) === "ok" });
     // Send to · tape. See `projectTape`.
     if (url.pathname === "/api/tape" && req.method === "POST") {
       const body = await readBody(req);
@@ -3234,10 +3238,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "no such route" });
 
-    // Static, rooted, no traversal.
-    let file = path.normalize(path.join(STATIC, url.pathname === "/" ? "index.html" : url.pathname));
+    // Static, rooted, no traversal. The root is Quadrat: the Friend, whose
+    // page it was, is retired (2026-11-13).
+    let file = path.normalize(path.join(STATIC, url.pathname === "/" ? "quadrat.html" : url.pathname));
     if (!file.startsWith(STATIC)) return json(res, 403, { error: "outside static" });
-    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(STATIC, "index.html");
+    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(STATIC, "quadrat.html");
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream", "cache-control": "no-cache" });
     fs.createReadStream(file).pipe(res);
   } catch (e) {

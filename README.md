@@ -1,5 +1,13 @@
 # Friends of Itajara
 
+> **The Friend is retired (2026-11-13).** The looper page this repository was
+> named for is no longer built or served. Recording a loop is now Quadrat's
+> looper (`/quadrat.html`), and writing an Arbhar stick is Pinakes
+> (`/pinakes.html`); both live here, on the same server. Two things the Friend
+> did were not carried over: its fixed-length record (13 s for the Arbhar) and
+> its per-take notes panel. Its code remains in `src/Friend/`, and what follows
+> describes it as it was.
+
 A looper for people with a sample-playing eurorack module, a sound source
 and a Mac: the [Itajara](https://github.com/afcondon/itajara) daemon with a
 page on it. **One app, a face per module.** Arbhar's Friend is the first;
