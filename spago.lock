@@ -802,9 +802,7 @@
       "itajara-surface": {
         "path": "../itajara/surface"
       },
-      "rebus": {
-        "path": "../../code-typography/rebus"
-      },
+      "rebus": "0.1.0",
       "reef": {
         "path": "../reef"
       },
@@ -1686,8 +1684,9 @@
       ]
     },
     "rebus": {
-      "type": "local",
-      "path": "../../code-typography/rebus",
+      "type": "registry",
+      "version": "0.1.0",
+      "integrity": "sha256-vkRX1RhQMLL01OQEygJ5lbcFn6Xs9iToXF1i27AHfWc=",
       "dependencies": [
         "arrays",
         "maybe",
@@ -1728,11 +1727,14 @@
       "path": "../reef/stored",
       "dependencies": [
         "arrays",
+        "foldable-traversable",
         "hawser",
+        "integers",
         "maybe",
         "numbers",
         "prelude",
-        "reef"
+        "reef",
+        "tuples"
       ]
     },
     "refs": {

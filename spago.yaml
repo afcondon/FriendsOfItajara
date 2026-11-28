@@ -69,9 +69,8 @@ workspace:
       path: ../harmonia
     # Identity without a name: a content or a key, as a memorable pair of
     # coloured icons. Extracted from Triggerfish so that a chord set can wear
-    # the SAME identity in both places. By path until it earns publishing.
-    rebus:
-      path: ../../code-typography/rebus
+    # the SAME identity in both places. The registry version, no longer by path.
+    rebus: "0.1.0"
     # The shared widgets: Halogen.Widgets.Statement (0.6.0), the sentence
     # every Quadrat page leads with. By path until 0.6 is released.
     halogen-widgets:
