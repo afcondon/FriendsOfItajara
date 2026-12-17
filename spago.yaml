@@ -58,7 +58,7 @@ workspace:
     hawser:
       path: ../../purescript-hylograph-libs/purescript-hawser
     hawser-fetch:
-      path: ../../purescript-hylograph-libs/purescript-hawser/fetch
+      path: ../../purescript-hylograph-libs/purescript-hawser-fetch
     # The V/oct realiser the rig plays through, and the shape of a stored
     # calibration table (reef/stored). Quadrat had a copy of the first.
     reef:
