@@ -778,18 +778,10 @@
       "amphora-api": {
         "path": "../live-coding/amphora/api"
       },
-      "halogen-widgets": {
-        "path": "../../purescript-halogen-widgets"
-      },
-      "harmonia": {
-        "path": "../harmonia"
-      },
-      "hawser": {
-        "path": "../../purescript-hylograph-libs/purescript-hawser"
-      },
-      "hawser-fetch": {
-        "path": "../../purescript-hylograph-libs/purescript-hawser-fetch"
-      },
+      "halogen-widgets": "0.6.0",
+      "harmonia": "0.3.0",
+      "hawser": "0.1.1",
+      "hawser-fetch": "0.1.0",
       "helm": {
         "path": "../helm"
       },
@@ -1304,8 +1296,9 @@
       ]
     },
     "halogen-widgets": {
-      "type": "local",
-      "path": "../../purescript-halogen-widgets",
+      "type": "registry",
+      "version": "0.6.0",
+      "integrity": "sha256-wLIc5OXKO1kYzMhIzkC3JJtKFwquqlLLalTNoPpk2pE=",
       "dependencies": [
         "aff",
         "arrays",
@@ -1328,8 +1321,9 @@
       ]
     },
     "harmonia": {
-      "type": "local",
-      "path": "../harmonia",
+      "type": "registry",
+      "version": "0.3.0",
+      "integrity": "sha256-750qXCO9iE4jcvgQfQyvMTR/RmW00KYqgO0170mi5kY=",
       "dependencies": [
         "arrays",
         "foldable-traversable",
@@ -1340,8 +1334,9 @@
       ]
     },
     "hawser": {
-      "type": "local",
-      "path": "../../purescript-hylograph-libs/purescript-hawser",
+      "type": "registry",
+      "version": "0.1.1",
+      "integrity": "sha256-LkH4baZX4TlJWx2KnuuH/adjBNxgJ6HZ1c0lbkHepNo=",
       "dependencies": [
         "argonaut-core",
         "arrays",
@@ -1360,8 +1355,9 @@
       ]
     },
     "hawser-fetch": {
-      "type": "local",
-      "path": "../../purescript-hylograph-libs/purescript-hawser-fetch",
+      "type": "registry",
+      "version": "0.1.0",
+      "integrity": "sha256-ue44GCefb3StnLQZSZYL6q2k2qHRpXO8d+nLncVpXGw=",
       "dependencies": [
         "aff",
         "effect",
