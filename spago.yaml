@@ -70,4 +70,4 @@ workspace:
     rebus: "0.1.0"
     # The shared widgets: Halogen.Widgets.Statement (0.6.0), the sentence
     # every Quadrat page leads with. By path until 0.6 is released.
-    halogen-widgets: "0.6.0"
+    halogen-widgets: "0.6.1"

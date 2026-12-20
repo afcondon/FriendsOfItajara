@@ -778,7 +778,7 @@
       "amphora-api": {
         "path": "../live-coding/amphora/api"
       },
-      "halogen-widgets": "0.6.0",
+      "halogen-widgets": "0.6.1",
       "harmonia": "0.3.0",
       "hawser": "0.1.1",
       "hawser-fetch": "0.1.0",
@@ -1297,8 +1297,8 @@
     },
     "halogen-widgets": {
       "type": "registry",
-      "version": "0.6.0",
-      "integrity": "sha256-wLIc5OXKO1kYzMhIzkC3JJtKFwquqlLLalTNoPpk2pE=",
+      "version": "0.6.1",
+      "integrity": "sha256-ewGuE+Qp4Z9kpJ9mwR3TD5RKunnBpL9RJG4/aEiREic=",
       "dependencies": [
         "aff",
         "arrays",
