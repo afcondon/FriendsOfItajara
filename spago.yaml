@@ -64,3 +64,4 @@ workspace:
     # The shared widgets: Halogen.Widgets.Statement (0.6.0), the sentence
     # every Quadrat page leads with. By path until 0.6 is released.
     halogen-widgets: "0.6.1"
+    harmonia: "0.3.1"

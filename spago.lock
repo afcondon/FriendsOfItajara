@@ -814,6 +814,7 @@
         "path": "../live-coding/amphora/api"
       },
       "halogen-widgets": "0.6.1",
+      "harmonia": "0.3.1",
       "helm": {
         "path": "../helm"
       },
@@ -1355,8 +1356,8 @@
     },
     "harmonia": {
       "type": "registry",
-      "version": "0.3.0",
-      "integrity": "sha256-750qXCO9iE4jcvgQfQyvMTR/RmW00KYqgO0170mi5kY=",
+      "version": "0.3.1",
+      "integrity": "sha256-BtKw+Ra7fcAAO9d4DR3568PqWGmJYTH1TgSmoetlTjY=",
       "dependencies": [
         "arrays",
         "foldable-traversable",
