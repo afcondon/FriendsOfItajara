@@ -35,7 +35,7 @@ package:
 
 workspace:
   packageSet:
-    registry: 87.4.0
+    registry: 88.0.0
   extraPackages:
     # The daemon's client and surface packages, from the itajara repo
     # checked out beside this one.
@@ -61,7 +61,3 @@ workspace:
       path: ../reef
     reef-stored:
       path: ../reef/stored
-    # The shared widgets: Halogen.Widgets.Statement (0.6.0), the sentence
-    # every Quadrat page leads with. By path until 0.6 is released.
-    halogen-widgets: "0.6.1"
-    harmonia: "0.3.1"
